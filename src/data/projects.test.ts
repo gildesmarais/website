@@ -50,6 +50,12 @@ describe("projects catalog", () => {
     }
   })
 
+  it("states a publish mechanism for every project", () => {
+    for (const project of projects) {
+      expect(project.supplyChain?.trim().length ?? 0, `${project.id} missing supplyChain`).toBeGreaterThan(0)
+    }
+  })
+
   it("requires supplyChain when a project links a registry", () => {
     for (const project of projects) {
       const hasRegistryLink = (project.links ?? []).some((link) => isRegistryUrl(link.url))

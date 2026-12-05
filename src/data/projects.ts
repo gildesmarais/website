@@ -175,6 +175,8 @@ export const projects: readonly Project[] = [
       },
       { term: "Safety", definition: "Drop and delete are separate tools, so clients can gate them by name." },
     ],
+    supplyChain:
+      "Installed from source with go install; module integrity checked by the Go checksum database; no release binaries yet.",
     links: [
       { text: "GitHub Repository", url: "https://github.com/gildesmarais/omnifocus-mcp", external: true },
     ],
@@ -193,6 +195,7 @@ export const projects: readonly Project[] = [
     title: ".dotfiles",
     status: "evergreen",
     description: "My macOS and CLI config in ~/.dotfiles, linked with rcup.",
+    supplyChain: "Installed by cloning the repository; no tagged releases or registry package.",
     links: [{ text: "GitHub Repo", url: "https://github.com/gildesmarais/dotfiles", external: true }],
     highlights: [
       {
