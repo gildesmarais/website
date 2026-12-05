@@ -4,7 +4,7 @@ import Navigation from "../components/Navigation.astro"
 import { ogImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
-import { professionalSocials } from "../data/socials"
+import { professionalSocials, xHandle } from "../data/socials"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
 import "@fontsource/ibm-plex-sans/400.css"
@@ -23,7 +23,7 @@ export interface Props {
   canonical?: string // Defaults to Astro.url.href
   image?: string // Absolute URL (optional, when you have one)
   imageAlt?: string
-  twitterSite?: string // e.g. "@gildesmarais"
+  twitterSite?: string // defaults to the X handle from socials
   // Optional JSON-LD Person fields
   personName?: string
   personUrl?: string // homepage url
@@ -38,7 +38,7 @@ const {
   canonical,
   image,
   imageAlt = "",
-  twitterSite,
+  twitterSite = xHandle,
   personName = site.name,
   personUrl = (Astro.site ?? new URL("/", Astro.url)).toString(),
   title = "Welcome",
@@ -139,6 +139,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     {twitterSite && <meta name="twitter:site" content={twitterSite} />}
+    {twitterSite && <meta name="twitter:creator" content={twitterSite} />}
     <meta name="twitter:title" content={pageTitle} />
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={ogImage} />

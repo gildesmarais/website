@@ -272,6 +272,9 @@ for (const target of previewTargets) {
   if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) {
     fail(`${target.label}: og:image missing or not an absolute https URL`)
   }
+  if (!/<meta name="twitter:site" content="@[^"]+"/.test(html)) {
+    fail(`${target.label}: twitter:site missing`)
+  }
   const blocks = jsonLdBlocks(html, target.label)
   const persons = blocks.filter((b) => b["@type"] === "Person")
   if (persons.length !== 1) {
