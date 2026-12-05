@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro"
+import { site } from "../data/site"
 
 type KeepReadingPost = {
   id: string
@@ -16,10 +17,27 @@ interface Props {
 
 const { title, date, description, language, keepReading = [] } = Astro.props
 
+const origin = Astro.site ?? new URL("/", Astro.url)
+const blogPostingLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  ...(date && { datePublished: new Date(date).toISOString() }),
+  url: Astro.url.href,
+  ...(description && { description }),
+  image: new URL("/og-default.png", origin).toString(),
+  author: {
+    "@type": "Person",
+    "@id": new URL("/#person", origin).toString(),
+    name: site.name,
+    url: origin.toString(),
+  },
+}
+
 const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Projects"
 ---
 
-<BaseLayout title={title} description={description ?? ""} language={language}>
+<BaseLayout title={title} description={description ?? ""} language={language} jsonLd={[blogPostingLd]}>
   <article data-corners>
     <div class="width">
       <header>

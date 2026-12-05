@@ -235,6 +235,45 @@ if (homeHtml) {
   }
 }
 
+function jsonLdBlocks(html, label) {
+  const blocks = []
+  for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      blocks.push(JSON.parse(m[1]))
+    } catch {
+      fail(`${label}: JSON-LD does not parse`)
+    }
+  }
+  return blocks
+}
+
+const previewTargets = [
+  { label: "/", file: "index.html" },
+  { label: "/resume", file: "resume/index.html" },
+]
+const blogDir = path.join(distClient, "blog")
+const firstPost = fs.existsSync(blogDir)
+  ? fs.readdirSync(blogDir).find((d) => fs.existsSync(path.join(blogDir, d, "index.html")) && d !== "archive")
+  : null
+if (firstPost)
+  previewTargets.push({ label: `/blog/${firstPost}`, file: `blog/${firstPost}/index.html`, post: true })
+
+for (const target of previewTargets) {
+  const html = read(target.file)
+  if (!html) continue
+  if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) {
+    fail(`${target.label}: og:image missing or not an absolute https URL`)
+  }
+  const blocks = jsonLdBlocks(html, target.label)
+  const person = blocks.find((b) => b["@type"] === "Person")
+  if (!person?.jobTitle || !person?.homeLocation || !person?.knowsAbout?.length) {
+    fail(`${target.label}: Person JSON-LD needs jobTitle, homeLocation, knowsAbout`)
+  }
+  if (target.post && !blocks.some((b) => b["@type"] === "BlogPosting" && b.datePublished)) {
+    fail(`${target.label}: BlogPosting JSON-LD with datePublished missing`)
+  }
+}
+
 if (errors.length > 0) {
   console.error("Dist guardrail check failed:")
   for (const message of errors) {

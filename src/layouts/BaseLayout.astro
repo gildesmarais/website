@@ -2,6 +2,7 @@
 import BackToTop from "../components/BackToTop.astro"
 import Navigation from "../components/Navigation.astro"
 import { site } from "../data/site"
+import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
 import { professionalSocials } from "../data/socials"
 import { isActivePath } from "../utils/navigation"
@@ -26,6 +27,8 @@ export interface Props {
   // Optional JSON-LD Person fields
   personName?: string
   personUrl?: string // homepage url
+  /** Extra JSON-LD objects rendered next to WebSite + Person. */
+  jsonLd?: object[]
   /** Opt-in: boot client poster fetch helpers on movie pages. */
   bootPosterLoader?: boolean
 }
@@ -43,6 +46,7 @@ const {
   language,
   robots = defaultRobots(Astro.url.pathname),
   bootPosterLoader = false,
+  jsonLd = [],
 } = Astro.props as Props
 
 const pageTitle = title ? `${title} — ${siteName}` : siteName
@@ -54,11 +58,14 @@ if (!description) {
 }
 
 // Minimal JSON-LD: WebSite + Person (owner)
+const siteUrl = Astro.site ?? new URL("/", Astro.url)
+const defaultImage = new URL("/og-default.png", siteUrl).toString()
+const ogImage = new URL(image ?? defaultImage, siteUrl).toString()
 const websiteLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteName,
-  url: (Astro.site ?? new URL("/", Astro.url)).toString(),
+  url: siteUrl.toString(),
 })
 
 const personLd = JSON.stringify({
@@ -66,6 +73,11 @@ const personLd = JSON.stringify({
   "@type": "Person",
   name: personName,
   url: personUrl,
+  "@id": new URL("/#person", siteUrl).toString(),
+  jobTitle: "Software Engineer",
+  homeLocation: { "@type": "Place", name: "Berlin" },
+  knowsAbout: skills.map((c) => c.label),
+  image: defaultImage,
   sameAs: professionalSocials.map((s) => s.url),
 })
 
@@ -120,20 +132,25 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <meta property="og:site_name" content={siteName} />
     {description && <meta property="og:description" content={description} />}
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    {image && <meta property="og:image" content={image} />}
+    <meta property="og:image" content={ogImage} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
     <!-- Twitter Card (only when image is provided) -->
-    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content="summary_large_image" />
     {twitterSite && <meta name="twitter:site" content={twitterSite} />}
     <meta name="twitter:title" content={pageTitle} />
     {description && <meta name="twitter:description" content={description} />}
-    {image && <meta name="twitter:image" content={image} />}
+    <meta name="twitter:image" content={ogImage} />
     {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
     <!-- JSON-LD -->
     <script is:inline type="application/ld+json" set:html={websiteLd} />
     <script is:inline type="application/ld+json" set:html={personLd} />
+    {jsonLd.map((ld) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+    ))}
   </head>
   <body>
     {showScrollProgress && <div id="scroll-progress" aria-hidden="true" />}
