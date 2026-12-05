@@ -235,6 +235,65 @@ if (homeHtml) {
   }
 }
 
+function jsonLdBlocks(html, label) {
+  const blocks = []
+  for (const m of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      blocks.push(JSON.parse(m[1]))
+    } catch {
+      fail(`${label}: JSON-LD does not parse`)
+    }
+  }
+  return blocks
+}
+
+const previewTargets = [
+  { label: "/", file: "index.html" },
+  { label: "/resume", file: "resume/index.html" },
+]
+const blogDir = path.join(distClient, "blog")
+const postDirs = fs.existsSync(blogDir)
+  ? fs.readdirSync(blogDir).filter((d) => fs.existsSync(path.join(blogDir, d, "index.html")))
+  : []
+let postCount = 0
+for (const d of postDirs) {
+  const file = `blog/${d}/index.html`
+  const html = read(file)
+  if (html && jsonLdBlocks(html, file).some((b) => b["@type"] === "BlogPosting")) {
+    previewTargets.push({ label: `/blog/${d}`, file, post: true })
+    postCount++
+  }
+}
+if (postCount === 0) fail("no built blog post contains BlogPosting JSON-LD")
+
+for (const target of previewTargets) {
+  const html = read(target.file)
+  if (!html) continue
+  if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) {
+    fail(`${target.label}: og:image missing or not an absolute https URL`)
+  }
+  if (!/<meta name="twitter:site" content="@[^"]+"/.test(html)) {
+    fail(`${target.label}: twitter:site missing`)
+  }
+  const blocks = jsonLdBlocks(html, target.label)
+  const persons = blocks.filter((b) => b["@type"] === "Person")
+  if (persons.length !== 1) {
+    fail(`${target.label}: expected exactly one Person JSON-LD node, found ${persons.length}`)
+  }
+  const [person] = persons
+  if (!person?.jobTitle || !person?.homeLocation || !person?.knowsAbout?.length) {
+    fail(`${target.label}: Person JSON-LD needs jobTitle, homeLocation, knowsAbout`)
+  }
+  if (typeof person?.image !== "string" || !person.image.startsWith(`${siteOrigin}/`)) {
+    fail(`${target.label}: Person.image must be an absolute ${siteOrigin} URL`)
+  } else if (!fs.existsSync(path.join(distClient, new URL(person.image).pathname))) {
+    fail(`${target.label}: Person.image file missing in dist: ${person.image}`)
+  }
+  if (target.post && !blocks.some((b) => b["@type"] === "BlogPosting" && b.datePublished)) {
+    fail(`${target.label}: BlogPosting JSON-LD with datePublished missing`)
+  }
+}
+
 if (errors.length > 0) {
   console.error("Dist guardrail check failed:")
   for (const message of errors) {

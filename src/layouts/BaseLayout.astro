@@ -1,9 +1,10 @@
 ---
 import BackToTop from "../components/BackToTop.astro"
 import Navigation from "../components/Navigation.astro"
-import { site } from "../data/site"
+import { ogImageUrl, personImageUrl, site } from "../data/site"
+import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
-import { professionalSocials } from "../data/socials"
+import { allSocials, xHandle } from "../data/socials"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
 import "@fontsource/ibm-plex-sans/400.css"
@@ -22,10 +23,12 @@ export interface Props {
   canonical?: string // Defaults to Astro.url.href
   image?: string // Absolute URL (optional, when you have one)
   imageAlt?: string
-  twitterSite?: string // e.g. "@gildesmarais"
+  twitterSite?: string // defaults to the X handle from socials
   // Optional JSON-LD Person fields
   personName?: string
   personUrl?: string // homepage url
+  /** Extra JSON-LD objects rendered next to WebSite + Person. */
+  jsonLd?: object[]
   /** Opt-in: boot client poster fetch helpers on movie pages. */
   bootPosterLoader?: boolean
 }
@@ -35,7 +38,7 @@ const {
   canonical,
   image,
   imageAlt = "",
-  twitterSite,
+  twitterSite = xHandle,
   personName = site.name,
   personUrl = (Astro.site ?? new URL("/", Astro.url)).toString(),
   title = "Welcome",
@@ -43,6 +46,7 @@ const {
   language,
   robots = defaultRobots(Astro.url.pathname),
   bootPosterLoader = false,
+  jsonLd = [],
 } = Astro.props as Props
 
 const pageTitle = title ? `${title} — ${siteName}` : siteName
@@ -54,11 +58,13 @@ if (!description) {
 }
 
 // Minimal JSON-LD: WebSite + Person (owner)
+const siteUrl = Astro.site ?? new URL("/", Astro.url)
+const ogImage = ogImageUrl(siteUrl, image)
 const websiteLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteName,
-  url: (Astro.site ?? new URL("/", Astro.url)).toString(),
+  url: siteUrl.toString(),
 })
 
 const personLd = JSON.stringify({
@@ -66,7 +72,12 @@ const personLd = JSON.stringify({
   "@type": "Person",
   name: personName,
   url: personUrl,
-  sameAs: professionalSocials.map((s) => s.url),
+  "@id": new URL("/#person", siteUrl).toString(),
+  jobTitle: "Software Engineer",
+  homeLocation: { "@type": "Place", name: "Berlin" },
+  knowsAbout: skills.map((c) => c.label),
+  image: personImageUrl(siteUrl),
+  sameAs: allSocials.map((s) => s.url),
 })
 
 const path = Astro.url.pathname
@@ -115,25 +126,31 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <link type="application/rss+xml" rel="alternate" href="/feed.xml" title={siteName} />
     <link type="text/markdown" rel="describedby" href="/llms.txt" title={`${siteName} LLM Summary`} />
 
-    <!-- Open Graph (only when image is provided) -->
+    <!-- Open Graph -->
     <meta property="og:title" content={pageTitle} />
     <meta property="og:site_name" content={siteName} />
     {description && <meta property="og:description" content={description} />}
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    {image && <meta property="og:image" content={image} />}
+    <meta property="og:image" content={ogImage} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
-    <!-- Twitter Card (only when image is provided) -->
-    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
     {twitterSite && <meta name="twitter:site" content={twitterSite} />}
+    {twitterSite && <meta name="twitter:creator" content={twitterSite} />}
     <meta name="twitter:title" content={pageTitle} />
     {description && <meta name="twitter:description" content={description} />}
-    {image && <meta name="twitter:image" content={image} />}
+    <meta name="twitter:image" content={ogImage} />
     {imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
 
     <!-- JSON-LD -->
     <script is:inline type="application/ld+json" set:html={websiteLd} />
     <script is:inline type="application/ld+json" set:html={personLd} />
+    {jsonLd.map((ld) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+    ))}
   </head>
   <body>
     {showScrollProgress && <div id="scroll-progress" aria-hidden="true" />}
