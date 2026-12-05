@@ -24,7 +24,7 @@ const socialList = [
     name: "X",
     url: "https://x.com/gldsmrs",
     rel: "me",
-    category: "professional",
+    category: "personal",
   },
   {
     name: "Soundcloud",

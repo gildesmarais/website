@@ -4,7 +4,7 @@ import Navigation from "../components/Navigation.astro"
 import { ogImageUrl, personImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
-import { professionalSocials, xHandle } from "../data/socials"
+import { allSocials, xHandle } from "../data/socials"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
 import "@fontsource/ibm-plex-sans/400.css"
@@ -77,7 +77,7 @@ const personLd = JSON.stringify({
   homeLocation: { "@type": "Place", name: "Berlin" },
   knowsAbout: skills.map((c) => c.label),
   image: personImageUrl(siteUrl),
-  sameAs: professionalSocials.map((s) => s.url),
+  sameAs: allSocials.map((s) => s.url),
 })
 
 const path = Astro.url.pathname
