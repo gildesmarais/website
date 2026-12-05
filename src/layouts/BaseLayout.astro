@@ -1,7 +1,7 @@
 ---
 import BackToTop from "../components/BackToTop.astro"
 import Navigation from "../components/Navigation.astro"
-import { site } from "../data/site"
+import { ogImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
 import { professionalSocials } from "../data/socials"
@@ -59,8 +59,7 @@ if (!description) {
 
 // Minimal JSON-LD: WebSite + Person (owner)
 const siteUrl = Astro.site ?? new URL("/", Astro.url)
-const defaultImage = new URL("/og-default.png", siteUrl).toString()
-const ogImage = new URL(image ?? defaultImage, siteUrl).toString()
+const ogImage = ogImageUrl(siteUrl, image)
 const websiteLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -77,7 +76,7 @@ const personLd = JSON.stringify({
   jobTitle: "Software Engineer",
   homeLocation: { "@type": "Place", name: "Berlin" },
   knowsAbout: skills.map((c) => c.label),
-  image: defaultImage,
+  image: ogImageUrl(siteUrl),
   sameAs: professionalSocials.map((s) => s.url),
 })
 
@@ -127,7 +126,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <link type="application/rss+xml" rel="alternate" href="/feed.xml" title={siteName} />
     <link type="text/markdown" rel="describedby" href="/llms.txt" title={`${siteName} LLM Summary`} />
 
-    <!-- Open Graph (only when image is provided) -->
+    <!-- Open Graph -->
     <meta property="og:title" content={pageTitle} />
     <meta property="og:site_name" content={siteName} />
     {description && <meta property="og:description" content={description} />}
@@ -137,7 +136,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     {!image && <meta property="og:image:height" content="630" />}
     {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 
-    <!-- Twitter Card (only when image is provided) -->
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     {twitterSite && <meta name="twitter:site" content={twitterSite} />}
     <meta name="twitter:title" content={pageTitle} />

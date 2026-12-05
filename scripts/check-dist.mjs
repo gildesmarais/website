@@ -252,11 +252,19 @@ const previewTargets = [
   { label: "/resume", file: "resume/index.html" },
 ]
 const blogDir = path.join(distClient, "blog")
-const firstPost = fs.existsSync(blogDir)
-  ? fs.readdirSync(blogDir).find((d) => fs.existsSync(path.join(blogDir, d, "index.html")) && d !== "archive")
-  : null
-if (firstPost)
-  previewTargets.push({ label: `/blog/${firstPost}`, file: `blog/${firstPost}/index.html`, post: true })
+const postDirs = fs.existsSync(blogDir)
+  ? fs.readdirSync(blogDir).filter((d) => fs.existsSync(path.join(blogDir, d, "index.html")))
+  : []
+let postCount = 0
+for (const d of postDirs) {
+  const file = `blog/${d}/index.html`
+  const html = read(file)
+  if (html && jsonLdBlocks(html, file).some((b) => b["@type"] === "BlogPosting")) {
+    previewTargets.push({ label: `/blog/${d}`, file, post: true })
+    postCount++
+  }
+}
+if (postCount === 0) fail("no built blog post contains BlogPosting JSON-LD")
 
 for (const target of previewTargets) {
   const html = read(target.file)
@@ -265,7 +273,11 @@ for (const target of previewTargets) {
     fail(`${target.label}: og:image missing or not an absolute https URL`)
   }
   const blocks = jsonLdBlocks(html, target.label)
-  const person = blocks.find((b) => b["@type"] === "Person")
+  const persons = blocks.filter((b) => b["@type"] === "Person")
+  if (persons.length !== 1) {
+    fail(`${target.label}: expected exactly one Person JSON-LD node, found ${persons.length}`)
+  }
+  const [person] = persons
   if (!person?.jobTitle || !person?.homeLocation || !person?.knowsAbout?.length) {
     fail(`${target.label}: Person JSON-LD needs jobTitle, homeLocation, knowsAbout`)
   }
