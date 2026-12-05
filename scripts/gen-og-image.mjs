@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs"
 import sharp from "sharp"
 
 // Logo marks from the nav's vector source, rendered at 256 units and scaled into the card.
-const logo = readFileSync("src/assets/images/logo-borderless.svg", "utf8").match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]
+const logo = readFileSync("src/assets/images/logo-borderless.svg", "utf8").match(
+  /<svg[^>]*>([\s\S]*)<\/svg>/,
+)[1]
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <style>text { font-family: "Helvetica Neue", "DejaVu Sans", sans-serif; font-weight: 700; }</style>
