@@ -284,6 +284,11 @@ for (const target of previewTargets) {
   if (!person?.jobTitle || !person?.homeLocation || !person?.knowsAbout?.length) {
     fail(`${target.label}: Person JSON-LD needs jobTitle, homeLocation, knowsAbout`)
   }
+  if (typeof person?.image !== "string" || !person.image.startsWith(`${siteOrigin}/`)) {
+    fail(`${target.label}: Person.image must be an absolute ${siteOrigin} URL`)
+  } else if (!fs.existsSync(path.join(distClient, new URL(person.image).pathname))) {
+    fail(`${target.label}: Person.image file missing in dist: ${person.image}`)
+  }
   if (target.post && !blocks.some((b) => b["@type"] === "BlogPosting" && b.datePublished)) {
     fail(`${target.label}: BlogPosting JSON-LD with datePublished missing`)
   }

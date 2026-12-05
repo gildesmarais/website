@@ -16,6 +16,9 @@ export const skillsDoctrineUrl = "https://github.com/gildesmarais/dotfiles/tree/
 export const ogImageUrl = (origin: URL, image?: string) =>
   new URL(image ?? "/og-default.png", origin).toString()
 
+/** Absolute square logo URL (Person.image); the one place it is named. */
+export const personImageUrl = (origin: URL) => new URL("/android-chrome-512x512.png", origin).toString()
+
 export type Site = typeof site
 
 export interface CorePage {

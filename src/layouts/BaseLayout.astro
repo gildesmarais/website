@@ -1,7 +1,7 @@
 ---
 import BackToTop from "../components/BackToTop.astro"
 import Navigation from "../components/Navigation.astro"
-import { ogImageUrl, site } from "../data/site"
+import { ogImageUrl, personImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
 import { professionalSocials, xHandle } from "../data/socials"
@@ -76,7 +76,7 @@ const personLd = JSON.stringify({
   jobTitle: "Software Engineer",
   homeLocation: { "@type": "Place", name: "Berlin" },
   knowsAbout: skills.map((c) => c.label),
-  image: ogImageUrl(siteUrl),
+  image: personImageUrl(siteUrl),
   sameAs: professionalSocials.map((s) => s.url),
 })
 
