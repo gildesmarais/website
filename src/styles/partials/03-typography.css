@@ -58,6 +58,15 @@ samp {
   font-family: var(--font-mono);
 }
 
+/* Loaded faces: Sans 400, 400 italic, 700 and Mono 400. Headings never fake bold italic or bold mono. */
+:is(h1, h2, h3, h4, h5, h6) em {
+  font-style: normal;
+}
+
+:is(h1, h2, h3, h4, h5, h6) :is(code, kbd, samp) {
+  font-weight: 400;
+}
+
 pre {
   overflow-x: auto;
 }
