@@ -10,7 +10,7 @@ import { externalRel } from "../utils/linkRel"
 const title = "About"
 ---
 
-<BaseLayout title={title} description={corePage("/about").description}>
+<BaseLayout preloadMono={false} title={title} description={corePage("/about").description}>
   <Hero
     title={`<abbr title="northern German for 'Hi'">Moin</abbr>, I'm Gil Desmarais`}
     description="How curiosity, systems thinking, and experience shaped the way I build."

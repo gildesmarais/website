@@ -42,6 +42,8 @@ export interface Props {
   bootPosterLoader?: boolean
   /** Opt-in: preload the serif face on pages whose first screen is prose. */
   preloadSerif?: boolean
+  /** Opt-out: skip the mono preload on pages with no mono text on the first screen. */
+  preloadMono?: boolean
 }
 
 const {
@@ -58,6 +60,7 @@ const {
   robots = defaultRobots(Astro.url.pathname),
   bootPosterLoader = false,
   preloadSerif = false,
+  preloadMono = true,
   jsonLd = [],
 } = Astro.props as Props
 
@@ -123,7 +126,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <!-- Preload Fonts -->
     <link rel="preload" href={ibmPlexSans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={ibmPlexSans700} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={ibmPlexMono400} as="font" type="font/woff2" crossorigin />
+    {preloadMono && <link rel="preload" href={ibmPlexMono400} as="font" type="font/woff2" crossorigin />}
     {preloadSerif && <link rel="preload" href={ibmPlexSerif400} as="font" type="font/woff2" crossorigin />}
 
     <!-- Icons -->

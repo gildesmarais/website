@@ -7,7 +7,11 @@ import Hero from "../components/Hero.astro"
 const title = "Page not found"
 ---
 
-<BaseLayout title={title} description="That page is not here. Head home, browse the blog, or get in touch.">
+<BaseLayout
+  preloadMono={false}
+  title={title}
+  description="That page is not here. Head home, browse the blog, or get in touch."
+>
   <Hero title={title} description="That URL does not match anything on this site." />
 
   <p>
