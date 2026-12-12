@@ -51,12 +51,6 @@ const { pronunciation, audioSrc } = Astro.props
     display: inline-block;
   }
 
-  /* Control chrome stays sans when the host section is set in serif. */
-  .pronunciation-button,
-  a.minimal-btn {
-    font-family: var(--font-sans);
-  }
-
   /* Specific styling for pronunciation button states */
   .pronunciation-button[aria-pressed="true"] {
     background: var(--brand-accent);

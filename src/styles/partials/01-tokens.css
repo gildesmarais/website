@@ -1,6 +1,5 @@
 :root {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-serif: "IBM Plex Serif", georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --lead-width: 60ch;
   --brand-bg: hsl(0deg 0% 4%);
