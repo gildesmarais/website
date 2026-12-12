@@ -52,7 +52,8 @@ const { pronunciation, audioSrc } = Astro.props
   }
 
   /* Control chrome stays sans when the host section is set in serif. */
-  .pronunciation-button {
+  .pronunciation-button,
+  noscript .minimal-btn {
     font-family: var(--font-sans);
   }
 
