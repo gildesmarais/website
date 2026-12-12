@@ -68,6 +68,7 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
   .skills-matrix {
     margin-block: var(--ui-spacing);
     font-family: var(--font-mono);
+    font-size-adjust: var(--font-mono-adjust);
   }
 
   .skills-matrix > h2 {
@@ -96,7 +97,7 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
   .row-label {
     background: var(--brand-accent);
     color: var(--ui-contrast-inverse);
-    font-weight: 700;
+    font-weight: 400;
     text-transform: uppercase;
     letter-spacing: var(--tracking-wide);
     padding: 0 var(--space-md) var(--space-sm) var(--space-md);

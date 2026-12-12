@@ -7,12 +7,13 @@ import { defaultRobots } from "../seo"
 import { allSocials, xHandle } from "../data/socials"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
-import "@fontsource/ibm-plex-sans/400.css"
-import "@fontsource/ibm-plex-sans/700.css"
-import "@fontsource/ubuntu-mono/400.css"
+import "@fontsource/ibm-plex-sans/latin-400.css"
+import "@fontsource/ibm-plex-sans/latin-400-italic.css"
+import "@fontsource/ibm-plex-sans/latin-700.css"
+import "@fontsource/ibm-plex-mono/latin-400.css"
 import ibmPlexSans400 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
 import ibmPlexSans700 from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2"
-import ubuntuMono400 from "@fontsource/ubuntu-mono/files/ubuntu-mono-latin-400-normal.woff2"
+import ibmPlexMono400 from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
 
 export interface Props {
   title?: string // Page title without site suffix
@@ -31,6 +32,8 @@ export interface Props {
   jsonLd?: object[]
   /** Opt-in: boot client poster fetch helpers on movie pages. */
   bootPosterLoader?: boolean
+  /** Opt-out: skip the mono preload on pages with no mono text on the first screen. */
+  preloadMono?: boolean
 }
 
 const {
@@ -46,6 +49,7 @@ const {
   language,
   robots = defaultRobots(Astro.url.pathname),
   bootPosterLoader = false,
+  preloadMono = true,
   jsonLd = [],
 } = Astro.props as Props
 
@@ -111,7 +115,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
     <!-- Preload Fonts -->
     <link rel="preload" href={ibmPlexSans400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={ibmPlexSans700} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={ubuntuMono400} as="font" type="font/woff2" crossorigin />
+    {preloadMono && <link rel="preload" href={ibmPlexMono400} as="font" type="font/woff2" crossorigin />}
 
     <!-- Icons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -239,9 +243,9 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         const contactUrl = `${location.origin}/contact#devtools`
 
         const base =
-          "font-family: Ubuntu Mono, monospace; font-size: 0.95rem; line-height:1.6; color:#f80; background:#000; padding:2px 6px;"
+          "font-family: IBM Plex Mono, monospace; font-size: 0.95rem; line-height:1.6; color:#f80; background:#000; padding:2px 6px;"
         const strong = `${base} font-weight:700; text-transform:uppercase;`
-        const sub = "font-family: Ubuntu Mono, monospace; font-size: 0.9rem; line-height:1.6; color:#f80;"
+        const sub = "font-family: IBM Plex Mono, monospace; font-size: 0.9rem; line-height:1.6; color:#f80;"
 
         console.clear()
 

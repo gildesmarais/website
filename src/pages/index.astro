@@ -16,7 +16,7 @@ const pageTitle = "Builder and Software Engineer in Berlin"
 const moodbarDemoUrl = projects.find((project) => project.id === "moodbar-rs")?.homepage?.href
 ---
 
-<BaseLayout title={pageTitle} description={description}>
+<BaseLayout preloadMono={false} title={pageTitle} description={description}>
   <Hero title={title} description={description}>
     <p class="hero-subtitle">html2rss MCP, dotfiles agent skills, and published Rust, Swift, and WASM.</p>
     <p class="hero-cue">

@@ -1,6 +1,11 @@
 :root {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "Ubuntu Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Mono x-height as a share of the em (font-size-adjust). Plex Mono and Plex Sans
+   * both measure 0.516; 0.464 restores Ubuntu Mono's optical size and roughly its
+   * line length, since Plex Mono advances 0.6em per glyph against 0.5em. */
+  --font-mono-adjust: 0.464;
   --lead-width: 60ch;
   --brand-bg: hsl(0deg 0% 4%);
   --brand-surface: #111;
