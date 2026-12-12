@@ -34,6 +34,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 ---
 
 <BaseLayout
+  preloadSerif
   title={title}
   description={description ?? ""}
   image={image}
@@ -85,6 +86,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 <style>
   article {
     background-color: transparent;
+    font-family: var(--font-serif);
   }
 
   article p + p {
@@ -115,6 +117,11 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
   article h1 {
     margin-top: 0;
     font-size: var(--text-display);
+  }
+
+  article header,
+  .keep-reading {
+    font-family: var(--font-sans);
   }
 
   article header time {

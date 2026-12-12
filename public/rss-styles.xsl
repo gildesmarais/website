@@ -65,7 +65,7 @@
             text-decoration: none;
           }
           .entry .date {
-            font-family: "Ubuntu Mono", monospace;
+            font-family: "IBM Plex Mono", monospace;
             font-size: 0.85rem;
             color: #a3a3a3;
             margin-bottom: 0.75rem;
