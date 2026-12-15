@@ -71,7 +71,7 @@ export const GET: APIRoute = async ({ params, request }) => {
     console.warn(`OMDb API: No poster found for IMDb ID: ${imdbId}. Reason: ${reason}`)
     return new Response(JSON.stringify({ error: reason === "Unknown error" ? "No poster found" : reason }), {
       status: 404,
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "Cache-Control": "public, s-maxage=300" },
     })
   } catch (error) {
     console.error(`Error fetching from OMDb API for IMDb ID: ${imdbId}`, error)
