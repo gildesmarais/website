@@ -2,6 +2,7 @@ import { defineConfig, envField } from "astro/config"
 import sitemap from "@astrojs/sitemap"
 import vercel from "@astrojs/vercel"
 import { isIndexable } from "./src/seo.ts"
+import { POSTER_ORIGIN_HOST, POSTER_WIDTHS } from "./src/movies/poster.ts"
 
 export default defineConfig({
   env: {
@@ -20,7 +21,16 @@ export default defineConfig({
     }),
   ],
   output: "static",
-  adapter: vercel(),
+  adapter: vercel({
+    // Posters are proxied via /_vercel/image so visitors never contact the OMDb image host.
+    // No imageService: that would also reroute build-time astro:assets images.
+    imagesConfig: {
+      sizes: [...POSTER_WIDTHS],
+      remotePatterns: [{ protocol: "https", hostname: POSTER_ORIGIN_HOST }],
+      minimumCacheTTL: 60 * 60 * 24 * 31,
+      formats: ["image/webp"],
+    },
+  }),
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   redirects: {
     "/sitemap.xml": "/sitemap-index.xml",
