@@ -67,28 +67,40 @@ const pathname = Astro.url.pathname
 
   <ul id="main-nav-list">
     <li class="nav-item">
-      <a href="/about" class="nav-link" data-astro-prefetch aria-current={isActivePath(pathname, "/about") ? "page" : undefined}>
+      <a
+        href="/about"
+        class="nav-link"
+        data-astro-prefetch
+        aria-current={isActivePath(pathname, "/about") ? "page" : undefined}
+      >
         About
       </a>
     </li>
     <li class="nav-item">
       <a
         href="/resume"
-        class="nav-link" data-astro-prefetch
+        class="nav-link"
+        data-astro-prefetch
         aria-current={isActivePath(pathname, "/resume") ? "page" : undefined}
       >
         Résumé
       </a>
     </li>
     <li class="nav-item">
-      <a href="/blog" class="nav-link" data-astro-prefetch aria-current={isActivePath(pathname, "/blog") ? "page" : undefined}>
+      <a
+        href="/blog"
+        class="nav-link"
+        data-astro-prefetch
+        aria-current={isActivePath(pathname, "/blog") ? "page" : undefined}
+      >
         Blog
       </a>
     </li>
     <li class="nav-item">
       <a
         href="/projects"
-        class="nav-link" data-astro-prefetch
+        class="nav-link"
+        data-astro-prefetch
         aria-current={isActivePath(pathname, "/projects") ? "page" : undefined}
       >
         Projects
@@ -97,7 +109,8 @@ const pathname = Astro.url.pathname
     <li class="nav-item">
       <a
         href="/contact"
-        class="nav-link" data-astro-prefetch
+        class="nav-link"
+        data-astro-prefetch
         aria-current={isActivePath(pathname, "/contact") ? "page" : undefined}
       >
         Contact

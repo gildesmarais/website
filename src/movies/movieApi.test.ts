@@ -2,10 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("astro:env/server", () => ({ OMDB_API_KEY: "test-key" }))
 
-import { GET } from "./[imdbId]"
+import { GET } from "../pages/api/movie/[imdbId]"
 
 const call = (imdbId: string) =>
-  GET({ params: { imdbId }, request: new Request("https://example.test/") } as Parameters<typeof GET>[0])
+  GET({ params: { imdbId }, request: new Request("https://example.test/") } as unknown as Parameters<
+    typeof GET
+  >[0])
 
 describe("GET /api/movie/[imdbId]", () => {
   afterEach(() => {
