@@ -45,7 +45,7 @@ body > footer small {
   flex-wrap: wrap;
   gap: var(--space-xs);
   line-height: var(--leading-relaxed);
-  opacity: 0.6;
+  opacity: 0.8; /* #a3a3a3 on #0a0a0a stays above 4.5:1 */
 }
 
 #scroll-progress {
