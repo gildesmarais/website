@@ -21,9 +21,10 @@ export default defineConfig({
   ],
   output: "static",
   adapter: vercel(),
-  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  prefetch: { prefetchAll: false, defaultStrategy: "hover" },
   redirects: {
     "/sitemap.xml": "/sitemap-index.xml",
+    "/rss.xml": "/feed.xml",
     "/.well-known/llms.txt": "/llms.txt",
     "/posts/watching-movies-alphabetically/": "/blog/watching-movies-alphabetically",
     "/posts/watching-movies-alphabetically-round-2/": "/blog/watching-movies-alphabetically",
