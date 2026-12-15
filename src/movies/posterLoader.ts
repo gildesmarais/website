@@ -1,4 +1,4 @@
-import { isPosterOk, type PosterResponse } from "./poster"
+import { isPosterOk, pickPosterWidth, posterImageUrl, type PosterResponse } from "./poster"
 
 const inFlight = new Map<string, Promise<void>>()
 
@@ -7,11 +7,28 @@ async function fetchPoster(imdbId: string, img: HTMLImageElement): Promise<void>
     const response = await fetch(`/api/movie/${imdbId}`)
     const data = (await response.json()) as PosterResponse
 
-    if (response.ok && isPosterOk(data) && data.poster !== "N/A") {
-      img.src = data.poster
+    const src =
+      response.ok && isPosterOk(data)
+        ? posterImageUrl(
+            data.poster,
+            pickPosterWidth(img.clientWidth, window.devicePixelRatio),
+            import.meta.env.DEV,
+          )
+        : null
+
+    if (src && isPosterOk(data)) {
+      img.addEventListener(
+        "error",
+        () => {
+          img.src = "/poster-error.svg"
+          img.alt = "Error loading poster"
+        },
+        { once: true },
+      )
+      img.src = src
       img.alt = `${data.title} Poster`
     } else {
-      const reason = !isPosterOk(data) ? data.error : "Unknown error"
+      const reason = !isPosterOk(data) ? data.error : "Unusable poster URL"
       console.warn(`No poster found for IMDb ID: ${imdbId}. Reason: ${reason}`)
       img.src = "/poster-missing.svg"
       img.alt = "No poster available"

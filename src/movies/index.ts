@@ -27,6 +27,8 @@ export {
 export {
   mapOmdbToPoster,
   isPosterOk,
+  pickPosterWidth,
+  posterImageUrl,
   isImdbId,
   type PosterResponse,
   type PosterOk,
