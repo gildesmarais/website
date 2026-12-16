@@ -221,6 +221,27 @@ for (const target of narrativeTargets) {
   }
 }
 
+// The résumé is a rendering of the career profile, which carries no employer or brand names.
+const resumeHtml = read("resume/index.html")
+if (resumeHtml !== null) {
+  const resumeText = stripToText(resumeHtml).toLowerCase()
+  const bannedEmployers = [
+    "Caspar",
+    "Goreha",
+    "Moviepilot",
+    "IntoCities",
+    "trecker",
+    "BM12",
+    "peak lab",
+    "Durch die Stadt",
+    "news aktuell",
+    "Webedia",
+  ]
+  for (const name of bannedEmployers) {
+    if (resumeText.includes(name.toLowerCase())) fail(`employer/brand name "${name}" found in /resume/`)
+  }
+}
+
 if (homeHtml) {
   const heroMatch = homeHtml.match(/class="[^"]*\bhero-subtitle\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i)
   if (!heroMatch) {
