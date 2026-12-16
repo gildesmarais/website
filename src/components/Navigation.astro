@@ -366,7 +366,8 @@ const pathname = Astro.url.pathname
       auto;
     background-color: var(--ui-primary-wash);
     border-color: var(--accent-a80);
-    outline: none;
+    outline: var(--ring-width) solid var(--brand-accent);
+    outline-offset: var(--ring-offset);
   }
 
   .nav-link[aria-current="page"] {

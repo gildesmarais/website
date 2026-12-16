@@ -51,7 +51,9 @@ if (filteredHeadings.length === 0) return null
   }
 
   .toc-list a {
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-target-min);
     text-decoration: none;
     transition: color var(--ui-motion) var(--ui-ease);
   }

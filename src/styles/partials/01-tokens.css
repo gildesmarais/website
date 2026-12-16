@@ -93,6 +93,7 @@
   /* Control geometry — equals --space-xxl numerically but is size, not spacing */
   --size-control: 3rem; /* 48px tap/chrome square */
   --size-tap-min: 2.75rem; /* 44px — minimum WCAG-ish tap target */
+  --size-target-min: 1.5rem; /* 24px — WCAG 2.2 target-size minimum */
   --size-control-sm: 2.5rem; /* 40px — compact controls */
   --size-input-sm: 2.375rem; /* search / compact form controls */
   --size-badge: 1.25rem; /* corner badges (e.g. recommendation star) */
@@ -189,6 +190,7 @@
   --size-modal-max: 50rem; /* 800px — movie detail modal */
   --modal-max-height: 90vh;
   --modal-max-height-mobile: 92dvh;
+  --viewport-full: 100dvh; /* page shell minimum height */
   --main-bottom-pad: 33vh; /* scroll-length bottom padding on main */
   --print-page-margin: 0.5in;
 
