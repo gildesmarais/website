@@ -19,7 +19,9 @@ if (filteredHeadings.length === 0) return null
 ---
 
 <nav class="toc" aria-label="Table of contents">
-  <p class="label" lang="en">{title}</p>
+  <p class="label" lang="en">
+    {title}
+  </p>
   <ul lang={language}>
     {filteredHeadings.map((heading) => (
       <li data-depth={heading.depth}>
