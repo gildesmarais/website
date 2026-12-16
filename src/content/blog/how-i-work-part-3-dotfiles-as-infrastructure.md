@@ -3,6 +3,11 @@ title: "How I work, part 3: dotfiles as infrastructure"
 date: 2026-12-16
 description: "How I give every git repo one color and glyph, track my coding agent's config like any other dotfile, and delete what my shell history says I never use."
 language: "en"
+tags:
+  - macos
+  - programming
+  - reference
+  - software
 draft: false
 ---
 
@@ -25,7 +30,7 @@ echo "$hex $1 $name"
 
 Red and yellow are not in the palette because they mean warning and error in my prompt and status line. Orange belongs to the dotfiles repo alone.[^1]
 
-One script owns the mark, and four places read it:
+One script prints the mark. Four places use it:
 
 - the zsh prompt starts with the glyph in the repo color.
 - the Ghostty tab title shows glyph and repo name, plus the command while it runs.
@@ -68,7 +73,7 @@ The other three are `Stop`, `UserPromptSubmit` and `PostToolUse`.
 
 ## Agent config
 
-My global coding agent config lives in the dotfiles repo under [`claude/`](https://github.com/gildesmarais/dotfiles/blob/master/claude/settings.json): settings, hooks, my global [`CLAUDE.md`](https://github.com/gildesmarais/dotfiles/blob/master/claude/CLAUDE.md) and the skills. `rcup` links them like any other dotfile. A new machine gets the same agent behavior as the old one, and a change to a permission rule is a commit I can read later.
+My global coding agent config lives in the dotfiles repo under [`claude/`](https://github.com/gildesmarais/dotfiles/tree/master/claude): settings, hooks, my global [`CLAUDE.md`](https://github.com/gildesmarais/dotfiles/blob/master/claude/CLAUDE.md) and the skills. `rcup` links them like any other dotfile.
 
 The permission rules sit in the same file. Reading env files, `~/.ssh` and `~/.aws` is denied, and so are force pushes:
 
@@ -79,7 +84,7 @@ The permission rules sit in the same file. Reading env files, `~/.ssh` and `~/.a
 "Bash(git push*--force*)",
 ```
 
-Skills have one home, [`agents/skills`](https://github.com/gildesmarais/dotfiles/tree/master/agents/skills). I experiment in any repo, run `skill promote <name>` once a skill proves useful, and `rcup` installs it for both of my agents. [`scripts/skill`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/skill) also renames and lists, and `make up` runs its `prune` and `lint`.
+Skills have one home, [`agents/skills`](https://github.com/gildesmarais/dotfiles/tree/master/agents/skills). I experiment in any repo, run `skill promote <name>` once a skill proves useful, and `rcup` installs it for my agents. [`scripts/skill`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/skill) also renames and lists, and `make up` runs its `prune` and `lint`.
 
 I relied on remembering to run `make ready` before pushing. I now have a hook for that, [`scripts/claude-gate`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/claude-gate). After a green `make ready` it records the tree id of the working tree. Before a `git push` it looks for that record:
 
@@ -91,7 +96,7 @@ decide(
 )
 ```
 
-Force pushes ask me first. Polling CI with `gh pr checks --watch` is refused in favor of a script that waits once per push. The gate reads shell commands with regular expressions, so it counts only a foreground `make ready` whose exit status decides the command's status. A pipe after `make` hides the exit code, and such a run doesn't count. I'd rather re-run than trust a guess.
+Force pushes ask me first. Polling CI with `gh pr checks --watch` is refused in favor of a script that waits once per push. The gate reads shell commands with regular expressions, so it counts only a foreground `make ready` whose exit status decides the command's status. A plain pipe after `make` hides the exit code, so such a run doesn't count unless `pipefail` is set.
 
 Agents also got their own shell rules. Without a TTY, the interactive `mv` and `rm` aliases reported success and did nothing. Agent shells now allow overwrites:
 
@@ -133,10 +138,12 @@ git clone git@github.com:gildesmarais/dotfiles.git ~/.dotfiles && make -C ~/.dot
 
 `make install` runs `brew bundle`, `rcup` and a lint of the skill store. Then I run `topgrade` and create `~/.gitconfig.local`. The managed `gitconfig` includes that file and holds neither my identity nor my signing key.
 
-`make up` keeps a machine in sync: it pulls, runs `rcup`, prunes orphan skill links and lints the store. topgrade calls it. Every `rcup` also runs [`hooks/post-up`](https://github.com/gildesmarais/dotfiles/blob/master/hooks/post-up), which installs, upgrades and prunes my global [mise](https://mise.jdx.dev/) tools. macOS settings go through [`scripts/macos-defaults-apply`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/macos-defaults-apply), a guided wizard that also prompts for the tweaks I can't script.
+`make up` keeps a machine in sync: it pulls, runs `rcup`, prunes orphan skill links and lints the store. topgrade calls it. Every `rcup` also runs [`hooks/post-up`](https://github.com/gildesmarais/dotfiles/blob/master/hooks/post-up), which installs, upgrades and prunes my global [mise](https://mise.jdx.dev/) tools.
+
+macOS settings go through [`scripts/macos-defaults-apply`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/macos-defaults-apply). It is a guided wizard. For tweaks I can't script, it prompts me.
 
 ## Outlook
 
-That's it for the third part. The GUI applications I promised at the end of part 2 will be part 4.
+That's it for the third part. The GUI applications I promised at the end of part 2 will come in a later part.
 
 [^1]: It is the only repo with a pinned color. The dotfiles deserve one.
