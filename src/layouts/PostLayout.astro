@@ -39,8 +39,8 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 ---
 
 <BaseLayout title={title} description={description ?? ""} image={image} jsonLd={[blogPostingLd]}>
-  <article lang={language}>
-    <header class="page-head">
+  <article>
+    <header class="page-head" lang={language}>
       <h1>
         {titleParts.map((part, i) => (
           <>
@@ -71,7 +71,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
       <aside>
         <slot name="rail" />
       </aside>
-      <div class="prose">
+      <div class="prose" lang={language}>
         <slot />
       </div>
       <nav class="keep-reading" aria-label={footerLabel}>
