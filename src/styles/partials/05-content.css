@@ -59,60 +59,42 @@ th {
   text-align: left;
 }
 
-/* Mono metadata: dates, counts, notes. */
-.micro {
+/* Mono meta: dates, counts, notes, captions and fact terms share one recipe. */
+:is(small, .facts dt, .role-when, .prose figcaption) {
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--text-small);
   font-size-adjust: var(--font-mono-adjust);
 }
 
-.micro em {
+small em {
   font-style: normal; /* no mono italic face */
 }
 
-/* Label: Mono, sentence case, "#" marker. */
-.section-kicker {
-  margin: 0 0 var(--space-4);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  font-size-adjust: var(--font-mono-adjust);
-  font-weight: 400;
-}
-
-.section-kicker::before {
-  content: "# ";
+small data {
   color: var(--accent);
-}
-
-.lead {
-  font-size: var(--text-lead);
-  line-height: var(--leading-body);
-  max-width: var(--lead-width);
-  color: var(--muted);
-}
-
-.width {
-  max-width: var(--measure);
 }
 
 .btn {
   gap: var(--space-8);
 }
 
-.btn.active,
-.btn[aria-pressed="true"] {
+[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-/* Section marker: the "## " that starts every h2. */
-h2.accent::before {
+/* Section marker: the "## " that starts every h2; labels take "# " below. */
+h2::before {
   content: "## ";
   font-family: var(--font-mono);
   font-weight: 400;
   color: var(--accent);
+}
+
+/* Visually hidden headings carry no marker: screen readers would announce it. */
+.sr-only::before {
+  content: none;
 }
 
 /* Label: Mono, sentence case, "#" marker. */
@@ -144,17 +126,18 @@ h2.accent::before {
   hyphens: auto;
 }
 
-.page-head .lead {
+/* The lead line under a page or hero heading. */
+:is(.page-head, .hero) > p {
+  max-width: var(--lead-width);
   margin: var(--space-16) 0 0;
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
 }
 
 .page-head small {
   display: block;
   margin: var(--space-12) 0 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
 }
 
 /* Index rows: title link, Mono date, description. */
@@ -173,25 +156,18 @@ h2.accent::before {
   border-bottom: var(--stroke) dashed var(--line);
 }
 
-.row[hidden] {
-  display: none;
-}
-
 .row > a {
   overflow-wrap: anywhere;
 }
 
 .row > small {
   margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
 }
 
 .row > p {
   margin: 0;
   color: var(--muted);
+  white-space: pre-line;
 }
 
 @media (width >= 576px) {
@@ -217,13 +193,6 @@ h2.accent::before {
 .prose :is(h2, h3, h4, h5, h6) {
   margin-block: var(--space-48) var(--space-16);
   line-height: var(--leading-heading);
-}
-
-.prose h2::before {
-  content: "## ";
-  font-family: var(--font-mono);
-  font-weight: 400;
-  color: var(--accent);
 }
 
 .prose img {
@@ -255,8 +224,8 @@ h2.accent::before {
   vertical-align: bottom;
 }
 
-.hero .lead {
-  margin-block: var(--space-24) 0;
+.hero > p {
+  margin-top: var(--space-24);
 }
 
 .hero-actions {
@@ -278,10 +247,6 @@ h2.accent::before {
 
 .facts dt {
   padding-top: var(--space-4);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
 }
 
 .facts dd {
@@ -309,10 +274,6 @@ h2.accent::before {
 
 .role-when {
   margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
 }
 
 .role h3 {
@@ -339,10 +300,6 @@ h2.accent::before {
 
 .prose figcaption {
   margin-top: var(--space-8);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
 }
 
 .prose blockquote {

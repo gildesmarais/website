@@ -63,14 +63,16 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
         )
       })}
     </ul>
-    <p class="micro">
-      Status:{" "}
-      {statusEntries.map(({ status, gloss }, index) => (
-        <>
-          {index > 0 && "; "}
-          {status} — {gloss}
-        </>
-      ))}
+    <p>
+      <small>
+        Status:{" "}
+        {statusEntries.map(({ status, gloss }, index) => (
+          <>
+            {index > 0 && "; "}
+            {status} — {gloss}
+          </>
+        ))}
+      </small>
     </p>
   </section>
 

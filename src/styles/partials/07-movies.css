@@ -1,34 +1,4 @@
-/* Movies: poster grid, filter bar, recommendation rows, detail modal. */
-
-.movie-head {
-  margin-bottom: var(--space-32);
-}
-
-.movie-head .lead {
-  margin: var(--space-16) 0 0;
-}
-
-/* Metadata line under a poster or a title: Mono, muted; the rating value takes the accent. */
-.movie-meta {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
-}
-
-.movie-meta data {
-  color: var(--accent);
-}
-
-.movie-count {
-  width: 100%;
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
-}
+/* Movies: poster grid, filter bar, detail and modal. Recommendations use list-rows. */
 
 .movie-note {
   margin: 0;
@@ -64,9 +34,8 @@
   border-block: var(--stroke) dashed var(--line);
 }
 
-.chip[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+.movie-bar > small {
+  width: 100%;
 }
 
 .input {
@@ -134,73 +103,11 @@ html[data-movies-pending] .poster-grid {
   text-align: center;
 }
 
-/* --- Recommendation rows ------------------------------------------------- */
-
-.movie-rows {
-  margin: 0 0 var(--space-48);
-  padding: 0;
-  border-top: var(--stroke) dashed var(--line);
-  list-style: none;
-}
-
-.movie-row {
-  display: grid;
-  grid-template-columns: var(--size-poster-rec-sm) minmax(0, 1fr);
-  gap: var(--space-16);
-  padding-block: var(--space-16);
-  border-bottom: var(--stroke) dashed var(--line);
-}
-
-.movie-row-poster {
-  display: block;
-}
-
-.movie-row-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  align-items: flex-start;
-  min-width: 0;
-}
-
-.movie-row-title {
-  margin: 0;
-  font-size: var(--text-lead);
-  line-height: var(--leading-heading);
-}
-
-.movie-row-title a {
-  display: inline-block;
-  min-height: var(--size-target-min);
-}
-
-.movie-row-body > a {
-  display: inline-flex;
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
-  align-items: center;
-  min-height: var(--size-target-min);
-}
-
-@media (width >= 576px) {
-  .movie-row--featured {
-    grid-template-columns: var(--size-poster-rec) minmax(0, 1fr);
-  }
-}
-
-@media (width >= 768px) {
-  .movie-row--featured {
-    grid-template-columns: var(--size-poster-rec-lg) minmax(0, 1fr);
-    gap: var(--space-24);
-  }
-}
-
 /* --- Detail (modal body) ------------------------------------------------- */
 
 .movie-detail {
   display: grid;
-  grid-template-columns: var(--size-poster-rec) minmax(0, 1fr);
+  grid-template-columns: var(--size-poster) minmax(0, 1fr);
   gap: var(--space-16);
   align-items: start;
 }
@@ -211,23 +118,14 @@ html[data-movies-pending] .poster-grid {
   grid-row: 1;
 }
 
-.movie-facts {
-  display: grid;
+.movie-detail > .facts {
   grid-column: 2;
   grid-row: 1;
-  gap: var(--space-8);
-  margin: 0;
+  padding-block: 0;
+  border-block: 0;
 }
 
-.movie-facts dt {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-small);
-  font-size-adjust: var(--font-mono-adjust);
-}
-
-.movie-facts dd {
-  margin: 0;
+.movie-detail dd {
   overflow-wrap: anywhere;
 }
 
@@ -253,19 +151,8 @@ html[data-movies-pending] .poster-grid {
 
 @media (width >= 576px) {
   .movie-detail {
-    grid-template-columns: var(--size-poster-rec-lg) minmax(0, 1fr);
+    grid-template-columns: var(--size-poster-lg) minmax(0, 1fr);
     gap: var(--space-24);
-  }
-
-  .movie-facts {
-    grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--space-8) var(--space-16);
-  }
-
-  .movie-facts > div {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
   }
 }
 

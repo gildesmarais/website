@@ -98,7 +98,6 @@ for (const { file, css } of cssSources) {
 
 // Transforms: the flat progress bar scales on X and nothing else. The allowance covers only the
 // `#scroll-progress` rule and its `grow-progress` keyframes in 04-layout.css.
-// about.astro's rotate belongs to the S3 pass and is listed in the manifest's Open section; remove it then.
 const TRANSFORM_PROP = /(?<![-\w])(transform|rotate|translate|scale)\s*:\s*([^;}]+)/g
 const progressRules = [/#scroll-progress\s*{[^}]*}/g, /@keyframes grow-progress\s*{(?:[^{}]*{[^}]*})*[^}]*}/g]
 const progressOnly = /^(transform):\s*(scaleX\((0|1)\)|none)$/
@@ -175,11 +174,48 @@ for (const file of walk("src")) {
   if (hit) fail(`${file}: font file outside the allowed faces: ${hit[0]}`)
 }
 
+// 6. The class API: every class selector and static class="" is in the manifest's Primitive API or its
+// Decided exceptions, and every listed API class is defined by the CSS. `x-*` in the manifest allows a prefix.
+const manifest = read("docs/design-system.md")
+const section = (heading) => {
+  const start = manifest.indexOf(`## ${heading}`)
+  const end = manifest.indexOf("\n## ", start + 1)
+  return manifest.slice(start, end < 0 ? undefined : end)
+}
+const names = (text) => [...text.replace(/\([^)]*\)/g, "").matchAll(/`([a-z][\w-]*\*?)`/g)].map((m) => m[1])
+const api = names(section("Primitive API").split("\nElements carry")[0])
+const exceptions = names(section("Decided exceptions"))
+const allowed = [...api, ...exceptions].filter((name) => !name.startsWith("pre."))
+const isAllowed = (cls) => allowed.some((a) => (a.endsWith("*") ? cls.startsWith(a.slice(0, -1)) : cls === a))
+const defined = new Set()
+const used = new Map()
+for (const { file, css } of cssSources) {
+  for (const prelude of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{/g)) {
+    if (prelude[1].trim().startsWith("@")) continue
+    const selector = prelude[1].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"|'[^']*'/g, "")
+    for (const m of selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+      defined.add(m[1])
+      used.set(m[1], file)
+    }
+  }
+}
+for (const file of walk("src").filter((f) => f.endsWith(".astro"))) {
+  const markup = read(file).replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
+  for (const m of markup.matchAll(/\sclass="([^"{}]*)"/g)) {
+    for (const cls of m[1].split(/\s+/).filter(Boolean)) used.set(cls, file)
+  }
+  if (/\sclass=\{|class:list/.test(markup)) fail(`${file}: dynamic class names bypass the class API`)
+}
+for (const [cls, file] of used)
+  if (!isAllowed(cls)) fail(`${file}: class "${cls}" is not in the manifest's class API`)
+for (const cls of api)
+  if (!cls.endsWith("*") && !defined.has(cls)) fail(`Manifest API lists "${cls}" but no CSS defines it`)
+
 if (errors.length > 0) {
   console.error("Visual guardrail check failed:")
   for (const message of errors) console.error(`- ${message}`)
   process.exit(1)
 }
 console.log(
-  "Visual guardrails passed: manifest tokens, removed effects, transforms, colour, radius, ring, motion and fonts hold.",
+  "Visual guardrails passed: manifest tokens, removed effects, transforms, colour, radius, ring, motion, fonts and the class API hold.",
 )

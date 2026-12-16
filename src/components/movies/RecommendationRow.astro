@@ -1,36 +1,21 @@
 ---
-import { externalRel } from "../../utils/linkRel"
-
 export interface Props {
   imdbId: string
   title: string
   year: number
   yourRating: number
   rank: number
-  variant: "featured" | "compact"
   note?: string
 }
 
-const { imdbId, title, year, yourRating, rank, variant, note } = Astro.props
-const detailHref = `/movies/${imdbId}`
-const imdbHref = `https://www.imdb.com/title/${imdbId}/`
+const { imdbId, title, year, yourRating, rank, note } = Astro.props
 ---
 
-<li class={`movie-row movie-row--${variant}`} data-imdb-id={imdbId}>
-  <a href={detailHref} class="movie-row-poster" tabindex="-1" aria-hidden="true">
-    <slot name="poster" />
-  </a>
-  <div class="movie-row-body">
-    <p class="movie-meta">
-      <span aria-label={`Rank ${rank}`}>#{String(rank).padStart(2, "0")}</span> · {year} ·{" "}
-      <data value={yourRating}>{yourRating}</data>/10
-    </p>
-    <h3 class="movie-row-title">
-      <a href={detailHref}>{title}</a>
-    </h3>
-    {note && <p class="movie-note">{note}</p>}
-    <a href={imdbHref} target="_blank" rel={externalRel()}>
-      IMDb
-    </a>
-  </div>
+<li class="row" data-imdb-id={imdbId}>
+  <a href={`/movies/${imdbId}`}>{title}</a>
+  <small>
+    <span aria-label={`Rank ${rank}`}>#{String(rank).padStart(2, "0")}</span> · {year} ·{" "}
+    <data value={yourRating}>{yourRating}</data>/10
+  </small>
+  {note && <p>{note}</p>}
 </li>

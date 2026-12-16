@@ -26,7 +26,7 @@
     transition: var(--transition-ui);
   }
 
-  #back-to-top.visible {
+  #back-to-top[data-visible] {
     opacity: 1;
     pointer-events: auto;
   }
@@ -49,9 +49,9 @@
       return
     }
     if (window.scrollY > 300) {
-      btn.classList.add("visible")
+      btn.setAttribute("data-visible", "")
     } else {
-      btn.classList.remove("visible")
+      btn.removeAttribute("data-visible")
     }
   }
 

@@ -19,13 +19,13 @@ const sortKeys: { key: Exclude<SortBy, "default">; label: string }[] = [
 
 <!-- Hidden until initMovieList runs; without JS the page is the first page of the catalog. -->
 <div class="movie-bar" role="search" hidden>
-  <button type="button" class="chip" id="recommendationToggle" aria-pressed="false">
+  <button type="button" id="recommendationToggle" aria-pressed="false">
     Recommended
   </button>
   {sortKeys.map(({ key, label }) => (
-    <button type="button" class="chip" data-sort={key} aria-pressed="false">
+    <button type="button" data-sort={key} aria-pressed="false">
       {label}
-      <span class="sort-dir" />
+      <span data-sort-dir />
     </button>
   ))}
   <input
@@ -36,8 +36,8 @@ const sortKeys: { key: Exclude<SortBy, "default">; label: string }[] = [
     aria-label="Filter films"
     autocomplete="off"
   />
-  <p class="movie-count" id="movieResultCount">
+  <small id="movieResultCount">
     showing {shown} of {total}
-  </p>
+  </small>
   <span id="movieResultAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
 </div>

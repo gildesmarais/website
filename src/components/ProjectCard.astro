@@ -14,17 +14,15 @@ export interface Props {
 const { title, slug, status, highlights, links, supplyChain } = Astro.props
 ---
 
-<article class="project">
-  <h2 class="accent" id={slug}>
-    {title}
-  </h2>
-  <p class="micro">{status}</p>
+<article>
+  <h2 id={slug}>{title}</h2>
+  <small>{status}</small>
 
   <slot />
 
   {supplyChain && (
     <p>
-      <span class="micro">supply chain: </span>
+      <small>supply chain: </small>
       {supplyChain}
     </p>
   )}
@@ -53,7 +51,7 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
   )}
 
   {links && (
-    <p class="project-links">
+    <footer>
       {links.map(({ text, url, external }) => (
         <a
           href={url}
@@ -63,32 +61,36 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
           {text}
         </a>
       ))}
-    </p>
+    </footer>
   )}
 </article>
 
 <style>
-  .project {
+  article {
     padding-block: var(--space-24);
     border-bottom: var(--stroke) dashed var(--line);
   }
 
-  .project h2 {
+  article h2 {
     margin-block: 0 var(--space-4);
   }
 
-  .project :global(p),
-  .project ul {
+  article > small {
+    display: block;
+  }
+
+  article :global(p),
+  article ul {
     max-width: var(--lead-width);
   }
 
-  .project-links {
+  footer {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-16);
   }
 
-  .project-links a {
+  footer a {
     display: inline-flex;
     align-items: center;
     min-height: var(--size-target-min);

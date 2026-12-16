@@ -174,7 +174,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
 
     <!-- InlineJS: mark that JS is available -->
     <script is:inline>
-      document.documentElement.classList.add("js")
+      document.documentElement.setAttribute("data-js", "")
     </script>
     <script is:inline>
       ;(() => {
@@ -214,7 +214,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         <ul>
           {footerLinks.map(({ href, label, rel }) => (
             <li>
-              <a href={href} rel={rel} class="secondary">
+              <a href={href} rel={rel}>
                 {label}
               </a>
             </li>
@@ -222,17 +222,12 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         </ul>
         <ul>
           <li>
-            <a href={site.licenseUrl} target="_blank" rel={externalRel()} class="secondary">
+            <a href={site.licenseUrl} target="_blank" rel={externalRel()}>
               {site.licenseShort}
             </a>
           </li>
           <li>
-            <a
-              href="/imprint"
-              aria-current={isActivePath(path, "/imprint") ? "page" : undefined}
-              class="secondary"
-              lang="de"
-            >
+            <a href="/imprint" aria-current={isActivePath(path, "/imprint") ? "page" : undefined} lang="de">
               Imprint & Privacy
             </a>
           </li>

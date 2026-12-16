@@ -57,9 +57,7 @@ const resumeHeadings = [
   <TableOfContents headings={resumeHeadings} />
 
   <section aria-labelledby="executive-summary">
-    <h2 id="executive-summary" class="accent">
-      Executive Summary
-    </h2>
+    <h2 id="executive-summary">Executive Summary</h2>
     {profile.summary.map((paragraph) => {
       const at = paragraph.indexOf(doctrineLabel)
       return at === -1 ? (
@@ -77,9 +75,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="current">
-    <h2 id="current" class="accent">
-      Current Work
-    </h2>
+    <h2 id="current">Current Work</h2>
     <div class="role">
       <p class="role-when">
         <time datetime={current.start}>{formatMonth(current.start)}</time>
@@ -97,9 +93,11 @@ const resumeHeadings = [
           ))}
         </ul>
         {current.joined_as && current.promoted && (
-          <p class="micro">
-            Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
-            {formatMonth(current.promoted)}.
+          <p>
+            <small>
+              Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
+              {formatMonth(current.promoted)}.
+            </small>
           </p>
         )}
         <p>
@@ -133,9 +131,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="earlier">
-    <h2 id="earlier" class="accent">
-      Earlier Work
-    </h2>
+    <h2 id="earlier">Earlier Work</h2>
     <p>
       Before this role, I spent a decade building and modernizing full-stack systems across publishing, civic,
       and energy domains.
@@ -156,9 +152,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="capabilities">
-    <h2 id="capabilities" class="accent">
-      Capabilities
-    </h2>
+    <h2 id="capabilities">Capabilities</h2>
     <ul>
       {profile.capabilities.map((capability) => (
         <li>{capability}</li>
@@ -167,9 +161,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="skills">
-    <h2 id="skills" class="accent">
-      Skills
-    </h2>
+    <h2 id="skills">Skills</h2>
     <dl class="facts">
       {skills.map(({ label, skills: items }) => (
         <>
@@ -181,9 +173,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="education">
-    <h2 id="education" class="accent">
-      Education
-    </h2>
+    <h2 id="education">Education</h2>
     {profile.education.map((edu) => (
       <p>
         <strong>{edu.degree}</strong> — {edu.institution} ({formatRange(edu.start, edu.end)}).
@@ -201,9 +191,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="service">
-    <h2 id="service" class="accent">
-      Service
-    </h2>
+    <h2 id="service">Service</h2>
     {profile.service.map((svc) => (
       <>
         <p>
@@ -234,7 +222,7 @@ const resumeHeadings = [
   }
 
   /* Sticky section headings (hiring doctrine); the section scopes how long each one stays. */
-  h2.accent {
+  h2 {
     position: sticky;
     top: 0;
     z-index: var(--z-raised);
@@ -258,7 +246,7 @@ const resumeHeadings = [
   }
 
   @media print {
-    h2.accent {
+    h2 {
       position: static;
     }
   }

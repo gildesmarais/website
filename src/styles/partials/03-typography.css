@@ -125,10 +125,6 @@ textarea {
   opacity: 0.7;
 }
 
-small {
-  font-size: var(--text-small);
-}
-
 hgroup {
   margin: 0;
 }
@@ -168,21 +164,6 @@ a:hover,
 a:active {
   color: var(--accent-hover);
   text-decoration-color: var(--accent-hover);
-}
-
-a.secondary {
-  color: var(--muted);
-  text-decoration-color: var(--muted);
-}
-
-a.secondary:visited {
-  color: var(--muted);
-}
-
-a.secondary:hover,
-a.secondary:active {
-  color: var(--text);
-  text-decoration-color: var(--text);
 }
 
 :where(a, button, summary, [tabindex], input, textarea, select):focus-visible {

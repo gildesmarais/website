@@ -49,7 +49,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
           </>
         ))}
       </h1>
-      {description && <p class="lead">{description}</p>}
+      {description && <p>{description}</p>}
       <small>
         {date && (
           <time datetime={new Date(date).toISOString()}>{new Date(date).toISOString().split("T")[0]}</time>
@@ -74,7 +74,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
       <div class="prose" lang={language}>
         <slot />
       </div>
-      <nav class="keep-reading" aria-label={footerLabel}>
+      <nav aria-label={footerLabel}>
         {keepReading.length > 0 && (
           <>
             <p class="label">Keep reading</p>
@@ -87,7 +87,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
             </ul>
           </>
         )}
-        <p class="keep-reading-projects">
+        <p>
           <a href="/projects">Projects</a>
         </p>
       </nav>
@@ -96,24 +96,24 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 </BaseLayout>
 
 <style>
-  .keep-reading {
+  .layout-rail > nav {
     margin-top: var(--space-48);
     padding-top: var(--space-24);
     border-top: var(--stroke) dashed var(--line);
   }
 
-  .keep-reading ul {
+  .layout-rail > nav ul {
     margin: 0 0 var(--space-16);
   }
 
-  .keep-reading li a {
+  .layout-rail > nav li a {
     display: inline-flex;
     align-items: center;
     min-height: var(--size-target-min);
     overflow-wrap: anywhere;
   }
 
-  .keep-reading-projects {
+  .layout-rail > nav p:last-child {
     margin: 0;
   }
 </style>

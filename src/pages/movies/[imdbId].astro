@@ -85,7 +85,7 @@ const titleId = `movie-title-${movie.const}`
   }
 
   function isOtherOverlayOpen(): boolean {
-    return document.getElementById("main-nav-list")?.classList.contains("is-open") ?? false
+    return document.querySelector('.site-nav-toggle[aria-expanded="true"]') !== null
   }
 
   function initModal() {

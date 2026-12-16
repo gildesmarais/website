@@ -83,10 +83,19 @@
   list-style: none;
 }
 
-.site-footer a {
+.site-footer a,
+.site-footer a:visited {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-target-min);
+  color: var(--muted);
+  text-decoration-color: var(--muted);
+}
+
+.site-footer a:hover,
+.site-footer a:active {
+  color: var(--text);
+  text-decoration-color: var(--text);
 }
 
 #scroll-progress {
@@ -113,8 +122,11 @@
       }
     }
 
+    /* Longhands on purpose: the minifier folds a shorthand plus
+       animation-timeline into one "animation" value that Chromium rejects. */
     #scroll-progress {
-      animation: grow-progress auto linear;
+      animation-name: grow-progress;
+      animation-timing-function: linear;
       animation-timeline: scroll();
     }
   }

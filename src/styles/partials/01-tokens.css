@@ -38,7 +38,6 @@
   --tracking-display: -0.03em;
   --tracking-tight: -0.02em;
   --tracking-snug: -0.01em;
-  --leading-none: 1;
   --leading-display: 1.05;
   --leading-heading: 1.2;
   --leading-snug: 1.35;
@@ -92,14 +91,11 @@
   --size-control: 3rem; /* 48px chrome square */
   --size-tap-min: 2.75rem; /* 44px control minimum */
   --size-target-min: 1.5rem; /* 24px target minimum everywhere */
-  --size-control-sm: 2.5rem; /* 40px compact controls */
   --size-icon-sm: 16px;
-  --size-icon-md: 28px;
   --size-scrollbar: 8px;
   --size-line-min: 1.25em; /* reserve one line of parent type (feedback slots) */
-  --size-poster-rec-sm: 5rem; /* compact recommendation row poster (80px) */
-  --size-poster-rec: 7.5rem; /* poster beside the detail facts on phones, featured row poster (120px) */
-  --size-poster-rec-lg: 10rem; /* detail poster at 576 and up, featured row poster at 768 (160px) */
+  --size-poster: 7.5rem; /* poster beside the detail facts on phones (120px) */
+  --size-poster-lg: 10rem; /* detail poster at 576 and up (160px) */
   --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */
   --size-modal-max: 50rem; /* 800px movie detail modal */
   --modal-max-height: 90vh;
