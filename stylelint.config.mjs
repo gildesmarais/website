@@ -6,7 +6,6 @@ export default {
   rules: {
     "color-no-hex": true,
     "declaration-property-value-disallowed-list": {
-      "/.*/": ["/#ff8800/i", "/#fff4de/i"],
       "text-transform": ["uppercase"],
       outline: ["none", "0"],
     },

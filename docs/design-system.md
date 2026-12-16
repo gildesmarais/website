@@ -93,3 +93,7 @@ A class lands with the slice that first uses it. Today the base styles also keep
 - tracked caps, uppercase labels
 - a second type family or extra font weights
 - fixed or sticky chrome other than the progress bar and back-to-top
+
+## Open
+
+Pending decisions for S6 and the clean pass: the imprint `.human-only` anti-scrape texture, the remaining `transform` uses (skip link, progress bar, scroll-driven reveals), and the Shiki syntax colours.

@@ -71,20 +71,28 @@ function serve(root) {
 async function checkMenu(page, width) {
   await page.goto(base + "/about/", { waitUntil: "load" })
   const toggle = page.locator("header .site-nav-toggle")
+  const first = page.locator("header .site-nav-list a").first()
   const contact = page.locator("header .site-nav-list a", { hasText: "Contact" })
+  const expanded = async () => (await toggle.getAttribute("aria-expanded")) === "true"
+  const focusOnToggle = () => toggle.evaluate((el) => el === document.activeElement)
   if (await contact.isVisible()) fail("/about/", width, "menu items visible before opening the Menu")
   await toggle.click()
-  if ((await toggle.getAttribute("aria-expanded")) !== "true" || !(await contact.isVisible())) {
+  if (!(await expanded()) || !(await contact.isVisible()))
     fail("/about/", width, "Menu does not open to show Contact")
-  }
+
+  // Escape from inside the list must close it and put focus back on the toggle.
+  await page.keyboard.press("Tab")
+  if (!(await first.evaluate((el) => el === document.activeElement)))
+    fail("/about/", width, "Tab from the toggle must reach the first menu link")
   await page.keyboard.press("Escape")
-  const closed = (await toggle.getAttribute("aria-expanded")) === "false"
-  const focused = await toggle.evaluate((el) => el === document.activeElement)
-  if (!closed || !focused) fail("/about/", width, "Escape must close the Menu and return focus to the toggle")
+  if ((await expanded()) || !(await focusOnToggle()))
+    fail("/about/", width, "Escape must close the Menu and return focus to the toggle")
+
+  // Outside click with focus inside the list: a non-focusable target, so only the click handler can close it.
   await toggle.click()
+  await first.focus()
   await page.locator("main").click({ position: { x: 5, y: 5 } })
-  if ((await toggle.getAttribute("aria-expanded")) !== "false")
-    fail("/about/", width, "outside click must close the Menu")
+  if (await expanded()) fail("/about/", width, "outside click must close the Menu")
 }
 
 const failures = []
@@ -183,9 +191,38 @@ try {
         await page.evaluate(() => document.activeElement?.blur())
       }
 
-      // 4. No serious or critical axe violations.
+      // 4. Target size: 24px for every header and footer link, 44px for controls.
+      if (!scoped(route, "target")) {
+        const small = await page.evaluate(() => {
+          const visible = (el) =>
+            el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden"
+          const box = (el) => el.getBoundingClientRect()
+          const label = (el) =>
+            `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""} "${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20)}"`
+          const out = []
+          for (const el of document.querySelectorAll(".site-header a, .site-footer a")) {
+            if (visible(el) && box(el).height < 24)
+              out.push(`${label(el)} is ${Math.round(box(el).height)}px high, needs 24`)
+          }
+          for (const el of document.querySelectorAll(
+            "button, input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, .btn",
+          )) {
+            if (visible(el) && !el.closest(".sr-only") && (box(el).height < 44 || box(el).width < 24)) {
+              out.push(
+                `${label(el)} is ${Math.round(box(el).width)}x${Math.round(box(el).height)}px, needs 44 high`,
+              )
+            }
+          }
+          return out
+        })
+        for (const message of small) fail(route, width, `target size: ${message}`)
+      }
+
+      // 5. No serious or critical axe violations.
       if (!scoped(route, "axe")) {
-        const { violations } = await new AxeBuilder({ page }).analyze()
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+          .analyze()
         for (const v of violations.filter((x) => x.impact === "serious" || x.impact === "critical")) {
           fail(
             route,

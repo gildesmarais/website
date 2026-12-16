@@ -49,7 +49,8 @@ const pathname = Astro.url.pathname
       if (event.target instanceof Element && event.target.closest(".site-nav-list a")) setOpen(false)
     })
     nav.addEventListener("focusout", (event) => {
-      if (!(event.relatedTarget instanceof Node && nav.contains(event.relatedTarget))) setOpen(false)
+      // Window blur and pointer presses give a null relatedTarget; the document click handler covers those.
+      if (event.relatedTarget instanceof Element && !nav.contains(event.relatedTarget)) setOpen(false)
     })
     document.addEventListener("click", (event) => {
       if (isOpen() && event.target instanceof Node && !nav.contains(event.target)) setOpen(false)
