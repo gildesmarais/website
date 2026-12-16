@@ -7,6 +7,7 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.date(),
+    updated: z.date().optional(),
     language: z.string().default("en"),
     draft: z.boolean().default(false),
     showcaseOrder: z.number().int().positive().optional(),

@@ -10,13 +10,14 @@ type KeepReadingPost = {
 interface Props {
   title: string
   date?: Date
+  updated?: Date
   description?: string
   image?: string
   language?: string
   keepReading?: KeepReadingPost[]
 }
 
-const { title, date, description, image, language, keepReading = [] } = Astro.props
+const { title, date, updated, description, image, language, keepReading = [] } = Astro.props
 
 const origin = Astro.site ?? new URL("/", Astro.url)
 const blogPostingLd = {
@@ -24,6 +25,7 @@ const blogPostingLd = {
   "@type": "BlogPosting",
   headline: title,
   ...(date && { datePublished: new Date(date).toISOString() }),
+  ...(updated && { dateModified: new Date(updated).toISOString() }),
   url: Astro.url.href,
   ...(description && { description }),
   image: ogImageUrl(origin, image),
@@ -50,6 +52,15 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
               <time datetime={new Date(date).toISOString()}>
                 {new Date(date).toISOString().split("T")[0]}
               </time>
+              {updated && (
+                <>
+                  {" "}
+                  · updated{" "}
+                  <time datetime={new Date(updated).toISOString()}>
+                    {new Date(updated).toISOString().split("T")[0]}
+                  </time>
+                </>
+              )}
             </p>
           )}
         </hgroup>
