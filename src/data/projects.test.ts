@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { openSourceMetric } from "./resume"
 import { projects, projectStatusGlossary, type ProjectStatus } from "./projects"
 
 const REGISTRY_HOSTS = new Set(["rubygems.org", "npmjs.com", "crates.io", "hub.docker.com"])
@@ -20,6 +21,12 @@ function isRegistryUrl(url: string): boolean {
 }
 
 describe("projects catalog", () => {
+  it("shows html2rss Docker pulls from the profile data", () => {
+    const html2rss = projects.find((p) => p.id === "html2rss")
+    const pulls = JSON.stringify(html2rss).match(/(\d+)k\+ pulls/)
+    expect(pulls?.[1]).toBe(String(Math.floor(openSourceMetric("html2rss", "docker_pulls_web") / 1000)))
+  })
+
   it("gives every project a glossary status", () => {
     for (const project of projects) {
       expect(projectStatusGlossary[project.status], `${project.id} status`).toBeTruthy()

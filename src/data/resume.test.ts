@@ -52,7 +52,30 @@ describe("generated resume data", () => {
   })
 })
 
+describe("service bullets and project links", () => {
+  const { profile } = parseResume(source)
+
+  it("carries service bullets and project links", () => {
+    expect(profile.service.every((s) => s.bullets.length > 0)).toBe(true)
+    expect(profile.open_source.flatMap((p) => p.links ?? []).length).toBeGreaterThan(0)
+  })
+
+  it("rejects unknown fields on service and links", () => {
+    expect(() =>
+      parseResume(source.replace("    bullets:\n    - Windows", "    extra: x\n    bullets:\n    - Windows")),
+    ).toThrow(/extra|Unrecognized/)
+    expect(() =>
+      parseResume(source.replace("    - label: Source", "    - extra: x\n      label: Source")),
+    ).toThrow(/extra|Unrecognized/)
+  })
+})
+
 describe("openSourceMetric", () => {
+  it("sources html2rss web pulls from data, not the legacy image", () => {
+    expect(openSourceMetric("html2rss", "docker_pulls_web")).toBeGreaterThan(1000)
+    expect(() => openSourceMetric("html2rss", "docker_pulls")).toThrow(/missing metric/)
+  })
+
   it("returns the raw number", () => {
     expect(openSourceMetric("html2rss", "gem_downloads")).toBeGreaterThan(1000)
   })

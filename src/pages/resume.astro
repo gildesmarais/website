@@ -20,12 +20,6 @@ const description = corePage("/resume").description
 const entries = await getCollection("resume")
 const { profile, current, earlier } = buildResume(Object.fromEntries(entries.map((e) => [e.id, e.data])))
 
-// Links for open-source projects are hand-written; the data carries names and notes only.
-const openSourceLinks: Record<string, string> = {
-  html2rss: "https://github.com/html2rss",
-  "moodbar.rs": "https://crates.io/crates/moodbar",
-}
-
 // The doctrine link stays on /resume: split the paragraph that names it.
 const doctrineLabel = "in the open"
 if (!profile.summary.some((p) => p.includes(doctrineLabel))) {
@@ -113,14 +107,23 @@ const resumeHeadings = [
         {profile.open_source.map((project, i) => (
           <>
             {i > 0 && (i === profile.open_source.length - 1 ? " and " : ", ")}
-            {openSourceLinks[project.name] ? (
-              <a href={openSourceLinks[project.name]} target="_blank" rel={externalRel("external")}>
+            {project.links?.[0] ? (
+              <a href={project.links[0].url} target="_blank" rel={externalRel("external")}>
                 {project.name}
               </a>
             ) : (
               project.name
             )}{" "}
-            ({project.note})
+            ({project.note}
+            {project.links?.slice(1).map((link) => (
+              <>
+                {"; "}
+                <a href={link.url} target="_blank" rel={externalRel("external")}>
+                  {link.label}
+                </a>
+              </>
+            ))}
+            )
           </>
         ))}
         . See my <a href="/projects">Projects</a> page.
@@ -210,6 +213,9 @@ const resumeHeadings = [
     {profile.service.map((svc) => (
       <p>
         <strong>{svc.organisation}</strong> ({formatRange(svc.start, svc.end)}) — {svc.summary}
+        {svc.bullets.map((b) => (
+          <> {b}</>
+        ))}
       </p>
     ))}
   </section>

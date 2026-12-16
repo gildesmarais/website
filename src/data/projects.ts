@@ -98,7 +98,7 @@ export const projects: readonly Project[] = [
       },
       {
         term: "Docker Hub",
-        definition: "29k+ pulls",
+        definition: `${formatCountPlus(openSourceMetric("html2rss", "docker_pulls_web"))} pulls`,
         href: "https://hub.docker.com/r/html2rss/web",
         external: true,
       },
