@@ -4,7 +4,8 @@ import Navigation from "../components/Navigation.astro"
 import { ogImageUrl, personImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
-import { allSocials, xHandle } from "../data/socials"
+import { allSocials, socials, xHandle } from "../data/socials"
+import { externalRel } from "../utils/linkRel"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
 import "@fontsource/ibm-plex-sans/latin-400.css"
@@ -85,6 +86,16 @@ const personLd = JSON.stringify({
 })
 
 const path = Astro.url.pathname
+const social = (name: string) => socials.find((s) => s.name === name)!
+const footerLinks = [
+  { href: "/contact", label: "Contact", rel: undefined },
+  ...["LinkedIn", "GitHub"].map((name) => ({
+    href: social(name).url,
+    label: name,
+    rel: externalRel("external me"),
+  })),
+  { href: "/feed.xml", label: "RSS", rel: undefined },
+]
 const showScrollProgress = path === "/resume" || path === "/resume/" || path.startsWith("/blog")
 ---
 
@@ -188,7 +199,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         }
       })()
     </script>
-    <header id="top" class="layout-page">
+    <header id="top" class="site-header layout-page">
       <Navigation />
     </header>
 
@@ -198,26 +209,35 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
 
     <BackToTop />
 
-    <footer>
-      <section class="layout-page">
-        <small class="secondary">
-          <span>
-            &copy; {site.copyrightYear} {site.name}. All content is licensed under a{" "}
-            <a href={site.licenseUrl} target="_blank" rel="noopener" class="secondary">
-              {site.licenseName}
+    <footer class="site-footer">
+      <div class="layout-page">
+        <ul>
+          {footerLinks.map(({ href, label, rel }) => (
+            <li>
+              <a href={href} rel={rel} class="secondary">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul>
+          <li>
+            <a href={site.licenseUrl} target="_blank" rel={externalRel()} class="secondary">
+              {site.licenseShort}
             </a>
-            .
-          </span>
-          <a
-            href="/imprint"
-            aria-current={isActivePath(path, "/imprint") ? "page" : undefined}
-            class="secondary"
-            lang="de"
-          >
-            Imprint & Privacy
-          </a>
-        </small>
-      </section>
+          </li>
+          <li>
+            <a
+              href="/imprint"
+              aria-current={isActivePath(path, "/imprint") ? "page" : undefined}
+              class="secondary"
+              lang="de"
+            >
+              Imprint & Privacy
+            </a>
+          </li>
+        </ul>
+      </div>
     </footer>
 
     {import.meta.env.PROD && (

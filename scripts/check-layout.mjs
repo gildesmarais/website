@@ -67,6 +67,26 @@ function serve(root) {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)))
 }
 
+// Below 768 the nav is one Menu disclosure: opens, reaches Contact, Escape closes and returns focus.
+async function checkMenu(page, width) {
+  await page.goto(base + "/about/", { waitUntil: "load" })
+  const toggle = page.locator("header .site-nav-toggle")
+  const contact = page.locator("header .site-nav-list a", { hasText: "Contact" })
+  if (await contact.isVisible()) fail("/about/", width, "menu items visible before opening the Menu")
+  await toggle.click()
+  if ((await toggle.getAttribute("aria-expanded")) !== "true" || !(await contact.isVisible())) {
+    fail("/about/", width, "Menu does not open to show Contact")
+  }
+  await page.keyboard.press("Escape")
+  const closed = (await toggle.getAttribute("aria-expanded")) === "false"
+  const focused = await toggle.evaluate((el) => el === document.activeElement)
+  if (!closed || !focused) fail("/about/", width, "Escape must close the Menu and return focus to the toggle")
+  await toggle.click()
+  await page.locator("main").click({ position: { x: 5, y: 5 } })
+  if ((await toggle.getAttribute("aria-expanded")) !== "false")
+    fail("/about/", width, "outside click must close the Menu")
+}
+
 const failures = []
 const fail = (route, width, message) => failures.push(`${route} @${width}: ${message}`)
 const scoped = (route, check) => SCOPED[route]?.includes(check)
@@ -121,9 +141,9 @@ try {
         const targets = await page.evaluate(() => {
           const visible = (el) =>
             el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden"
-          const nav = [...document.querySelectorAll("header a[href]")]
+          const nav = [...document.querySelectorAll("header :is(a[href], button)")]
             .filter(visible)
-            .map((_, i) => ({ scope: "header a[href]", index: i }))
+            .map((_, i) => ({ scope: "header :is(a[href], button)", index: i }))
           // TODO(S3): the home hero gains a `$ Résumé` .btn--primary; until then fall back to the first main link.
           const primary = document.querySelector("main .btn--primary") ? "main .btn--primary" : "main a[href]"
           return { nav, primary }
@@ -153,7 +173,7 @@ try {
             )
           }
         }
-        const navLinks = page.locator("header a[href]")
+        const navLinks = page.locator("header :is(a[href], button)")
         for (let i = 0; i < targets.nav.length; i++) {
           const link = navLinks.nth(i)
           if (await link.isVisible()) await ring(link, `nav link "${(await link.textContent())?.trim()}"`)
@@ -178,6 +198,7 @@ try {
         }
       }
     }
+    if (width < 768) await checkMenu(page, width)
     await context.close()
   }
 } finally {
