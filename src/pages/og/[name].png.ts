@@ -15,7 +15,9 @@ async function specs(): Promise<Record<string, OgSpec>> {
   const entries = await getCollection("resume")
   const resume = buildResume(Object.fromEntries(entries.map((e) => [e.id, e.data])))
   return {
-    ...Object.fromEntries(posts.map((p) => [p.id, postCard(p.data.title, p.data.date)])),
+    ...Object.fromEntries(
+      posts.map((p) => [p.id, postCard(p.data.ogTitle ?? p.data.title, p.data.date, p.id)]),
+    ),
     resume: resumeCard(resume),
     projects: projectsCard(projects),
   }
@@ -23,16 +25,25 @@ async function specs(): Promise<Record<string, OgSpec>> {
 
 // Rendered once for all names by a fresh Node process: fontconfig reads the font directory only when
 // libvips first loads, and the build process may have loaded it already.
-let rendered: Record<string, string> | undefined
-async function render(): Promise<Record<string, string>> {
-  rendered ??= JSON.parse(
-    execFileSync(process.execPath, [join(process.cwd(), "scripts/gen-og-image.mjs"), "--stdin"], {
-      input: JSON.stringify(await specs()),
+// A card that does not fit throws in the generator; surface its message so the build fails with the fix.
+function runGenerator(specs: Record<string, OgSpec>): string {
+  try {
+    return execFileSync(process.execPath, [join(process.cwd(), "scripts/gen-og-image.mjs"), "--stdin"], {
+      input: JSON.stringify(specs),
       cwd: process.cwd(),
       timeout: 120_000,
       maxBuffer: 64 * 1024 * 1024,
-    }).toString(),
-  )
+      stdio: ["pipe", "pipe", "pipe"],
+    }).toString()
+  } catch (e) {
+    const err = e as { stderr?: Buffer }
+    throw new Error(`OG card generation failed:\n${err.stderr?.toString() ?? String(e)}`)
+  }
+}
+
+let rendered: Record<string, string> | undefined
+async function render(): Promise<Record<string, string>> {
+  rendered ??= JSON.parse(runGenerator(await specs()))
   return rendered!
 }
 

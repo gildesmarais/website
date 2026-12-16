@@ -4,7 +4,7 @@ import type { Project } from "./projects"
 /** Card specs for scripts/gen-og-image.mjs, which owns layout. Copy and numbers come from site data. */
 
 export type OgSpec =
-  | { kind: "post"; title: string; date: string }
+  | { kind: "post"; title: string; date: string; name?: string }
   | {
       kind: "resume"
       headline: string
@@ -30,9 +30,11 @@ const projectProof: Record<string, () => string> = {
   "omnifocus-mcp": () => "Go MCP server, runs locally",
 }
 
-export const postCard = (title: string, date: Date): OgSpec => ({
+/** `name` (the post id) only labels the error when the title does not fit the card. */
+export const postCard = (title: string, date: Date, name?: string): OgSpec => ({
   kind: "post",
   title,
+  name,
   date: new Date(date).toISOString().split("T")[0]!,
 })
 
