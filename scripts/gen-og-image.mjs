@@ -43,7 +43,11 @@ const logo = readFileSync(join(root, "src/assets/images/logo-borderless.svg"), "
 )[1]
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-const NBSP = " " // SVG collapses ordinary spaces at the end of a tspan
+const NBSP = " " // plain text runs keep it
+// Accent "#" marker plus label; one Mono advance is 0.6em, so dx supplies the space (a trailing space in a
+// tspan has no advance in librsvg).
+const marker = (size, label) =>
+  `<tspan fill="${c.accent}">#</tspan><tspan dx="${size * 0.6}">${esc(label)}</tspan>`
 const style = `.sans{font-family:"IBM Plex Sans"}.mono{font-family:"IBM Plex Mono";font-weight:400}.b{font-weight:700}.r{font-weight:400}text,tspan{white-space:pre}`
 const frame = (body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><style>${style}</style><rect width="1200" height="630" fill="${c.bg}"/>${body}</svg>`
@@ -76,7 +80,7 @@ const wordmark = (label) =>
   `<g transform="translate(${X} 56) scale(0.25)">${logo}</g>` +
   `<text class="mono" x="${X + 84}" y="${56 + 43}" font-size="32" fill="${c.text}">Gil Desmarais</text>` +
   (label
-    ? `<text class="mono" x="${R}" y="${56 + 43}" font-size="32" fill="${c.muted}" text-anchor="end"><tspan fill="${c.accent}">#${NBSP}</tspan>${esc(label)}</text>`
+    ? `<text class="mono" x="${R}" y="${56 + 43}" font-size="32" fill="${c.muted}" text-anchor="end">${marker(32, label)}</text>`
     : "")
 
 // The site's primary button: outlined accent with a "$ " prefix. A picture of the button, not a link.
@@ -119,7 +123,13 @@ const cards = {
     }
     return (
       wordmark("Blog") +
-      lines(t, X, 200 + size, Math.round(size * 1.15), `class="sans b" font-size="${size}" fill="${c.text}"`) +
+      lines(
+        t,
+        X,
+        200 + size,
+        Math.round(size * 1.15),
+        `class="sans b" font-size="${size}" fill="${c.text}"`,
+      ) +
       rule(500) +
       `<text class="mono" x="${X}" y="${BOTTOM}" font-size="38" fill="${c.accent}">Read on gil.desmarais.de →</text>` +
       `<text class="mono" x="${R}" y="${BOTTOM}" font-size="32" fill="${c.muted}" text-anchor="end">${esc(date)}</text>`
@@ -133,7 +143,7 @@ const cards = {
     const row = facts
       .map(([n, d], i) => {
         const x = X + i * colW
-        return `<text class="mono" x="${x}" y="410" font-size="32" fill="${c.text}"><tspan fill="${c.accent}">#${NBSP}</tspan>${esc(n)}</text><text class="sans r" x="${x}" y="452" font-size="30" fill="${c.muted}">${esc(d)}</text>`
+        return `<text class="mono" x="${x}" y="396" font-size="32" fill="${c.text}">${marker(32, n)}</text><text class="sans r" x="${x}" y="436" font-size="30" fill="${c.muted}">${esc(d)}</text>`
       })
       .join("")
     return (
@@ -141,7 +151,7 @@ const cards = {
       `<text class="sans b" x="${X}" y="244" font-size="112" fill="${c.text}">Gil Desmarais</text>` +
       lines(role, X, 304, 42, `class="sans r" font-size="34" fill="${c.muted}"`) +
       row +
-      `<text class="sans r" x="${X}" y="500" font-size="30" fill="${c.text}">${esc(availability)}</text>` +
+      `<text class="sans r" x="${X}" y="492" font-size="30" fill="${c.text}">${esc(availability)}</text>` +
       rule(524) +
       `<text class="mono" x="${X}" y="${BOTTOM + 14}" font-size="40" fill="${c.accent}">Read the résumé →</text>`
     )
@@ -154,7 +164,7 @@ const cards = {
         const y = 330 + i * 70
         return (
           (i ? rule(y - 46) : "") +
-          `<text class="mono" x="${X}" y="${y}" font-size="36" fill="${c.text}"><tspan fill="${c.accent}">#${NBSP}</tspan>${esc(n)}</text>` +
+          `<text class="mono" x="${X}" y="${y}" font-size="36" fill="${c.text}">${marker(36, n)}</text>` +
           `<text class="sans r" x="${R}" y="${y}" font-size="32" fill="${c.muted}" text-anchor="end">${esc(p)}</text>`
         )
       })
