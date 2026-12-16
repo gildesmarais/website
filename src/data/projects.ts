@@ -3,11 +3,11 @@ import { formatCountPlus, openSourceMetric } from "./resume"
 
 export type ProjectStatus = "maintained" | "evergreen" | "legacy"
 
-/** Public status glossary — one map, rendered once on /projects and used by tests. */
+/** Public status glossary: one map, rendered once on /projects and used by tests. */
 export const projectStatusGlossary: Record<ProjectStatus, string> = {
-  maintained: "accepting issues/PRs, releases ongoing",
-  evergreen: "feature-complete, fixes on request",
-  legacy: "kept for reference, no new work",
+  maintained: "with issues, PRs and releases",
+  evergreen: "with fixes on request",
+  legacy: "for reference only",
 }
 
 export type ProjectLink = {
@@ -37,7 +37,7 @@ export type Project = {
   description: string
   highlights?: readonly ProjectHighlight[]
   links?: readonly ProjectLink[]
-  /** How the project is published and verified — not a highlight term. */
+  /** How the project is published and verified; not a highlight term. */
   supplyChain?: string
   /** Trusted static HTML paragraphs for the projects page body. */
   bodyHtml: readonly string[]
@@ -52,7 +52,7 @@ export const projects: readonly Project[] = [
     id: "html2rss",
     title: "html2rss",
     status: "maintained",
-    description: "Open-source org — turns any website into RSS 2.0 or JSON Feed.",
+    description: "Open-source org: turns any website into RSS 2.0 or JSON Feed.",
     highlights: [
       {
         term: "Extraction",
@@ -103,8 +103,7 @@ export const projects: readonly Project[] = [
         external: true,
       },
     ],
-    supplyChain:
-      "Every release traceable to its source: RubyGems trusted publishing, Docker images with provenance and SBOM.",
+    supplyChain: "RubyGems trusted publishing; Docker images carry provenance and an SBOM.",
     links: [
       { text: "Project website", url: "https://html2rss.github.io/", external: true },
       { text: "GitHub Organization", url: "https://github.com/html2rss", external: true },
@@ -121,7 +120,7 @@ export const projects: readonly Project[] = [
       term: "html2rss",
       href: "https://github.com/html2rss",
       external: true,
-      definition: "Open-source org — any site to RSS or JSON Feed; self-hosted, MCP server",
+      definition: "Open-source org: any site to RSS or JSON Feed; self-hosted, MCP server",
     },
   },
   {
@@ -140,8 +139,7 @@ export const projects: readonly Project[] = [
         definition: "Batch generation pipeline for processing whole music folders.",
       },
     ],
-    supplyChain:
-      "Every artifact traceable to its source commit: npm provenance, attested GitHub release builds; crates.io via API token.",
+    supplyChain: "npm provenance; attested GitHub release builds; crates.io via API token.",
     links: [
       {
         text: "Project site + demo",
@@ -154,13 +152,13 @@ export const projects: readonly Project[] = [
       { text: "@moodbar/native", url: "https://www.npmjs.com/package/@moodbar/native", external: true },
     ],
     bodyHtml: [
-      'moodbar.rs turns audio into visual fingerprints by combining signal processing with practical developer tooling. It is built for DJs and audio broadcasters who need to scan large libraries quickly and choose tracks with more confidence. Rust ships on crates.io; WASM and native packages ship on npm — including <a href="https://github.com/gildesmarais/moodbar.rs/blob/v0.7.1/packages/moodbar-native/ios/MoodbarNativeModule.swift" target="_blank" rel="noopener noreferrer">released Swift iOS bindings</a>.',
+      'moodbar.rs turns audio into visual fingerprints by combining signal processing with practical developer tooling. It is built for DJs and audio broadcasters who need to scan large libraries quickly and choose tracks with more confidence. Rust ships on crates.io; WASM and native packages ship on npm, including <a href="https://github.com/gildesmarais/moodbar.rs/blob/v0.7.1/packages/moodbar-native/ios/MoodbarNativeModule.swift" target="_blank" rel="noopener noreferrer">released Swift iOS bindings</a>.',
     ],
     homepage: {
       term: "moodbar.rs",
       href: "https://gildesmarais.github.io/moodbar.rs/",
       external: true,
-      definition: "Rust audio toolkit — CLI, native, WASM; live demo",
+      definition: "Rust audio toolkit: CLI, native, WASM; live demo",
     },
   },
   {
@@ -188,7 +186,7 @@ export const projects: readonly Project[] = [
       term: "omnifocus-mcp",
       href: "https://github.com/gildesmarais/omnifocus-mcp",
       external: true,
-      definition: "Go MCP server — agents read and edit OmniFocus, locally",
+      definition: "Go MCP server: agents read and edit OmniFocus, locally",
     },
   },
   {
@@ -218,7 +216,7 @@ export const projects: readonly Project[] = [
       term: "dotfiles",
       href: "https://github.com/gildesmarais/dotfiles",
       external: true,
-      definition: "macOS/CLI infrastructure — agent skills and syncable workstation setup",
+      definition: "macOS/CLI infrastructure: agent skills and syncable workstation setup",
     },
   },
   {
@@ -240,7 +238,7 @@ export const projects: readonly Project[] = [
         external: true,
       },
     ],
-    supplyChain: "Published via API token; no provenance attestation.",
+    supplyChain: "RubyGems via API token; no provenance attestation.",
     links: [
       { text: "RubyGems", url: "https://rubygems.org/gems/jekyll-loading-lazy", external: true },
       {

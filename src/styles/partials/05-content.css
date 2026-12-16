@@ -86,7 +86,7 @@ small data {
 
 /* Section marker: the "## " that starts every h2; labels take "# " below. */
 h2::before {
-  content: "## ";
+  content: "## " / "";
   font-family: var(--font-mono);
   font-weight: 400;
   color: var(--accent);
@@ -108,7 +108,7 @@ h2::before {
 }
 
 .label::before {
-  content: "# ";
+  content: "# " / "";
   color: var(--accent);
 }
 

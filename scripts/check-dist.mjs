@@ -376,17 +376,16 @@ for (const target of previewTargets) {
   }
 }
 
+function htmlFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const abs = path.join(dir, entry.name)
+    if (entry.isDirectory()) return htmlFiles(abs)
+    return entry.name.endsWith(".html") ? [abs] : []
+  })
+}
 // Every indexable page names itself as canonical (absolute https, trailing-slash form as in the sitemap),
 // and og:url repeats it.
-function walkHtml(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, entry.name)
-    if (entry.isDirectory()) walkHtml(abs, out)
-    else if (entry.name === "index.html") out.push(abs)
-  }
-  return out
-}
-for (const abs of walkHtml(distClient)) {
+for (const abs of htmlFiles(distClient).filter((f) => path.basename(f) === "index.html")) {
   const rel = path.relative(distClient, abs)
   const html = fs.readFileSync(abs, "utf8")
   if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue
@@ -396,6 +395,41 @@ for (const abs of walkHtml(distClient)) {
   if (canonical !== expected) fail(`${route}: canonical is ${canonical}, expected ${expected}`)
   const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1]
   if (ogUrl !== canonical) fail(`${route}: og:url ${ogUrl} must equal the canonical ${canonical}`)
+}
+
+// Lighthouse's generic link texts (plus German equivalents); the allowlist is empty on purpose.
+const genericLinkTexts = new Set([
+  "here",
+  "click here",
+  "click this",
+  "go",
+  "link",
+  "links",
+  "more",
+  "read more",
+  "learn more",
+  "continue",
+  "start",
+  "right here",
+  "this",
+  "that",
+  "this page",
+  "info",
+  "details",
+  "see more",
+  "hier",
+  "mehr",
+  "weiter",
+  "hier klicken",
+])
+if (fs.existsSync(distClient)) {
+  for (const file of htmlFiles(distClient)) {
+    const html = fs.readFileSync(file, "utf8")
+    for (const match of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const text = stripToText(match[1]).toLowerCase()
+      if (genericLinkTexts.has(text)) fail(`${path.relative(distClient, file)}: generic link text "${text}"`)
+    }
+  }
 }
 
 if (errors.length > 0) {
