@@ -1,0 +1,6 @@
+# Tag and name come from the workflow (CalVer), not from version resolution.
+template: |
+  $CHANGES
+include-commits: true
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE)"
+change-title-escapes: '\<*_&'

@@ -2,7 +2,7 @@
 
 Personal website for [Gil Desmarais](https://gil.desmarais.de): portfolio, résumé, engineering blog, and movie ratings catalog.
 
-Built with [Astro](https://docs.astro.build/) (static output), deployed on Vercel. Production deploys only when a GitHub release is published (`.github/workflows/release.yml`, which needs the `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` secrets); pushes to `master` no longer deploy.
+Built with [Astro](https://docs.astro.build/) (static output), deployed on Vercel. Production deploys only when a GitHub release is published (Release Drafter keeps a CalVer draft such as `v2026.12.16` up to date on every push to `master`; publish it to ship) (`.github/workflows/release.yml`, which needs the `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` secrets); pushes to `master` no longer deploy.
 
 ## Prerequisites
 

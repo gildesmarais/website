@@ -1,0 +1,32 @@
+name: Release Drafter
+on:
+  push:
+    branches: [master]
+concurrency:
+  group: release-drafter
+  cancel-in-progress: true
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  draft:
+    runs-on: ubuntu-slim
+    steps:
+      # CalVer: vYYYY.MM.DD, then vYYYY.MM.DD.2, .3 … for further releases that day.
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="$(date -u +%Y.%m.%d)"
+          version="$base"
+          n=1
+          while gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/v${version}" --silent 2>/dev/null; do
+            n=$((n + 1))
+            version="${base}.${n}"
+          done
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+      - uses: release-drafter/release-drafter@v8
+        with:
+          config-name: release-drafter.yml
+          name: ${{ steps.version.outputs.tag }}
+          tag: ${{ steps.version.outputs.tag }}
