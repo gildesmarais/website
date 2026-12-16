@@ -100,6 +100,19 @@ if (feed) {
     fail('feed.xml needs <?xml-stylesheet href="…" type="text/css"?>')
   } else if (!fs.existsSync(path.join(distClient, href.replace(/^\//, "")))) {
     fail(`feed.xml stylesheet ${href} is missing from dist`)
+  } else if (
+    !/@namespace\s+h\s/.test(fs.readFileSync(path.join(distClient, href.replace(/^\//, "")), "utf8"))
+  ) {
+    fail(`${href} lacks @namespace h`)
+  }
+  if (!feed.includes('<channel><h:p class="about">')) fail("feed.xml channel explainer is missing")
+  const itemCount = (feed.match(/<item>/g) ?? []).length
+  const postLinks = [...feed.matchAll(/<h:a href="(\/blog\/[^"]+)"/g)].map((m) => m[1])
+  if (postLinks.length !== itemCount)
+    fail(`feed.xml has ${itemCount} items but ${postLinks.length} "Read the post" links`)
+  for (const href of postLinks) {
+    if (!fs.existsSync(path.join(distClient, href, "index.html")))
+      fail(`feed.xml links to ${href}, which is not in dist`)
   }
   if (/<h:/.test(feed) && !/<rss\b[^>]*\sxmlns:h="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(feed)) {
     fail("feed.xml uses <h:…> without declaring xmlns:h on <rss>")

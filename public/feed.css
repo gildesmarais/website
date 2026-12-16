@@ -89,10 +89,6 @@ channel > description {
   color: #b3a69c;
   font-size: 1.125rem;
 }
-h|p.about {
-  order: -1;
-}
-
 item {
   order: 2;
   display: flex;
