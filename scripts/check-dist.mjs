@@ -353,6 +353,48 @@ for (const target of previewTargets) {
   }
 }
 
+// Lighthouse's generic link texts (plus German equivalents); the allowlist is empty on purpose.
+const genericLinkTexts = new Set([
+  "here",
+  "click here",
+  "click this",
+  "go",
+  "link",
+  "links",
+  "more",
+  "read more",
+  "learn more",
+  "continue",
+  "start",
+  "right here",
+  "this",
+  "that",
+  "this page",
+  "info",
+  "details",
+  "see more",
+  "hier",
+  "mehr",
+  "weiter",
+  "hier klicken",
+])
+function htmlFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const abs = path.join(dir, entry.name)
+    if (entry.isDirectory()) return htmlFiles(abs)
+    return entry.name.endsWith(".html") ? [abs] : []
+  })
+}
+if (fs.existsSync(distClient)) {
+  for (const file of htmlFiles(distClient)) {
+    const html = fs.readFileSync(file, "utf8")
+    for (const match of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const text = stripToText(match[1]).toLowerCase()
+      if (genericLinkTexts.has(text)) fail(`${path.relative(distClient, file)}: generic link text "${text}"`)
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error("Dist guardrail check failed:")
   for (const message of errors) {
