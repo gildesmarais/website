@@ -6,3 +6,6 @@ dist/
 .env
 .env*.local
 ratings.csv
+
+# Claude Code agent worktrees
+.claude/worktrees/
