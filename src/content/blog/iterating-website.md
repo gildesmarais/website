@@ -8,20 +8,18 @@ tags: ["astro", "jekyll", "website"]
 
 I moved this website from Jekyll to Astro. The rewrite landed in October 2025.
 
-## Why I left Jekyll
+## Jekyll
 
-Small changes meant digging through templates or writing another Liquid helper. The site had grown seven Jekyll plugins, from the feed and sitemap to a lazy-loading one, plus a Gemfile that needed Ruby and a Sass compiler to build anything. Every layout tweak cost more than it should have.
+Small changes meant digging through templates or writing another Liquid helper. The site had grown seven Jekyll plugins, from the feed and sitemap to a lazy-loading one, plus a Gemfile that needed Ruby and a Sass compiler to build anything.
 
-## What Astro gave me
+## Astro
 
-Pages are components now. I write a piece of markup once and reuse it, in TypeScript instead of Liquid. The blog posts live in a content collection, and the build is a plain `npm` run.
+Pages are components now, written in TypeScript instead of Liquid. The blog list, for example, is one `BlogPostRow.astro` that I reuse wherever posts show up. The posts live in a content collection, and the build is a plain `npm` run.
 
-## What stayed
+## Kept
 
-- The RSS feed, with redirects from the old URLs (`/rss.xml` and `/posts/...`).
+- The RSS feed keeps its `/feed.xml` URL, and old `/posts/...` links redirect to `/blog/...`.
 - The archive of older posts.
-- [Goatcounter](https://www.goatcounter.com/) for analytics: no cookies, no tracking.
-
-I also reworked the page structure and copy while I was at it. That part was less about Astro and more about finally cleaning up.
+- [Goatcounter](https://www.goatcounter.com/) for analytics, same as before.
 
 Curious how the site looked before? [This post](/blog/recent-changes-on-my-website/) describes the switch to Jekyll.
