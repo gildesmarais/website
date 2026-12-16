@@ -54,7 +54,10 @@ const {
   jsonLd = [],
 } = Astro.props as Props
 
-const pageTitle = title ? `${title} — ${siteName}` : siteName
+// The site suffix goes on only while the whole title stays within what search results show.
+const MAX_TITLE_LENGTH = 60
+const suffixed = `${title} — ${siteName}`
+const pageTitle = !title ? siteName : [...suffixed].length <= MAX_TITLE_LENGTH ? suffixed : title
 const canonicalUrl = canonical ?? Astro.url?.href ?? ""
 
 // Enforce required description

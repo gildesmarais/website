@@ -36,14 +36,16 @@ export const corePages = [
   {
     title: "Home",
     path: "/",
-    description: "I build and run systems that move business numbers. Agents are part of the delivery.",
+    description:
+      "I build and run systems that move business numbers. Agents are part of the delivery. Software engineer in Berlin; see the résumé, projects and blog.",
     excerpt:
       "Gil Desmarais is a software engineer who builds and runs systems that move business numbers, with agents as part of how he ships. The homepage states that stance and points to résumé, contact, projects, and the blog.",
   },
   {
     title: "About",
     path: "/about",
-    description: "Background, systems thinking, and how Gil builds.",
+    description:
+      "Gil's background from early web tinkering and Air Force IT to Business Computer Science, plus his interests and how he works with agents.",
     excerpt:
       "Background and how curiosity, systems thinking, and experience shape how Gil builds. Interests span music and vinyl DJing, film recommendations, open-source tools, and movement. The page covers early web tinkering through vocational training, Air Force IT work, and Business Computer Science. Under How I work, agents sit in the toolchain via written doctrine: skills, rules, and admission gates maintained in the open.",
   },
@@ -59,7 +61,7 @@ export const corePages = [
     title: "Résumé",
     path: "/resume",
     description:
-      "Builder and software engineer in Berlin who designs, ships, and operates core systems end-to-end. Evidence over assumption; agents in the loop; ISO 27001/C5 compliance delivered alongside product work.",
+      "Builder and software engineer in Berlin: designs, ships and operates core systems end-to-end, with agents in the loop and ISO 27001/C5 delivered alongside.",
     excerpt:
       "Builder and software engineer in Berlin who designs, ships, and operates core systems end-to-end, with agents as part of the workflow. Executive summary, current and earlier work, capabilities, skills matrix, education, and service history.",
   },
