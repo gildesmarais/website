@@ -28,6 +28,8 @@ async function render(): Promise<Record<string, string>> {
   rendered ??= JSON.parse(
     execFileSync(process.execPath, [join(process.cwd(), "scripts/gen-og-image.mjs"), "--stdin"], {
       input: JSON.stringify(await specs()),
+      cwd: process.cwd(),
+      timeout: 120_000,
       maxBuffer: 64 * 1024 * 1024,
     }).toString(),
   )

@@ -6,9 +6,8 @@
 // Text renders in IBM Plex Sans 400/700 and Mono 400 from @fontsource on any host: librsvg finds fonts via
 // fontconfig, so the script points fontconfig at a private directory holding only the
 // fontsource WOFFs (FreeType reads WOFF natively), never at the host's system fonts. A fresh process matters:
-// fontconfig reads that setting once, when libvips loads. The font directory lives in the OS temp dir and
-// is left for the OS to clean up.
-import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+// fontconfig reads that setting once, when libvips loads.
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -184,11 +183,15 @@ const render = async (spec) =>
     .png({ palette: true, colors: 16, compressionLevel: 9 })
     .toBuffer()
 
-if (process.argv[2] === "--stdin") {
-  const specs = JSON.parse(readFileSync(0, "utf8"))
-  const out = {}
-  for (const [name, spec] of Object.entries(specs)) out[name] = (await render(spec)).toString("base64")
-  process.stdout.write(JSON.stringify(out))
-} else {
-  writeFileSync(join(root, "public/og-default.png"), await render({ kind: "home" }))
+try {
+  if (process.argv[2] === "--stdin") {
+    const specs = JSON.parse(readFileSync(0, "utf8"))
+    const out = {}
+    for (const [name, spec] of Object.entries(specs)) out[name] = (await render(spec)).toString("base64")
+    process.stdout.write(JSON.stringify(out))
+  } else {
+    writeFileSync(join(root, "public/og-default.png"), await render({ kind: "home" }))
+  }
+} finally {
+  rmSync(fontDir, { recursive: true, force: true })
 }
