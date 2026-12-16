@@ -21,6 +21,8 @@ I work in five or more terminal tabs at once. I used to read paths to tell them 
 
 The zsh prompt, the [Ghostty](https://ghostty.org) tab title and the Ghostty cursor color all read from that script, so each fact has one owner. The dotfiles repo itself is pinned to my accent orange. Red and yellow are excluded from the palette, because they keep their meaning as warning and error. The glyph is a second channel, because similar hues were hard to tell apart.[^1]
 
+![A screenshot of Ghostty with five tabs and three prompts, each showing a repo glyph, color and tab title](../../assets/images/posts/2026-12-16-how-i-work-3-tabs.webp)
+
 ## Tab titles
 
 The tab title takes the repo name from that script: two zsh hooks, `precmd` and `preexec`, set the Ghostty tab title to the repo name and the running command. Before that, tabs showed a truncated working directory.
@@ -29,12 +31,16 @@ The tab title takes the repo name from that script: two zsh hooks, `precmd` and 
 
 Colors come from one theme, `neon-ember`, which has one accent, `#ff8800`. The script `neon-ember-palette` generates the rest in [OKLCH](https://evilmartians.com/chronicles/oklch-in-css-why-quit-rgb-hsl): the hues share one lightness per tier and each has a contrast of at least 8:1 against the background. Ghostty, [starship](https://starship.rs), [fzf](https://github.com/junegunn/fzf), [bat](https://github.com/sharkdp/bat), [delta](https://dandavison.github.io/delta/), [lazygit](https://github.com/jesseduffield/lazygit), [tig](https://jonas.github.io/tig/), [lsd](https://github.com/lsd-rs/lsd), [bottom](https://github.com/ClementTsang/bottom) and vim follow it. The Ghostty palette is now the only copy of the colors. Before that I retuned ten places by hand.
 
+![A screenshot of lazygit in the neon-ember theme](../../assets/images/posts/2026-12-16-how-i-work-3-theme.webp)
+
 ## macOS scripts
 
 Beyond the terminal, two scripts in `scripts/` handle the system itself:
 
 - `macos-defaults`: a `defaults write` script based on [Mathias Bynens' `.macos`](https://github.com/mathiasbynens/dotfiles). By default it is a dry run: it lists each setting that differs from its current value and writes nothing. `--apply` writes only those. It covers Finder (hidden files, extensions, path bar), a fast key repeat, an auto-hiding Dock, a screenshot folder, and tap to click with three-finger drag. At the end it names the apps to restart and prints the manual steps that cannot be scripted. It never prompts. I run it on a new machine.
 - `macos-cache-clean`: frees disk space by clearing caches that rebuild on demand: Homebrew, Xcode DerivedData, npm, pnpm, uv, cargo, Docker build cache, and the caches of editors, browsers and chat apps. It deletes nothing without `--apply`; the dry run prints a size per item. It skips a cache while a running process holds it, so an open Xcode or an `npx`-launched tool keeps working. `--deep` adds the slow-to-restore ones, such as old simulator runtimes, Gradle, Hugging Face models and Time Machine local snapshots. `--only xcode|pkg|apps|system` limits it to one group. It never touches documents, keychains, Mail or iOS backups; backups show up as a hint only.
+
+![A terminal recording of macos-cache-clean in a dry run, listing cache sizes per group](../../assets/images/posts/2026-12-16-how-i-work-3-cache-clean.webp)
 
 ## Coding agents
 
