@@ -2,6 +2,7 @@
 title: "How I work, part 3: dotfiles"
 date: 2026-12-16
 description: "What changed in my dotfiles lately: repo marks, tab titles, a new theme, two macOS scripts, coding agent settings, sync and a shorter shell setup."
+showcaseOrder: 3
 language: "en"
 tags:
   - macos
