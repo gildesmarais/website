@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import ProjectCard from "../components/ProjectCard.astro"
 import { githubProfileUrl } from "../data/socials"
 import { projectSlug, projectStatusGlossary, projects, type ProjectStatus } from "../data/projects"
@@ -20,7 +20,7 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
 ---
 
 <BaseLayout title={title} description={corePage("/projects").description}>
-  <Hero
+  <PageHead
     title={title}
     description="Pragmatic tools I built for myself. If they make your life easier too, even better."
   >
@@ -31,7 +31,7 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
       </a>
       .
     </p>
-  </Hero>
+  </PageHead>
 
   <section aria-labelledby="index-title">
     <h2 id="index-title" class="label">
@@ -79,10 +79,9 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
       title={project.title}
       slug={projectSlug(project)}
       status={project.status}
-      description={project.description}
       highlights={project.highlights}
       links={project.links}
-      published={project.supplyChain}
+      supplyChain={project.supplyChain}
     >
       {project.bodyHtml.map((html) => (
         <p set:html={html} />

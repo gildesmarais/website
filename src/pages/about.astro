@@ -1,7 +1,7 @@
 ---
 export const prerender = true
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import NamePronunciation from "../components/NamePronunciation.astro"
 import { allSocials } from "../data/socials"
 import { corePage, skillsDoctrineUrl } from "../data/site"
@@ -11,7 +11,7 @@ const title = "About"
 ---
 
 <BaseLayout preloadMono={false} title={title} description={corePage("/about").description}>
-  <Hero
+  <PageHead
     title={`<abbr title="northern German for 'Hi'">Moin</abbr>, I'm Gil Desmarais`}
     description="How curiosity, systems thinking, and experience shaped the way I build."
   >
@@ -19,9 +19,9 @@ const title = "About"
       I turn complexity into clear, reliable delivery by combining systems thinking, hands-on engineering, and
       pragmatic judgement.
     </p>
-  </Hero>
+  </PageHead>
 
-  <section aria-labelledby="how-things-connect" class="width">
+  <section aria-labelledby="how-things-connect">
     <h2 id="how-things-connect" class="accent">
       How things connect
     </h2>
@@ -52,7 +52,7 @@ const title = "About"
     </dl>
   </section>
 
-  <section aria-labelledby="identity" class="width">
+  <section aria-labelledby="identity">
     <p class="label">Background</p>
     <h2 id="identity" class="accent">
       How it started
@@ -93,7 +93,7 @@ const title = "About"
     </p>
   </section>
 
-  <section aria-labelledby="how-i-work" class="width">
+  <section aria-labelledby="how-i-work">
     <h2 id="how-i-work" class="accent">
       How I work
     </h2>
@@ -135,7 +135,7 @@ const title = "About"
     </p>
   </section>
 
-  <section aria-labelledby="elsewhere" class="width">
+  <section aria-labelledby="elsewhere">
     <h2 id="elsewhere" class="accent">
       Elsewhere
     </h2>

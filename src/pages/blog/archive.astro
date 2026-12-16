@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
+import PageHead from "../../components/PageHead.astro"
 import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getArchivePosts } from "../../content/blog"
 
@@ -10,7 +10,7 @@ const posts = await getArchivePosts()
 ---
 
 <BaseLayout title={title} description={description}>
-  <Hero title={title} description="All published posts and experiments." />
+  <PageHead title={title} description="All published posts and experiments." />
 
   <section>
     <div class="archive-toolbar">

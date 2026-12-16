@@ -6,13 +6,12 @@ export interface Props {
   title: string
   slug: string
   status: ProjectStatus
-  description: string
   highlights?: readonly ProjectHighlight[]
   links?: readonly ProjectLink[]
-  published?: string
+  supplyChain?: string
 }
 
-const { title, slug, status, description, highlights, links, published } = Astro.props
+const { title, slug, status, highlights, links, supplyChain } = Astro.props
 ---
 
 <article class="project">
@@ -20,14 +19,13 @@ const { title, slug, status, description, highlights, links, published } = Astro
     {title}
   </h2>
   <p class="micro">{status}</p>
-  <p class="lead">{description}</p>
 
   <slot />
 
-  {published && (
+  {supplyChain && (
     <p>
-      <span class="micro">published: </span>
-      {published}
+      <span class="micro">supply chain: </span>
+      {supplyChain}
     </p>
   )}
 

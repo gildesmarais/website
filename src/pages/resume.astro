@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import { skills } from "../data/skills"
 import { corePage, skillsDoctrineUrl } from "../data/site"
 import TableOfContents from "../components/TableOfContents.astro"
@@ -39,7 +39,7 @@ const resumeHeadings = [
 ---
 
 <BaseLayout title="Résumé — Software Engineer in Berlin" description={description} robots={robots}>
-  <Hero title={title} description={profile.headline} />
+  <PageHead title={title} description={profile.headline} />
 
   <dl class="facts">
     <dt>open to</dt>
@@ -242,6 +242,11 @@ const resumeHeadings = [
     padding-block: var(--space-8);
     background: var(--bg);
     border-bottom: var(--stroke) dashed var(--line);
+  }
+
+  /* A focused link must not hide under a sticky h2: its height plus one space step. */
+  :global(html) {
+    scroll-padding-top: calc(var(--text-h2) * var(--leading-heading) + var(--space-8) * 2 + var(--space-16));
   }
 
   .role h3 {

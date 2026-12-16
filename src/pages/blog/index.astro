@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
+import PageHead from "../../components/PageHead.astro"
 import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getShowcasePosts, showcaseLead } from "../../content/blog"
 
@@ -11,13 +11,13 @@ const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
 ---
 
 <BaseLayout title={title} description={description}>
-  <Hero title={title}>
+  <PageHead title={title}>
     <p class="lead">
       {leadCount} hand-picked posts. See the <a href="/blog/archive/">archive</a> for all, or
       <br />
       <a href="/feed.xml">subscribe to the RSS feed</a> (English posts only).
     </p>
-  </Hero>
+  </PageHead>
 
   <section>
     <ul>

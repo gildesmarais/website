@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
+import PageHead from "../../components/PageHead.astro"
 import MovieCard from "../../components/movies/MovieCard.astro"
 import MovieFilters from "../../components/movies/MovieFilters.astro"
 import MoviePoster from "../../components/movies/MoviePoster.astro"
@@ -33,11 +33,11 @@ const recommendationIds = [...recommendationsSet]
     set:html={JSON.stringify({ catalog, recommendations: recommendationIds })}
   />
   <section>
-    <Hero title={title} description={description}>
+    <PageHead title={title} description={description}>
       <p>
         Prefer the short list? See <a href="/movies/recommendations">ranked recommendations</a> with notes.
       </p>
-    </Hero>
+    </PageHead>
 
     <MovieFilters
       searchQuery=""

@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
+import PageHead from "../../components/PageHead.astro"
 import RecommendationRow from "../../components/movies/RecommendationRow.astro"
 import MoviePoster from "../../components/movies/MoviePoster.astro"
 import { getMovieCache, listRecommendedMovies } from "../../movies"
@@ -22,12 +22,12 @@ const description =
 
 <BaseLayout title={title} description={description} bootPosterLoader>
   <section>
-    <Hero title={title} description={description}>
+    <PageHead title={title} description={description}>
       <p>
         Ordered by my rating, then IMDb rating, then title. Browse the <a href="/movies/">full catalog</a>{" "}
         when you want filters and search.
       </p>
-    </Hero>
+    </PageHead>
 
     {recommended.length === 0 ? (
       <p class="movies-empty">No recommendations yet.</p>

@@ -11,7 +11,7 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 ## Frame grammar
 
 - **Frame.** The header is in-flow, never sticky: the `[G]` mark with "Gil Desmarais" in Mono on the left, nav paths on the right (`/about`, `/resume`, `/blog`, `/projects`, `/contact`, with an accent `/`). Below 768px the nav folds into one Menu disclosure. Content runs in one 1120px column with a page gutter (16 / 24 / 48 at the 0 / 576 / 768 breakpoints). The footer is in-flow and pinned to the bottom edge on short pages: Contact, LinkedIn, GitHub and RSS on the left, the licence and Imprint & Privacy on the right, in Mono 13 under a dashed rule.
-- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The movie detail modal is its own route and may cover the page.
+- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The only `position: sticky` elements are the résumé section h2s (static in print; `scroll-padding-top` keeps focused links clear of them). The movie detail modal is its own route and may cover the page.
 - **Hierarchy.** Page h1 is Sans 700. The block cursor after an h1 appears on the home hero and nowhere else. Section h2s carry an accent `##` marker. Labels are Mono, sentence case, with an accent `#` marker; never tracked caps.
 - **Accent budget.** Orange is for links, the primary action outline, the current nav item, markers, the cursor, the focus ring and the progress bar. It never fills a surface behind text. `--on-accent` exists for the text selection only.
 - **Rules.** Dividers are 1px dashed `--line`. Control borders are solid `--ctl`.
@@ -78,7 +78,7 @@ At most about 25 classes. A new class needs a manifest entry first.
 
 `layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `role-when`, `hero-actions`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
 
-A class lands with the slice that first uses it. S3 landed `hero` (home only, with the cursor), `facts` (also the résumé skills lines and the About interests), `role`, `role-when` and `hero-actions`; `Hero.astro` renders the shared `page-head`. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
+A class lands with the slice that first uses it. S3 landed `hero` (home only, with the cursor), `facts` (also the résumé skills lines and the About interests), `role`, `role-when` and `hero-actions`; `PageHead.astro` renders the shared `page-head`. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
 
 ## Variant discipline
 
@@ -92,7 +92,7 @@ A class lands with the slice that first uses it. S3 landed `hero` (home only, wi
 - shadows, glows, blur, gradients behind text, grain, vignette, shimmer
 - tracked caps, uppercase labels
 - a second type family or extra font weights
-- fixed or sticky chrome other than the progress bar and back-to-top
+- fixed chrome other than the progress bar and back-to-top, or sticky elements other than the post TOC rail and the résumé section h2s
 
 ## Open
 
