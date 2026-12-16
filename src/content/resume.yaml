@@ -37,6 +37,9 @@ profile:
     start: 2007-07
     end: 2009-02
     summary: IT & network support, NATO Quick Response Force.
+    bullets:
+    - Windows domain administration and first-line IT support at home and on NATO exercises.
+    - Asset inventory automation and network operations in project Herkules.
   certificates:
   - name: Cisco CCNA Exploration 1–4
   open_source:
@@ -46,9 +49,15 @@ profile:
     as_of: '2026-12-16'
     metrics:
       gem_downloads: 69369
-      docker_pulls: 97891
+      docker_pulls_web: 35238
+      docker_pulls_legacy: 62653
       github_stars: 399
       config_contributors: 8
+    links:
+    - label: Source
+      url: https://github.com/html2rss/html2rss
+    - label: MCP server docs
+      url: https://html2rss.github.io/ruby-gem/reference/mcp-server/
   - name: moodbar.rs
     note: Rust audio DSP; CLI, iOS/Android, WASM
     since: 2026-05
@@ -56,6 +65,11 @@ profile:
     metrics:
       crate_downloads: 126
       github_stars: 2
+    links:
+    - label: crates.io
+      url: https://crates.io/crates/moodbar
+    - label: WASM package
+      url: https://www.npmjs.com/package/@moodbar/wasm
 role-2022-10:
   kind: role
   order: 0

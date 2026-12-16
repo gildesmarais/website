@@ -31,7 +31,15 @@ const profile = z
         .strict(),
     ),
     service: z.array(
-      z.object({ organisation: z.string(), start: month, end: month, summary: z.string() }).strict(),
+      z
+        .object({
+          organisation: z.string(),
+          start: month,
+          end: month,
+          summary: z.string(),
+          bullets: z.array(z.string()),
+        })
+        .strict(),
     ),
     certificates: z.array(z.object({ name: z.string() }).strict()),
     open_source: z.array(
@@ -42,6 +50,7 @@ const profile = z
           since: month,
           as_of: z.string(),
           metrics: z.record(z.string(), z.number().int()),
+          links: z.array(z.object({ label: z.string(), url: z.url() }).strict()).optional(),
         })
         .strict(),
     ),
