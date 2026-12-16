@@ -42,7 +42,7 @@ export const corePages = [
     path: "/about",
     description: "Background, systems thinking, and how Gil builds.",
     excerpt:
-      "Background and how curiosity, systems thinking, and experience shape how Gil builds. Interests span music and vinyl DJing, film recommendations, open-source tools, and movement. The page covers early web tinkering through vocational training, Air Force IT work, and Business Computer Science. Under How I work, agents sit in the toolchain via written doctrine — skills, rules, and admission gates maintained in the open.",
+      "Background and how curiosity, systems thinking, and experience shape how Gil builds. Interests span music and vinyl DJing, film recommendations, open-source tools, and movement. The page covers early web tinkering through vocational training, Air Force IT work, and Business Computer Science. Under How I work, agents sit in the toolchain via written doctrine: skills, rules, and admission gates maintained in the open.",
   },
   {
     title: "Projects",
