@@ -496,7 +496,7 @@ html[data-movies-pending] .recommendations-grid {
 }
 
 .movie-controls .movie-search-input {
-  height: var(--size-input-sm);
+  height: var(--size-tap-min);
   padding: var(--space-4) var(--space-12);
   border-radius: 0;
   border-width: var(--stroke-strong);

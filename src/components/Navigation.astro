@@ -4,274 +4,150 @@ import logo from "../assets/images/logo-borderless.svg"
 import { site } from "../data/site"
 import { isActivePath } from "../utils/navigation"
 
-const { siteName = site.name } = Astro.props
+const items = [
+  { href: "/about", label: "About" },
+  { href: "/resume", label: "Résumé" },
+  { href: "/blog", label: "Blog" },
+  { href: "/projects", label: "Projects" },
+  { href: "/contact", label: "Contact" },
+]
 const pathname = Astro.url.pathname
 ---
 
-<nav id="main-nav" aria-label="Main navigation">
-  <div class="nav-header">
-    <a href="/" rel="me" aria-label={siteName}>
-      <Image src={logo} alt="" loading="eager" />
-    </a>
-
-    <div class="nav-header-actions">
-      <a
-        href="/contact"
-        class="nav-header-contact"
-        aria-current={isActivePath(pathname, "/contact") ? "page" : undefined}
-      >
-        Contact
-      </a>
-
-      <button
-        id="menu-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="main-nav-list"
-        aria-label="Toggle navigation menu"
-      >
-        <svg
-          class="icon-menu"
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--accent)"
-          stroke-width="3"
-          stroke-linecap="square"
-          stroke-linejoin="miter"
-          aria-hidden="true"
-        >
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-        <svg
-          class="icon-close"
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="var(--accent)"
-          stroke-width="3"
-          stroke-linecap="square"
-          stroke-linejoin="miter"
-          aria-hidden="true"
-        >
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <ul id="main-nav-list">
-    <li class="nav-item">
-      <a
-        href="/about"
-        class="nav-link"
-        data-astro-prefetch
-        aria-current={isActivePath(pathname, "/about") ? "page" : undefined}
-      >
-        About
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        href="/resume"
-        class="nav-link"
-        data-astro-prefetch
-        aria-current={isActivePath(pathname, "/resume") ? "page" : undefined}
-      >
-        Résumé
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        href="/blog"
-        class="nav-link"
-        data-astro-prefetch
-        aria-current={isActivePath(pathname, "/blog") ? "page" : undefined}
-      >
-        Blog
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        href="/projects"
-        class="nav-link"
-        data-astro-prefetch
-        aria-current={isActivePath(pathname, "/projects") ? "page" : undefined}
-      >
-        Projects
-      </a>
-    </li>
-    <li class="nav-item">
-      <a
-        href="/contact"
-        class="nav-link"
-        data-astro-prefetch
-        aria-current={isActivePath(pathname, "/contact") ? "page" : undefined}
-      >
-        Contact
-      </a>
-    </li>
+<nav class="site-nav" aria-label="Main navigation">
+  <a class="site-nav-brand" href="/" rel="me">
+    <Image src={logo} alt="" loading="eager" />
+    <span>{site.name}</span>
+  </a>
+  <button type="button" class="site-nav-toggle" aria-expanded="false" aria-controls="site-nav-list">
+    Menu
+  </button>
+  <ul id="site-nav-list" class="site-nav-list">
+    {items.map(({ href, label }) => (
+      <li>
+        <a href={href} data-astro-prefetch aria-current={isActivePath(pathname, href) ? "page" : undefined}>
+          {label}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const toggleButton = document.getElementById("menu-toggle")
-    const navList = document.getElementById("main-nav-list")
-    const navLinks = Array.from(document.querySelectorAll("#main-nav .nav-link"))
+  const nav = document.querySelector<HTMLElement>(".site-nav")
+  const toggle = nav?.querySelector<HTMLButtonElement>(".site-nav-toggle")
 
-    const setMenuOpen = (open: boolean) => {
-      if (!toggleButton || !navList) return
-
-      toggleButton.setAttribute("aria-expanded", String(open))
-      toggleButton.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu")
-      navList.classList.toggle("is-open", open)
-      document.body.style.overflow = open ? "hidden" : ""
+  if (nav && toggle) {
+    const setOpen = (open: boolean, restoreFocus = false) => {
+      toggle.setAttribute("aria-expanded", String(open))
+      if (!open && restoreFocus) toggle.focus()
     }
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true"
 
-    if (toggleButton && navList) {
-      toggleButton.addEventListener("click", () => {
-        const expanded = toggleButton.getAttribute("aria-expanded") === "true"
-        setMenuOpen(!expanded)
-      })
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && navList.classList.contains("is-open")) {
-          setMenuOpen(false)
-        }
-      })
-    }
-
-    navLinks.forEach((link) => {
-      link.addEventListener("click", (event) => {
-        if (!(link instanceof HTMLAnchorElement)) return
-        if (event.defaultPrevented) return
-        if (link.target && link.target !== "_self") return
-        const mouseEvent = event as MouseEvent
-        if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey) return
-        if (link.origin !== window.location.origin) return
-
-        const nextUrl = new URL(link.href, window.location.href)
-        const currentUrl = new URL(window.location.href)
-        const isSameDocument =
-          nextUrl.pathname === currentUrl.pathname &&
-          nextUrl.search === currentUrl.search &&
-          nextUrl.hash === currentUrl.hash
-
-        if (isSameDocument) return
-
-        if (toggleButton && navList && navList.classList.contains("is-open")) {
-          setMenuOpen(false)
-        }
-      })
+    toggle.addEventListener("click", () => setOpen(!isOpen()))
+    nav.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest(".site-nav-list a")) setOpen(false)
     })
-  })
+    nav.addEventListener("focusout", (event) => {
+      // Window blur and pointer presses give a null relatedTarget; the document click handler covers those.
+      if (event.relatedTarget instanceof Element && !nav.contains(event.relatedTarget)) setOpen(false)
+    })
+    document.addEventListener("click", (event) => {
+      if (isOpen() && event.target instanceof Node && !nav.contains(event.target)) setOpen(false)
+    })
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) setOpen(false, true)
+    })
+  }
 </script>
 
 <style>
-  #main-nav {
+  .site-nav {
     display: flex;
-    flex-direction: column;
-  }
-
-  .nav-header {
-    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-  }
-
-  .nav-header img {
-    height: var(--size-control);
-    width: auto;
-  }
-
-  .nav-header-actions {
-    display: flex;
-    align-items: center;
     gap: var(--space-12);
-  }
-
-  .nav-header-contact,
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--size-tap-min);
-    padding: 0 var(--space-12);
-    color: var(--text);
     font-family: var(--font-mono);
     font-size: var(--text-mono);
+  }
+
+  .site-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    color: var(--text);
     text-decoration: none;
   }
 
-  .nav-link::before {
-    content: "/";
-    color: var(--accent);
-  }
-
-  .nav-header-contact:hover,
-  .nav-link:hover,
-  .nav-header-contact[aria-current="page"],
-  .nav-link[aria-current="page"] {
-    color: var(--accent);
-  }
-
-  #menu-toggle {
+  .site-nav-brand img {
     width: var(--size-control);
     height: var(--size-control);
-    justify-content: center;
-    padding: 0;
   }
 
-  #menu-toggle .icon-close,
-  #menu-toggle[aria-expanded="true"] .icon-menu {
+  .site-nav-toggle {
+    padding: 0 var(--space-12);
+  }
+
+  .site-nav-toggle[aria-expanded="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .site-nav-list {
     display: none;
-  }
-
-  #menu-toggle[aria-expanded="true"] .icon-close {
-    display: block;
-  }
-
-  #main-nav-list {
-    list-style: none;
-    margin: var(--space-16) 0 0;
-    padding: 0;
-    display: none;
+    flex-basis: 100%;
     flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  #main-nav-list.is-open {
-    display: flex;
-  }
-
-  :global(html:not(.js)) #main-nav-list {
-    display: flex;
-  }
-
-  :global(html:not(.js)) #menu-toggle {
+  /* Without JS there is no toggle, so the list stays open. */
+  :global(html:not(.js)) .site-nav-toggle {
     display: none;
+  }
+
+  :global(html:not(.js)) .site-nav-list {
+    display: flex;
+  }
+
+  .site-nav-toggle[aria-expanded="true"] ~ .site-nav-list {
+    display: flex;
+  }
+
+  .site-nav-list a {
+    display: flex;
+    align-items: center;
+    min-height: var(--size-tap-min);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .site-nav-list a::before {
+    content: "/";
+    margin-right: var(--space-4);
+    color: var(--accent);
+  }
+
+  .site-nav-list a:hover {
+    color: var(--accent-hover);
+  }
+
+  .site-nav-list a[aria-current="page"] {
+    color: var(--accent);
   }
 
   @media (width >= 768px) {
-    #main-nav {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .nav-header-contact,
-    #menu-toggle {
+    .site-nav-toggle {
       display: none;
     }
 
-    #main-nav-list {
+    .site-nav-list {
       display: flex;
+      flex-basis: auto;
       flex-direction: row;
-      margin: 0;
+      gap: var(--space-24);
     }
   }
 </style>
