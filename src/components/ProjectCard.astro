@@ -22,8 +22,7 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
 
   {supplyChain && (
     <p>
-      <small>supply chain: </small>
-      {supplyChain}
+      <small>supply chain: {supplyChain}</small>
     </p>
   )}
 
@@ -67,7 +66,7 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
 
 <style>
   article {
-    padding-block: var(--space-24);
+    padding-block: var(--space-48);
     border-bottom: var(--stroke) dashed var(--line);
   }
 
@@ -85,6 +84,8 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
   }
 
   footer {
+    max-width: var(--lead-width);
+    margin-top: var(--space-16);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-16);
