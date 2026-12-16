@@ -66,7 +66,7 @@ Some of the changes were removals. The zsh startup is about 1.8x faster since I 
 
 `gco` moved out of `zshrc`. It is now `scripts/gco`: a picker that prints the worktree holding a branch, plus a wrapper in `profile` that `cd`s there. I wrote it because `git switch` refuses branches checked out in another worktree. `-b` works, and `main` and `master` resolve to the default branch.
 
-I dropped tmux and [wezterm](https://wezterm.org), and use Ghostty now. Asdf leftovers are gone.
+I dropped tmux and wezterm, and use Ghostty now. Asdf leftovers are gone.
 
 ## Outlook
 
