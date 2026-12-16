@@ -85,30 +85,21 @@
    * Breakpoints (media queries stay literal, no postcss-custom-media):
    *   576 / 768 / 1024 / 1280 / 1536
    * Max-width queries use `<` so they never overlap a matching `>=` at the boundary.
-   * Movie-grid exceptions: 1200 and 380.
    */
 
   /* Control geometry */
+  --size-rail: 13rem; /* post side rail (TOC) */
   --size-control: 3rem; /* 48px chrome square */
   --size-tap-min: 2.75rem; /* 44px control minimum */
   --size-target-min: 1.5rem; /* 24px target minimum everywhere */
   --size-control-sm: 2.5rem; /* 40px compact controls */
-  --size-badge: 1.25rem; /* corner badges (e.g. recommendation star) */
   --size-icon-sm: 16px;
   --size-icon-md: 28px;
   --size-scrollbar: 8px;
   --size-line-min: 1.25em; /* reserve one line of parent type (feedback slots) */
   --size-poster-rec-sm: 5rem; /* compact recommendation row poster (80px) */
-  --size-poster-rec: 7.5rem; /* featured recommendation row poster (120px) */
-  --size-poster-rec-lg: 10rem; /* featured poster at 768 and up (160px) */
-  --size-poster-inline-min: 5.125rem; /* 82px mobile inline poster track */
-  --poster-inline-max: 28vw; /* fluid cap for mobile inline posters */
-  --size-poster-detail: 18.75rem; /* 300px modal/detail poster */
-  --size-poster-detail-sm: 15rem; /* 240px mobile modal poster */
-  --poster-detail-max: 70vw; /* fluid cap for mobile modal poster */
-  --size-movie-min: 200px;
-  --size-movie-md: 220px;
-  --size-movie-lg: 240px;
+  --size-poster-rec: 7.5rem; /* poster beside the detail facts on phones, featured row poster (120px) */
+  --size-poster-rec-lg: 10rem; /* detail poster at 576 and up, featured row poster at 768 (160px) */
   --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */
   --size-modal-max: 50rem; /* 800px movie detail modal */
   --modal-max-height: 90vh;
@@ -121,5 +112,23 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion: 0s;
+  }
+}
+
+/* Print is ink on paper: the same tokens, remapped to black on white. */
+@media print {
+  :root {
+    color-scheme: light;
+
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #000;
+    --muted: #333;
+    --ctl: #000;
+    --line: #999;
+    --accent: #000;
+    --accent-hover: #000;
+    --on-accent: #fff;
   }
 }

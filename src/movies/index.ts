@@ -11,7 +11,8 @@ export {
   toCatalogEntry,
   buildMoviesPageUrl,
   nextSortOptions,
-  recommendationChrome,
+  MOVIE_PAGE_SIZE,
+  pageOfMovies,
   listRecommendedMovies,
   type Movie,
   type MovieCatalogEntry,
@@ -37,4 +38,10 @@ export {
 
 export { initPosterLoader } from "./posterLoader"
 export { initMovieList } from "./listClient"
-export { resolveMoviesModalReturn, type MoviesModalReturn } from "./modalReturn"
+export {
+  resolveMoviesModalReturn,
+  rememberModalOrigin,
+  takeModalOrigin,
+  focusCard,
+  type MoviesModalReturn,
+} from "./modalReturn"

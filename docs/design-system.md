@@ -11,7 +11,7 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 ## Frame grammar
 
 - **Frame.** The header is in-flow, never sticky: the `[G]` mark with "Gil Desmarais" in Mono on the left, nav paths on the right (`/about`, `/resume`, `/blog`, `/projects`, `/contact`, with an accent `/`). Below 768px the nav folds into one Menu disclosure. Content runs in one 1120px column with a page gutter (16 / 24 / 48 at the 0 / 576 / 768 breakpoints). The footer is in-flow and pinned to the bottom edge on short pages: Contact, LinkedIn, GitHub and RSS on the left, the licence and Imprint & Privacy on the right, in Mono 13 under a dashed rule.
-- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The only `position: sticky` elements are the résumé section h2s (static in print; `scroll-padding-top` keeps focused links clear of them). The movie detail modal is its own route and may cover the page.
+- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The only `position: sticky` elements are the post's side TOC rail (`layout-rail`, from 1024px) and the résumé section h2s (static in print; `scroll-padding-top` keeps focused links clear of them). The movie detail modal is its own route and may cover the page.
 - **Hierarchy.** Page h1 is Sans 700. The block cursor after an h1 appears on the home hero and nowhere else. Section h2s carry an accent `##` marker. Labels are Mono, sentence case, with an accent `#` marker; never tracked caps.
 - **Accent budget.** Orange is for links, the primary action outline, the current nav item, markers, the cursor, the focus ring and the progress bar. It never fills a surface behind text. `--on-accent` exists for the text selection only.
 - **Rules.** Dividers are 1px dashed `--line`. Control borders are solid `--ctl`.
@@ -19,14 +19,14 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 
 ## Surfaces
 
-| Surface                      | Grammar                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns |
-| Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                         |
-| Projects                     | Index rows, then full sections                                                                 |
-| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 760px                                  |
-| Movies                       | Dense poster grid (2 columns on phones, 5 to 6 on desktop), 60 shown then "Show more"          |
-| Contact, About, Imprint, 404 | Page head plus prose                                                                           |
+| Surface                      | Grammar                                                                                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns                                                                                                            |
+| Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                                                                                                                                    |
+| Projects                     | Index rows, then full sections                                                                                                                                                                            |
+| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 1024px                                                                                                                                            |
+| Movies                       | Dense poster grid (2 columns on phones, then 3 / 5 / 6 at 576 / 768 / 1024), 60 shown then "Show more"; filter bar of chips and one input; detail is facts first with a small poster, links as quiet Mono |
+| Contact, About, Imprint, 404 | Page head plus prose                                                                                                                                                                                      |
 
 Slices S4 to S6 restyle the remaining surfaces onto the frame; until then a page may carry its old layout on the new tokens.
 
@@ -36,7 +36,7 @@ Slices S4 to S6 restyle the remaining surfaces onto the frame; until then a page
 - Targets are at least 24px everywhere and 44px for controls.
 - Text meets 4.5:1 and UI boundaries meet 3:1; `check-layout` runs axe and fails on serious or critical violations.
 - Values come from tokens only: one space scale, one type scale, radius 0. Stylelint rejects raw units and colours outside `01-tokens.css`.
-- Motion is colour and opacity at `--motion` (150ms) and is off under reduced motion. No transforms, shadows, blur, grain, vignette, shimmer or glow.
+- Motion is colour and opacity at `--motion` (150ms) and is off under reduced motion. No transforms, shadows, blur, grain, vignette, shimmer or glow. The one transform is `scaleX` on the 2px progress bar (`04-layout.css`), which the compositor can scroll-drive; `visual-guardrails` rejects every other `transform`, plus `text-shadow`, `filter`, blend modes and gradients (a `mask-image` edge fade on a scrolling row is allowed). The skip link hides by `top`, not by transform.
 - Fonts are Plex Sans 400, 400 italic, 700 and Plex Mono 400. Headings never fake bold italic or bold Mono.
 
 ## Mono role
@@ -68,7 +68,7 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 **Shape and motion:** radius 0; `--stroke` 1px, `--stroke-strong` 2px; `--ring`, `--ring-offset`; `--motion` 150ms; `--transition-ui` is the one transition shorthand.
 
-**Breakpoints:** 576 / 768 / 1024 / 1280 / 1536, plus the movie-grid steps 1200 and 380. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
+**Breakpoints:** 576 / 768 / 1024 / 1280 / 1536. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
 
 **Component geometry** (`--size-*`, poster and modal sizes) is for fixed-size parts such as controls, posters and the label column (`--size-col-label`) of résumé roles and the project index. It is not a second spacing scale.
 
@@ -76,24 +76,35 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 At most about 25 classes. A new class needs a manifest entry first.
 
-`layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `role-when`, `hero-actions`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
+`layout-page`, `layout-stack`, `layout-measure`, `layout-rail` (content column plus a sticky side rail from 1024px; inline above the content below it), `site-header`, `site-nav`, `site-footer`, `page-head` (DOM: `header.page-head > h1`, `p.lead`, `small` for the Mono meta line, in that order), `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row` (DOM: `ul.list-rows > li.row`, whose children are `a` for the title, `small` for the Mono date and `p` for the description, in that order; styled by element, not by class), `facts`, `role`, `role-when`, `hero-actions`, `toc` (post contents: dashed left rule, one heading per row, 24px targets), `poster-grid`, `poster`, `chip`, `input`, `prose` (long-form reading: 68ch measure, 1.65 leading, `##` h2 marker, 1px `--line` bordered images, Mono 13 muted captions), `code`, `progress`.
 
 A class lands with the slice that first uses it. S3 landed `hero` (home only, with the cursor), `facts` (also the résumé skills lines and the About interests), `role`, `role-when` and `hero-actions`; `PageHead.astro` renders the shared `page-head`. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
 
 ## Variant discipline
 
+- Classes used by one surface carry its prefix and live in that surface's partial: `movie-*` and `modal-*` in `07-movies.css`.
+
 - One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
+- `[hidden]` always wins: `02-base.css` resets it with `display: none !important`, so no component re-declares it and `check-layout` asserts no `[hidden]` element renders.
 - State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.
 - Do not add dual-name shims, aliases or husk classes after a cutover. Delete the old name in the same change.
+
+## Syntax colours
+
+Code blocks keep the Shiki theme `github-dark-high-contrast` as the one syntax exception to the palette: its token colours are not manifest tokens, but they clear 4.5:1 on `--surface`. Shiki runs with `defaultColor: false` and one dark theme, so every token carries `--shiki-dark` and `05-content.css` applies it; the block fill is `--surface` and there are no inline-style overrides. Token weight and italic are flattened because Mono has one face.
 
 ## Do not introduce
 
 - ad hoc colours, or values off the scales
-- shadows, glows, blur, gradients behind text, grain, vignette, shimmer
+- shadows, text-shadow, glows, blur, filters, blend modes, gradients, grain, vignette, shimmer
 - tracked caps, uppercase labels
 - a second type family or extra font weights
 - fixed chrome other than the progress bar and back-to-top, or sticky elements other than the post TOC rail and the résumé section h2s
 
-## Open
+## Print and utility surfaces
 
-Pending decisions for S6 and the clean pass: the imprint `.human-only` anti-scrape texture, the remaining `transform` uses (skip link, progress bar, scroll-driven reveals), and the Shiki syntax colours.
+- **Print** is black ink on white: `01-tokens.css` remaps the tokens under `@media print` (`color-scheme: light`, accent to black), and `06-print.css` hides the skip link, header, footer, progress bar, back-to-top and TOC, and appends `(url)` in Mono after external and `mailto:` links.
+- **Imprint** is the page head plus prose. `.human-only` holds the rot18 text; the mechanism is the data attribute and the inline script. The class is `user-select: none` and no ligatures, with no texture: the protection is the encoded DOM, so the text stays legible.
+- **404** is the page head plus a list of paths: `/contact` first, then `/blog` and `/`.
+- **RSS stylesheet** (`public/rss-styles.xsl`) uses the ember palette as literal values, because it is a standalone document, and Plex from `public/fonts/` (same origin, which the CSP `font-src 'self'` allows).
+- **OG image** (`scripts/gen-og-image.mjs`) draws the site frame in Plex Sans 700 and Plex Mono 400 on the ember palette. Theme colour and manifest background are `#0e0c0a`. Favicons and the touch icon keep the logo on near-black.

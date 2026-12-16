@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import PageHead from "../../components/PageHead.astro"
 import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getShowcasePosts, showcaseLead } from "../../content/blog"
 
@@ -11,35 +10,39 @@ const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
 ---
 
 <BaseLayout title={title} description={description}>
-  <PageHead title={title}>
+  <header class="page-head">
+    <h1>{title}</h1>
     <p class="lead">
-      {leadCount} hand-picked posts. See the <a href="/blog/archive/">archive</a> for all, or
-      <br />
+      {leadCount} hand-picked posts. See the <a href="/blog/archive/">archive</a> for all, or{" "}
       <a href="/feed.xml">subscribe to the RSS feed</a> (English posts only).
     </p>
-  </PageHead>
+  </header>
 
-  <section>
-    <ul>
+  <section aria-labelledby="selected">
+    <h2 id="selected" class="label">
+      Selected
+    </h2>
+    <p class="micro selected-note">Picked and ordered by hand, not by date.</p>
+    <ul class="list-rows">
       {posts.map((post) => (
-        <BlogPostRow post={post} dateFormat="iso" description />
+        <BlogPostRow post={post} description />
       ))}
     </ul>
 
-    <nav>
+    <p>
       <a href="/blog/archive/" class="btn">
         Archive ⇾
       </a>
-    </nav>
+    </p>
   </section>
 </BaseLayout>
 
 <style>
-  ul li {
-    margin-bottom: var(--space-16);
+  .selected-note {
+    margin: 0 0 var(--space-16);
   }
 
-  ul li:last-child {
-    margin-bottom: 0;
+  section > p:last-child {
+    margin-top: var(--space-24);
   }
 </style>

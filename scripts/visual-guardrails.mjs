@@ -83,12 +83,43 @@ const removed = [
     /--blur-|backdrop-filter|--lift-|--shadow-|--press-shift|--stagger/,
     "blur / lift / shadow / stagger effects",
   ],
-  [/box-shadow/, "box-shadow"],
+  [/box-shadow|(?<![-\w])text-shadow/, "box-shadow / text-shadow"],
+  [/(?<![\w])(-webkit-)?filter\s*:|mix-blend-mode/, "filter / blend mode"],
+  // A mask-image edge fade on a scrolling row is not a painted gradient; any other gradient is.
+  [/gradient\(/, "gradients", (css) => css.replace(/mask-image:[^;}]*/g, "")],
   [/font-size-root|131\.25%/, "the five-step root ladder"],
   [/data-theme|\[data-corners\]|data-corners/, "theme switch / corner bracket"],
 ]
 for (const { file, css } of cssSources) {
-  for (const [pattern, label] of removed) if (pattern.test(css)) fail(`${file}: ${label} must not return`)
+  for (const [pattern, label, prepare = (text) => text] of removed) {
+    if (pattern.test(prepare(css))) fail(`${file}: ${label} must not return`)
+  }
+}
+
+// Transforms: the flat progress bar scales on X and nothing else. The allowance covers only the
+// `#scroll-progress` rule and its `grow-progress` keyframes in 04-layout.css.
+// about.astro's rotate belongs to the S3 pass and is listed in the manifest's Open section; remove it then.
+const TRANSFORM_PROP = /(?<![-\w])(transform|rotate|translate|scale)\s*:\s*([^;}]+)/g
+const progressRules = [/#scroll-progress\s*{[^}]*}/g, /@keyframes grow-progress\s*{(?:[^{}]*{[^}]*})*[^}]*}/g]
+const progressOnly = /^(transform):\s*(scaleX\((0|1)\)|none)$/
+for (const { file, css: raw } of cssSources) {
+  const css = raw.replace(/\/\*[\s\S]*?\*\//g, "")
+  let rest = css
+  if (file === "src/styles/partials/04-layout.css") {
+    for (const rule of progressRules) {
+      for (const hit of css.matchAll(rule)) {
+        for (const m of hit[0].matchAll(TRANSFORM_PROP)) {
+          if (!progressOnly.test(`${m[1]}: ${m[2].trim()}`))
+            fail(`${file}: progress bar may only use transform: scaleX, found "${m[1]}: ${m[2].trim()}"`)
+        }
+        rest = rest.replace(hit[0], "")
+      }
+    }
+  }
+  for (const m of rest.matchAll(TRANSFORM_PROP)) {
+    const decl = `${m[1]}: ${m[2].trim()}`
+    fail(`${file}: "${decl}" is outside the allowed exceptions`)
+  }
 }
 
 // 3. Colour lives in tokens only.
@@ -150,5 +181,5 @@ if (errors.length > 0) {
   process.exit(1)
 }
 console.log(
-  "Visual guardrails passed: manifest tokens, removed effects, colour, radius, ring, motion and fonts hold.",
+  "Visual guardrails passed: manifest tokens, removed effects, transforms, colour, radius, ring, motion and fonts hold.",
 )

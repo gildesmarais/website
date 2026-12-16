@@ -29,3 +29,34 @@ export function resolveMoviesModalReturn(referrer: string, pageOrigin: string): 
 
   return DEFAULT_RETURN
 }
+
+const ORIGIN_KEY = "movies:modal-origin"
+
+/** The detail route records which film it opened for, so the list can hand focus back on return. */
+export function rememberModalOrigin(imdbId: string): void {
+  try {
+    sessionStorage.setItem(ORIGIN_KEY, imdbId)
+  } catch {
+    // Storage can be blocked; focus return is an enhancement.
+  }
+}
+
+/** Reads and clears the remembered film id. */
+export function takeModalOrigin(): string | null {
+  try {
+    const id = sessionStorage.getItem(ORIGIN_KEY)
+    sessionStorage.removeItem(ORIGIN_KEY)
+    return id
+  } catch {
+    return null
+  }
+}
+
+/** Focuses the card's own link (never the aria-hidden poster link) and scrolls it into view. */
+export function focusCard(imdbId: string, root: ParentNode = document): boolean {
+  const link = root.querySelector<HTMLElement>(`[data-imdb-id="${CSS.escape(imdbId)}"] a:not([tabindex])`)
+  if (!link) return false
+  link.focus()
+  link.scrollIntoView({ block: "center" })
+  return true
+}

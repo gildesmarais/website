@@ -22,6 +22,9 @@ export interface MovieFilters {
   isRecommendation: boolean
 }
 
+/** Films rendered per page of the list; "Show more" appends the next page. */
+export const MOVIE_PAGE_SIZE = 60
+
 export const SORT_BY = ["default", "title", "year", "yourRating", "imdbRating", "runtimeMins"] as const
 export type SortBy = (typeof SORT_BY)[number]
 
@@ -92,23 +95,11 @@ export function nextSortOptions(current: MovieSortOptions, clickedSortBy: SortBy
   }
 }
 
-export function recommendationChrome(isRecommendation: boolean): {
-  stateLabel: string
-  ariaLabel: string
-  title: string
-} {
-  if (isRecommendation) {
-    return {
-      stateLabel: "Recommended",
-      ariaLabel: "Show all movies",
-      title: "Show all movies",
-    }
-  }
-  return {
-    stateLabel: "All movies",
-    ariaLabel: "Show only recommended movies",
-    title: "Show only recommended movies",
-  }
+/** Next page of an already filtered and sorted result list. */
+export function pageOfMovies<T>(results: T[], shown: number, size = MOVIE_PAGE_SIZE) {
+  const items = results.slice(shown, shown + size)
+  const nowShown = shown + items.length
+  return { items, shown: nowShown, remaining: results.length - nowShown }
 }
 
 export function filterMovies(movies: MovieCatalogEntry[], filters: MovieFilters): MovieCatalogEntry[] {

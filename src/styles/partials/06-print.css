@@ -1,37 +1,48 @@
+/* Print: tokens remap to black on white in 01-tokens.css; this file removes chrome and tightens flow. */
 @media print {
-  article {
-    break-inside: avoid;
-  }
-
-  a[href^="http"]::after {
-    content: " (" attr(href) ")";
-  }
-
-  header#top,
-  footer,
-  [aria-label="Table of contents"] {
-    display: none !important;
-  }
-
   @page {
     margin: var(--print-page-margin);
   }
 
+  html {
+    font-size: 87.5%;
+  }
+
+  .skip-link,
+  #scroll-progress,
+  #back-to-top,
+  .site-header,
+  .site-footer,
+  [aria-label="Table of contents"] {
+    display: none !important;
+  }
+
   body {
+    min-height: 0;
     margin: 0;
     padding: 0;
     background: none;
-    color: var(--on-accent);
+    color: var(--text);
   }
 
-  main {
+  a {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  a[href^="http"]::after,
+  a[href^="mailto:"]::after {
+    content: " (" attr(href) ")";
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    overflow-wrap: anywhere;
+  }
+
+  pre,
+  blockquote,
+  img,
+  tr {
     break-inside: avoid;
-  }
-
-  .accent,
-  article :is(h2, h3, h4, h5, h6) {
-    border: none;
-    padding-inline-start: 0;
   }
 
   h1,

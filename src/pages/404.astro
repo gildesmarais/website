@@ -14,7 +14,18 @@ const title = "Page not found"
 >
   <PageHead title={title} description="That URL does not match anything on this site." />
 
-  <p>
-    Try the <a href="/">homepage</a>, the <a href="/blog">blog</a>, or <a href="/contact">contact</a>.
-  </p>
+  <div class="width">
+    <p>Where to next:</p>
+    <ul>
+      <li>
+        <a href="/contact">/contact</a>, to write to me
+      </li>
+      <li>
+        <a href="/blog">/blog</a>, to read
+      </li>
+      <li>
+        <a href="/">/</a>, to start over
+      </li>
+    </ul>
+  </div>
 </BaseLayout>

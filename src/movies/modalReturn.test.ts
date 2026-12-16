@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { resolveMoviesModalReturn } from "./modalReturn"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { rememberModalOrigin, resolveMoviesModalReturn, takeModalOrigin } from "./modalReturn"
 
 const origin = "https://gil.desmarais.de"
 
@@ -49,5 +49,35 @@ describe("resolveMoviesModalReturn", () => {
       fromList: false,
       href: "/movies/",
     })
+  })
+})
+
+describe("modal origin", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("remembers a film id once, then clears it", () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal("sessionStorage", {
+      setItem: (k: string, v: string) => store.set(k, v),
+      getItem: (k: string) => store.get(k) ?? null,
+      removeItem: (k: string) => store.delete(k),
+    })
+    rememberModalOrigin("tt0000001")
+    expect(takeModalOrigin()).toBe("tt0000001")
+    expect(takeModalOrigin()).toBeNull()
+  })
+
+  it("survives blocked storage", () => {
+    vi.stubGlobal("sessionStorage", {
+      setItem: () => {
+        throw new Error("blocked")
+      },
+      getItem: () => {
+        throw new Error("blocked")
+      },
+      removeItem: () => {},
+    })
+    expect(() => rememberModalOrigin("tt0000001")).not.toThrow()
+    expect(takeModalOrigin()).toBeNull()
   })
 })

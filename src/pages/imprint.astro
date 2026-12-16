@@ -2,6 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
+import PageHead from "../components/PageHead.astro"
 import legal from "../data/legal.json"
 
 const language = "de"
@@ -24,9 +25,9 @@ function rot18(str: string): string {
 ---
 
 <BaseLayout language={language} title={title} description={description}>
-  <div class="width">
-    <h1>{title}</h1>
+  <PageHead title={title} />
 
+  <div class="width">
     <p>
       <strong>Betreiber</strong>: {legal.operatorName}
     </p>
@@ -72,7 +73,9 @@ function rot18(str: string): string {
       </p>
     )}
 
-    <h2 lang="de">Datenschutz</h2>
+    <h2 lang="de" class="accent">
+      Datenschutz
+    </h2>
 
     <p lang="de">
       Verantwortlich im Sinne der DSGVO bin ich, wie oben im Impressum angegeben. Es werden keine Cookies
@@ -113,7 +116,9 @@ function rot18(str: string): string {
       .
     </p>
 
-    <h2 lang="en">Privacy</h2>
+    <h2 lang="en" class="accent">
+      Privacy
+    </h2>
     <p lang="en">
       The controller under the GDPR is me, as named in the imprint above. No cookies are set and no cross-site
       tracking is used.
@@ -178,24 +183,9 @@ function rot18(str: string): string {
 </BaseLayout>
 
 <style>
+  /* The text is rot18 in the DOM; this only keeps it out of selection and unligated. */
   .human-only {
     user-select: none;
-    pointer-events: none;
-    display: inline-block;
-    text-shadow: 0 0 var(--stroke) currentcolor;
-    background:
-      repeating-linear-gradient(
-        45deg,
-        transparent 0 var(--space-4),
-        var(--surface-2) var(--space-4) var(--space-8)
-      ),
-      repeating-linear-gradient(
-        -45deg,
-        transparent 0 var(--space-4),
-        var(--surface-2) var(--space-4) var(--space-8)
-      );
-    filter: contrast(1.2);
-    mix-blend-mode: difference;
     font-variant-ligatures: none;
   }
 </style>
