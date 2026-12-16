@@ -14,7 +14,7 @@ export interface Props {
 const { title, slug, status, highlights, links, supplyChain } = Astro.props
 ---
 
-<article>
+<article class="prose">
   <h2 id={slug}>{title}</h2>
   <small>{status}</small>
 
@@ -78,13 +78,7 @@ const { title, slug, status, highlights, links, supplyChain } = Astro.props
     display: block;
   }
 
-  article :global(p),
-  article ul {
-    max-width: var(--lead-width);
-  }
-
   footer {
-    max-width: var(--lead-width);
     margin-top: var(--space-16);
     display: flex;
     flex-wrap: wrap;
