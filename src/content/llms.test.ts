@@ -105,7 +105,7 @@ describe("llms content generation", () => {
     expect(text).toContain("## Core Pages")
     expect(text).toContain(`- [${home.title}](https://gil.desmarais.de/): ${home.description}`)
     expect(text).toContain("- [Blog](https://gil.desmarais.de/blog/)")
-    expect(text).toContain("- [Resume](https://gil.desmarais.de/resume/)")
+    expect(text).toContain("- [Résumé](https://gil.desmarais.de/resume/)")
     expect(text).toContain("## Projects")
     expect(text).toContain("### html2rss")
     expect(text).toContain("Status: maintained")
