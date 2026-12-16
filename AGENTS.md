@@ -8,7 +8,7 @@ Only what the tree and tooling cannot tell you.
 - Meta descriptions and llms excerpts for `/`, `/about`, `/resume`, `/contact`, `/projects` come from `corePage(path)` in `src/data/site.ts`. `/blog`, `/movies`, `/imprint` own theirs.
 - `src/seo.ts` is the single noindex list; sitemap filtering and the BaseLayout robots default both call it. Résumé keeps an explicit robots prop.
 - Pages import the movie catalog from `src/movies`, not deep utils paths.
-- When the parent workspace has `../.agents/plan/product.md` (the hiring doctrine), copy on the hiring pages must satisfy it. Otherwise follow the checks.
+- When the parent workspace has `../.agents/product.md` (the hiring doctrine), copy on the hiring pages must satisfy it. Otherwise follow the checks.
 
 ## Gates
 
