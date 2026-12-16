@@ -28,8 +28,6 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 | Movies                       | Dense poster grid (2 columns on phones, then 3 / 5 / 6 at 576 / 768 / 1024), 60 shown then "Show more"; filter bar of chips and one input; detail is facts first with a small poster, links as quiet Mono |
 | Contact, About, Imprint, 404 | Page head plus prose                                                                                                                                                                                      |
 
-Slices S4 to S6 restyle the remaining surfaces onto the frame; until then a page may carry its old layout on the new tokens.
-
 ## Non-negotiables
 
 - Every focus indicator is one ring: `outline: var(--ring)` with `outline-offset: var(--ring-offset)` (2px accent, 2px offset). No `outline: none`.
@@ -74,16 +72,32 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 ## Primitive API
 
-At most about 25 classes. A new class needs a manifest entry first.
+At most about 25 classes. A new class needs a manifest entry first; `check:visual` fails on any class selector or static `class=` that is neither listed here nor a decided exception below, and on any listed class the CSS does not define.
 
-`layout-page`, `layout-stack`, `layout-measure`, `layout-rail` (content column plus a sticky side rail from 1024px; inline above the content below it), `site-header`, `site-nav`, `site-footer`, `page-head` (DOM: `header.page-head > h1`, `p.lead`, `small` for the Mono meta line, in that order), `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row` (DOM: `ul.list-rows > li.row`, whose children are `a` for the title, `small` for the Mono date and `p` for the description, in that order; styled by element, not by class), `facts`, `role`, `role-when`, `hero-actions`, `toc` (post contents: dashed left rule, one heading per row, 24px targets), `poster-grid`, `poster`, `chip`, `input`, `prose` (long-form reading: 68ch measure, 1.65 leading, `##` h2 marker, 1px `--line` bordered images, Mono 13 muted captions), `code`, `progress`.
+`layout-page`, `layout-rail` (content column plus a sticky side rail from 1024px; inline above the content below it), `site-header`, `site-nav`, `site-footer`, `page-head` (DOM: `header.page-head > h1`, `p` for the lead line, `small` for the Mono meta line, in that order), `hero` (home only, with the cursor; the same `h1`, `p`, actions order), `label`, `btn`, `btn--primary`, `list-rows`, `row` (DOM: `ul.list-rows > li.row`, whose children are `a` for the title, `small` for the Mono date and `p` for the description, in that order; styled by element, not by class), `facts` (`dl.facts > dt + dd` pairs; also the résumé skills lines, the About interests and the movie detail), `role`, `role-when`, `hero-actions`, `toc` (post contents: dashed left rule, one heading per row, 24px targets), `poster-grid`, `poster`, `input`, `prose` (long-form reading: 68ch measure, 1.65 leading, 1px `--line` bordered images, Mono 13 muted captions).
 
-A class lands with the slice that first uses it. S3 landed `hero` (home only, with the cursor), `facts` (also the résumé skills lines and the About interests), `role`, `role-when` and `hero-actions`; `PageHead.astro` renders the shared `page-head`. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
+Elements carry the rest of the grammar, so it needs no class:
+
+- `h2` starts with the accent `##` marker everywhere; `label` takes `#` instead.
+- `small` is the Mono 13 muted meta recipe (dates, counts, notes, status), shared with `facts dt`, `role-when` and `figcaption`.
+- A pressed toggle is `[aria-pressed="true"]`; chips are plain buttons.
+- Footer links are muted by `site-footer a`.
+
+## Decided exceptions
+
+These are the only classes outside the API. Each has a reason a primitive cannot cover.
+
+- `movie-*` and `modal-*`: the movie surface, in `07-movies.css`. The detail body reuses `facts`; recommendations reuse `list-rows` and `row` (no poster thumbnails).
+- `site-nav-brand`, `site-nav-toggle`, `site-nav-list`: parts of `site-nav`, in `Navigation.astro`.
+- `sr-only` and `skip-link`: accessibility utilities in `02-base.css`.
+- `human-only`: the imprint's rot18 text, in `imprint.astro`.
+- `astro-code`: emitted by Shiki; `pre.astro-code` is the code block.
+
+Component-private parts use element selectors, ids or data attributes (`#pronunciation`, `[data-visible]`, `[data-show]`), never a new class. The JS-ready flag is `html[data-js]`.
 
 ## Variant discipline
 
 - Classes used by one surface carry its prefix and live in that surface's partial: `movie-*` and `modal-*` in `07-movies.css`.
-
 - One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
 - `[hidden]` always wins: `02-base.css` resets it with `display: none !important`, so no component re-declares it and `check-layout` asserts no `[hidden]` element renders.
 - State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.

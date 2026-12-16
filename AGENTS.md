@@ -17,7 +17,7 @@ Visual source of truth: `docs/design-system.md`. A UI change it does not describ
 
 ## Gates
 
-- Before committing: `make check` (build, `check:visual`, `check:dist`, `lint-xml`, `astro check`). `check:dist` encodes the content rules and `check:visual` the design manifest in `docs/design-system.md`; fix the page, not the script.
+- Before committing: `make check` (build, `check:visual`, `check:dist`, `lint-xml`, `astro check`). `check:dist` encodes the content rules and `check:visual` the design manifest in `docs/design-system.md`, including that every class is in its class API; fix the page, not the script.
 - Before a PR: `make lintfix && make ready` (lint, Vitest, `make check`, then `check:layout`: Playwright and axe against `dist/client`; run `npx playwright install chromium` once). CI runs the same surfaces; `lint-xml` needs `xmllint`.
 
 ## Traps

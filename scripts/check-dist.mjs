@@ -245,15 +245,15 @@ if (resumeHtml !== null) {
 }
 
 if (homeHtml) {
-  const heroMatch = homeHtml.match(/class="[^"]*\bhero-subtitle\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i)
+  const heroMatch = homeHtml.match(/<header class="hero"[^>]*>[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i)
   if (!heroMatch) {
-    fail("homepage missing .hero-subtitle")
+    fail("homepage missing the hero subtitle")
   } else {
     const heroText = stripToText(heroMatch[1])
     const hasCapitalI = /\b(I|I'm|I've|I'd)\b/.test(heroText)
     const hasOtherFirstPerson = /\b(me|my|mine|we|our|ours|myself)\b/i.test(heroText)
     if (hasCapitalI || hasOtherFirstPerson) {
-      fail(".hero-subtitle on / contains a first-person pronoun")
+      fail("hero subtitle on / contains a first-person pronoun")
     }
   }
 }
