@@ -120,4 +120,4 @@ youtube-dl -f bestaudio --exec 'ffmpeg -i {} {}.mp3 && rm {}'
 
 ## Outlook
 
-That's it for the second part. The third part will cover the GUI applications I use on macOS. Stay tuned.
+That's it for the second part. The [third part](/blog/how-i-work-part-3-dotfiles-as-infrastructure) covers my dotfiles repository as it is now. The GUI applications I use on macOS move to part 4. Stay tuned.

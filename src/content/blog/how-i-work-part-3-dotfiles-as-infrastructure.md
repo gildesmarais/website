@@ -1,135 +1,142 @@
 ---
 title: "How I work, part 3: dotfiles as infrastructure"
-date: 2026-03-27
-description: "The third part of my 'How I work' series explains why I treat dotfiles as infrastructure instead of a bag of tweaks."
-draft: true
+date: 2026-12-16
+description: "How I give every git repo one color and glyph, track my coding agent's config like any other dotfile, and delete what my shell history says I never use."
 language: "en"
+draft: false
 ---
 
-This is the third part of my "How I work" series. If you missed the earlier posts, start with [part 1](/blog/working-productively) and [part 2](/blog/how-i-work-part-2-the-command-line).
+This is the third part of my "How I work" series. In case you missed them, read [part 1](/blog/working-productively) and [part 2](/blog/how-i-work-part-2-the-command-line) first. This part covers what changed in my [dotfiles repository](https://github.com/gildesmarais/dotfiles) since then, mostly in the last months.
 
-While the second part described the visible layer of my command line environment, this post covers the automation underneath: the system that makes a fresh machine feel like _my_ machine in minutes.
+## One mark per repo
 
-The core idea is straightforward: if a setup matters repeatedly, it shouldn't live in memory. It should be encoded in a repository.
+I usually have several Ghostty tabs open, and most of them run a coding agent session. Reading paths to tell them apart got old, so I gave every git repo one color and one glyph.
 
-My [dotfiles repository](https://github.com/gildesmarais/dotfiles) is that encoded system. Over time, it stopped being a bag of aliases and became infrastructure. Most people start by collecting snippets and one-off fixes. The critical transition is recognizing when these fragments become part of your daily operating model. At that point, they deserve the same structure and maintenance as production code.
+[`scripts/repo-mark`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/repo-mark) takes a directory, finds its git root and prints a color, a glyph and the repo name. It hashes the path of the root, so a repo keeps its mark as long as it stays where it is. Hue alone tops out near eight clearly distinct colors. That's why shape is a second channel: six colors times four glyphs make 24 marks.
 
-## Dotfiles are not decoration
+```sh
+set -- '#3ddc5a' '#00e5ff' '#3d6bff' '#a35cff' '#ff5cc8' '#f0f0f0'
+shift $((sum % 6))
+hex=$1
+set -- ● ◆ ▲ ■
+shift $((sum / 6 % 4))
+echo "$hex $1 $name"
+```
 
-Dotfiles are often presented as aesthetic customization—fancy prompts or terminal colors.
+Red and yellow are not in the palette because they mean warning and error in my prompt and status line. Orange belongs to the dotfiles repo alone.[^1]
 
-To me, they are operational code. They define how quickly I can move, how reliably I can rebuild an environment, and how much recurring friction I allow to remain manual.
+One script owns the mark, and four places read it:
 
-Once you treat setup as operational code, novelty matters less than stability. I evaluate my configuration against four questions:
+- the zsh prompt starts with the glyph in the repo color.
+- the Ghostty tab title shows glyph and repo name, plus the command while it runs.
+- the Ghostty cursor takes the repo color. Titles can't be colored, so the cursor has to.
+- the agent's status line and notifications use the same mark.
 
-- Can I rebuild it on a new machine?
-- Can I understand it under time pressure?
-- Can I rerun it safely?
-- Can I tell which parts are still active?
-
-These are mundane questions, but they are what keep a setup useful over years.
-
-## The progression matters more than the tools
-
-You don't need an elaborate dotfiles setup from day one. In fact, starting with a massive, borrowed configuration usually leads to cargo-cult complexity.
-
-The progression should be organic:
-
-1. You feel recurring friction from a repeated command.
-2. You stop relying on shell history or memory.
-3. You put the command behind a stable name (an alias or function).
-4. You commit it to version control.
-5. You document how it fits into your workflow.
-
-This progression makes local configuration a perfect low-stakes training ground. The scope is small, but the design questions are real: what should remain explicit, what deserves abstraction, what makes a safe default, and when a shortcut becomes a formal interface.
-
-## Shell configuration is the first layer
-
-A dependable shell configuration should be legible and boring. In my [`zshrc`](https://github.com/gildesmarais/dotfiles/blob/master/zshrc), I focus on defensive loading—sourcing external tools only if they are actually present on the system.
-
-For example, instead of unconditionally evaluating tool initializations, I wrap them in checks:
+To set the cursor color, my `zshrc` sends an escape sequence before every prompt:
 
 ```zsh
-function command_exists {
-  type "$1" >/dev/null 2>&1
+_tab_title_precmd() {
+  print -rn -- $'\e]0;'"$(_tab_title_base)"$'\a'
+  # OSC 12 cursor color, re-sent each prompt in case a program changed it
+  [[ -n ${REPO_COLOR:-} ]] && print -rn -- $'\e]12;'"$REPO_COLOR"$'\a'
 }
+```
 
-# setup fzf
-if command_exists fzf; then
-  eval "$(fzf --zsh)"
+Ghostty and my coding agent both want to set the tab title themselves. I switched that off in the [Ghostty config](https://github.com/gildesmarais/dotfiles/blob/master/Library/Application%20Support/com.mitchellh.ghostty/config.ghostty) (`shell-integration-features = no-title`) and in [`claude/settings.json`](https://github.com/gildesmarais/dotfiles/blob/master/claude/settings.json) (`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`).
+
+## Status line
+
+[`scripts/claude-statusline`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/claude-statusline) prints the repo mark, the branch with a `*` when the tree is dirty, context use, the model and the lines changed. Plan usage appears once it reaches 70%. Context and usage turn yellow at 60% and red at 80%, so those two colors only ever mean one thing:
+
+```sh
+level() {
+  if [ "$1" -ge 80 ]; then printf %s "$red"
+  elif [ "$1" -ge 60 ]; then printf %s "$yellow"
+  fi
+}
+```
+
+With several sessions open, I also want to know which one waits for me. [`scripts/claude-attention`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/claude-attention) is a hook that puts an hourglass in front of the tab title when the agent asks for input and removes it with my next prompt. Notifications arrive under the repo's mark. The hook runs asynchronously on four events:
+
+```json
+"Notification": [
+  { "hooks": [{ "type": "command", "command": "~/.scripts/claude-attention", "async": true }] }
+],
+```
+
+The other three are `Stop`, `UserPromptSubmit` and `PostToolUse`.
+
+## Agent config
+
+My global coding agent config lives in the dotfiles repo under [`claude/`](https://github.com/gildesmarais/dotfiles/blob/master/claude/settings.json): settings, hooks, my global [`CLAUDE.md`](https://github.com/gildesmarais/dotfiles/blob/master/claude/CLAUDE.md) and the skills. `rcup` links them like any other dotfile. A new machine gets the same agent behavior as the old one, and a change to a permission rule is a commit I can read later.
+
+The permission rules sit in the same file. Reading env files, `~/.ssh` and `~/.aws` is denied, and so are force pushes:
+
+```json
+"Read(//**/.env)",
+"Read(~/.ssh/**)",
+"Read(~/.aws/**)",
+"Bash(git push*--force*)",
+```
+
+Skills have one home, [`agents/skills`](https://github.com/gildesmarais/dotfiles/tree/master/agents/skills). I experiment in any repo, run `skill promote <name>` once a skill proves useful, and `rcup` installs it for both of my agents. [`scripts/skill`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/skill) also renames and lists, and `make up` runs its `prune` and `lint`.
+
+I relied on remembering to run `make ready` before pushing. I now have a hook for that, [`scripts/claude-gate`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/claude-gate). After a green `make ready` it records the tree id of the working tree. Before a `git push` it looks for that record:
+
+```python
+decide(
+    "deny",
+    "Push gate: no green `make ready` recorded for this commit's tree. "
+    "Run `make ready` in the repo, then push.",
+)
+```
+
+Force pushes ask me first. Polling CI with `gh pr checks --watch` is refused in favor of a script that waits once per push. The gate reads shell commands with regular expressions, so it counts only a foreground `make ready` whose exit status decides the command's status. A pipe after `make` hides the exit code, and such a run doesn't count. I'd rather re-run than trust a guess.
+
+Agents also got their own shell rules. Without a TTY, the interactive `mv` and `rm` aliases reported success and did nothing. Agent shells now allow overwrites:
+
+```zsh
+# agents have no TTY to answer overwrite guards; zpreztorc drops safe-ops too
+if [ -n "${CLAUDECODE:-}${AIDER:-}" ]; then
+  setopt clobber
 fi
 ```
 
-This prevents the shell from throwing noise or slow-down errors if I haven't bootstrapped a tool yet.
+The `cd` shim from zoxide is interactive-only for the same reason. `GIT_TERMINAL_PROMPT=0` and `GH_PROMPT_DISABLED=1` make credential prompts fail fast instead of hanging.
 
-When an alias is no longer sufficient because it needs interactive logic, I use zsh functions. The `fzf_git_switch()` function in my configuration wraps branch-switching into a named action:
+## Pruning
 
-```zsh
-fzf_git_switch() {
-  if [ $# -eq 0 ]; then
-    local ref
-    ref="$(
-      git for-each-ref --format='%(refname:short)' refs/heads refs/remotes |
-        rg -v '^origin/HEAD$' |
-        fzf
-    )" || return 1
+[One commit](https://github.com/gildesmarais/dotfiles/commit/aa789d1) removed a second `compinit` and a second autosuggestions load from my zsh setup. Prezto already runs a cached `compinit`, and my `zshrc` ran an uncached one again. Interactive startup is about 1.8 times faster since.
 
-    case "$ref" in
-      origin/*)
-        git switch --track "${ref#origin/}" 2>/dev/null || \
-          git switch "${ref#origin/}" 2>/dev/null || \
-          git switch -c "${ref#origin/}" --track "$ref"
-        ;;
-      *)
-        git switch "$ref"
-        ;;
-    esac
-  else
-    git switch "$@"
-  fi
+[Another](https://github.com/gildesmarais/dotfiles/commit/035fe1a) deleted 30 lines of aliases that never appear in my shell history, among them `gmain`, `brew-search` and `lsusb`. `git-changed` and `git-staged` stayed.
+
+My old `fzf_git_switch` function is gone from the `zshrc`. It is [`scripts/gco`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/gco) now. Without arguments it opens the fzf picker over local and remote branches; `gco main` finds the default branch whatever the repo calls it. It also solves a problem the function never did: `git switch` refuses a branch that another worktree has checked out. The script finds that worktree and prints its path:
+
+```sh
+worktree_for() {
+  git worktree list --porcelain | awk -v ref="refs/heads/$1" '
+    /^worktree / { path = substr($0, 10) }
+    $0 == "branch " ref { print path; exit }
+  '
 }
-alias gco='fzf_git_switch'
 ```
 
-If run with no arguments, it provides a fuzzy-search interface over local and remote branches. If arguments are passed, it falls back to standard `git switch $@`.
+A small `gco` function in my [`profile`](https://github.com/gildesmarais/dotfiles/blob/master/profile) then runs `cd` there.
 
-This highlights a key rule for workflow abstractions: do not optimize for cleverness; optimize to preserve consistent, predictable interfaces.
+## Bootstrap
 
-## A `scripts/` directory is where operational knowledge hardens
+The [README](https://github.com/gildesmarais/dotfiles/blob/master/README.md#getting-started) has four steps. Install Homebrew by hand, then clone and install:
 
-Aliases save typing; scripts save thought.
+```sh
+git clone git@github.com:gildesmarais/dotfiles.git ~/.dotfiles && make -C ~/.dotfiles install
+```
 
-Once a task requires arguments, conditional logic, or multiple steps, it belongs in a standalone script in a versioned `scripts/` directory. My repository contains utility scripts for media backups, local servers, and environment configuration:
+`make install` runs `brew bundle`, `rcup` and a lint of the skill store. Then I run `topgrade` and create `~/.gitconfig.local`. The managed `gitconfig` includes that file and holds neither my identity nor my signing key.
 
-- `macos-defaults-apply`: machine setup automation.
-- `skill`: managing developer environment skills across projects.
-- `serve`: quick, zero-config local HTTP serving.
-- `find-env-vars-ruby`: parsing codebase variables.
-
-Every script in this directory represents a moment where I stopped copying a command sequence from a notes app and committed it to code. Watching for this threshold prevents you from running an undocumented, manual pipeline by hand.
-
-## System settings count as code
-
-System settings are code that happen to live behind checkboxes. Dock behavior, key repeat rates, and Finder preferences directly impact your daily speed and ergonomics.
-
-My `macos-defaults-apply` script encodes these settings via macOS `defaults` commands. This makes environment preferences reviewable, version-controlled, and safe to rerun during a machine migration. Treating system settings as code ensures your workstation is defined by explicit choices rather than default drifts.
-
-## Reproducibility is the real payoff
-
-The most important file in a dotfiles repository is the `README.md` containing the bootstrap path. It should define the complete flow from a clean OS install to a fully operational system: installing the package manager, cloning the repository, symlinking configurations, and running package bundles.
-
-Customization is convenient, but reproducibility is the real payoff. It turns a machine failure from a stressful memory test into a routine, automated restoration.
-
-This practice sits at the intersection of developer convenience and systems discipline:
-
-- reduce recurring friction
-- name the interface
-- commit the behavior
-- document the bootstrap path
-- remove stale complexity
-
-Treating your workstation as a maintained system naturally aligns your local habits with production delivery standards. Whether automating a local workflow or writing a deployment pipeline, the core questions are identical: the system must be versioned, the bootstrap path must be documented, and it must run safely from a clean state.
+`make up` keeps a machine in sync: it pulls, runs `rcup`, prunes orphan skill links and lints the store. topgrade calls it. Every `rcup` also runs [`hooks/post-up`](https://github.com/gildesmarais/dotfiles/blob/master/hooks/post-up), which installs, upgrades and prunes my global [mise](https://mise.jdx.dev/) tools. macOS settings go through [`scripts/macos-defaults-apply`](https://github.com/gildesmarais/dotfiles/blob/master/scripts/macos-defaults-apply), a guided wizard that also prompts for the tweaks I can't script.
 
 ## Outlook
 
-The first two parts of this series focused on the tools I use. This part covers the system that keeps those tools reproducible and maintainable. By treating your local setup as operational infrastructure, you build the habits that make larger, shared systems easier to trust and run.
+That's it for the third part. The GUI applications I promised at the end of part 2 will be part 4.
+
+[^1]: It is the only repo with a pinned color. The dotfiles deserve one.
