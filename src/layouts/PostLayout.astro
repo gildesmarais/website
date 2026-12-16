@@ -12,12 +12,14 @@ interface Props {
   date?: Date
   updated?: Date
   description?: string
+  /** Shorter <title> for posts whose title is too long for search results. */
+  metaTitle?: string
   image?: string
   language?: string
   keepReading?: KeepReadingPost[]
 }
 
-const { title, date, updated, description, image, language, keepReading = [] } = Astro.props
+const { title, metaTitle, date, updated, description, image, language, keepReading = [] } = Astro.props
 
 const origin = Astro.site ?? new URL("/", Astro.url)
 const blogPostingLd = {
@@ -39,7 +41,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 ---
 
 <BaseLayout
-  title={title}
+  title={metaTitle ?? title}
   description={description ?? ""}
   image={image}
   imageAlt={title}

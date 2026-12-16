@@ -1,7 +1,7 @@
 ---
 title: "Using Bitwarden"
 date: 2020-04-24
-description: A new password manager, self-hosted.
+description: "I moved from 1Password to a self-hosted Bitwarden instance behind an Nginx reverse proxy. Why I did it, and what the import lost: tags and attachments."
 listed: false
 toc: false
 tags:

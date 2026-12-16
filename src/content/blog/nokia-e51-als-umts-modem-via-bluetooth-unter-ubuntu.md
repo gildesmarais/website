@@ -1,7 +1,7 @@
 ---
 title: "Nokia E51 als UMTS Modem via Bluetooth unter Ubuntu"
 date: 2008-04-06
-description: Nokia E51 als UMTS Modem via Bluetooth unter Ubuntu nutzen.
+description: "Mit dem Nokia E51 per Bluetooth unter Ubuntu ins Netz: Pairing, hcitool, sdptool, rfcomm und wvdial, inklusive fertiger wvdial-Konfiguration für UMTS."
 language: de
 tags:
   - linux

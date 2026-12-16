@@ -1,7 +1,7 @@
 ---
 title: "V60 Kaffeefilter aus normalem Kaffeefilter Größe 4 falten"
 date: 2020-12-04
-description: Aus einem handelsüblichen Kaffeefilter Größe 4 kann ein Größe V60 02 gefaltet werden.
+description: "Ein normaler Kaffeefilter Größe 4 lässt sich in drei Schritten zum Filter für den V60 02 falten. Mit Fotos und Tipps zum Ausspülen."
 language: de
 listed: false
 tags:

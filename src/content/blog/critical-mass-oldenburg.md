@@ -1,7 +1,7 @@
 ---
 title: "Große Gruppe Radfahrender auf der Straße in Oldenburg?!"
 date: 2014-03-04
-description: Eine internationale Bewegung, die für Rechte der Radfahrenden eintritt.
+description: "Am letzten Freitag des Monats fährt die Critical Mass durch Oldenburg. Die Gruppe fährt auf der Straße und beruft sich dabei auf § 27 Absatz 1 StVO."
 language: de
 listed: false
 tags:

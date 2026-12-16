@@ -1,7 +1,7 @@
 ---
 title: Handling, organizing and listening to music
 date: 2020-04-05
-description: How I manage and listen to music.
+description: "How I get music into a library, tag and rate it in iTunes, prepare DJ sets and play it back, with ffmpeg, MusicBrainz Picard and Mixed in Key."
 tags:
   - reference
 ---

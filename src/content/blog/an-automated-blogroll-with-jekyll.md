@@ -1,7 +1,8 @@
 ---
 title: An automated blogroll with Jekyll, Newsblur and Github Actions
+metaTitle: "An automated blogroll with Jekyll and Newsblur"
 date: 2020-09-22
-description: This blog's blogroll is updated automatically and this post explains how it works.
+description: "A nightly GitHub Actions run fetches my Newsblur subscriptions with a Ruby script and hands them to Jekyll as YAML. The full script is included."
 listed: false
 tags:
   - programming

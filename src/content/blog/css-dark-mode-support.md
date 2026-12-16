@@ -1,7 +1,7 @@
 ---
 title: "Dark mode support on this website"
 date: 2018-11-03
-description: "This website now supports dark mode, if your browser supports 'prefers-color-scheme: dark'."
+description: "This site supports a dark color scheme via prefers-color-scheme. A few changed colors and filter: invert(100%) did most of it; true black saves power on OLED."
 listed: false
 tags:
   - programming

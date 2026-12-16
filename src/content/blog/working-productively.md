@@ -1,7 +1,7 @@
 ---
 title: "How I work, part 1: devices, utilities and environment"
 date: 2020-04-10
-description: "How I develop software. Part 1."
+description: "Part 1 of How I work: devices, utilities and environment, from my desk setup and headphones to music, interruptions and reducing strain."
 tags:
   - bluetooth
   - programming

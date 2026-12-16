@@ -1,7 +1,7 @@
 ---
 title: "Rate songs in Music.app via Hotkey with Song Rating"
 date: 2020-09-13
-description: "Song Rating now supports rating with a specific amount of stars directly."
+description: "I added hotkeys for specific star ratings to the open-source Song Rating app, so Music.app on Catalina can rate the playing song. The maintainer merged it."
 listed: false
 tags:
   - macos

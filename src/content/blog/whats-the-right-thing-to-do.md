@@ -1,7 +1,7 @@
 ---
 title: A Harvard Primer on Moral Reasoning
 date: 2020-07-28
-description: Recommendation for an enjoyable lecture ‒ freely available ‒ on moral reasoning.
+description: "Michael Sandel's Harvard lecture series Justice introduces moral reasoning: utilitarianism, Kant and virtue ethics through real cases, with an episode list."
 tags:
   - recommendation
 ---

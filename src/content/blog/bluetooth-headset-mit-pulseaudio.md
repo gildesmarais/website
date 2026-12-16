@@ -1,7 +1,7 @@
 ---
 title: "Bluetooth Headset mit Pulseaudio"
 date: 2009-02-19
-description: Bluetooth Headset mit Pulseaudio unter Ubuntu einrichten.
+description: "Ein Bluetooth-Headset unter Ubuntu als Stereo-Ausgabe nutzen: Mit den Pulseaudio-Modulen module-bluetooth-device und module-bluetooth-discover geht es per A2DP."
 language: de
 tags:
   - linux

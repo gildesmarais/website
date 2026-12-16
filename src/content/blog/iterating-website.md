@@ -1,6 +1,6 @@
 ---
 title: "Iterating the Website"
-description: "I moved this site from Jekyll to Astro in October 2025 and kept the feed, the old posts and the analytics."
+description: "I moved this site from Jekyll to Astro in October 2025. The feed URL, the old posts and GoatCounter analytics stayed; pages are components now."
 date: 2025-10-12
 tags: ["astro", "jekyll", "website"]
 ---
