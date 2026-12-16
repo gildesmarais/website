@@ -4,10 +4,11 @@ h3,
 h4,
 h5,
 h6 {
-  color: var(--ui-color);
+  color: var(--text);
   font-family: var(--font-sans);
   font-weight: 700;
   letter-spacing: var(--tracking-snug);
+  line-height: var(--leading-heading);
   text-wrap: balance;
 }
 
@@ -16,39 +17,23 @@ p {
 }
 
 h1 {
-  color: var(--ui-h1-color);
-  font-size: var(--text-3xl);
-  line-height: var(--leading-h1);
+  font-size: var(--text-h1);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-tight);
 }
 
 h2 {
-  color: var(--ui-h2-color);
-  font-size: var(--text-2xl);
-  line-height: var(--leading-h2);
+  font-size: var(--text-h2);
 }
 
 h3 {
-  color: var(--ui-h3-color);
-  font-size: var(--text-xl);
-  line-height: var(--leading-h3);
+  font-size: var(--text-lead);
 }
 
-h4 {
-  color: var(--ui-h4-color);
-  font-size: var(--text-lg);
-  line-height: var(--leading-h4);
-}
-
-h5 {
-  color: var(--ui-h5-color);
-  font-size: var(--text-h5);
-  line-height: var(--leading-h5);
-}
-
+h4,
+h5,
 h6 {
-  color: var(--ui-h6-color);
-  font-size: var(--text-md);
-  line-height: var(--leading-h6);
+  font-size: var(--text-body);
 }
 
 code,
@@ -94,48 +79,50 @@ textarea {
 ) {
   width: 100%;
   margin: 0;
-  border: var(--ui-stroke-thin) solid var(--ui-form-element-border-color);
-  border-radius: var(--ui-border-radius);
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--ui-form-element-background-color);
-  color: var(--ui-form-element-color);
+  border: var(--stroke) solid var(--ctl);
+  border-radius: 0;
+  padding: var(--space-8) var(--space-12);
+  background: var(--surface);
+  color: var(--text);
 }
 
 :where(input::placeholder, textarea::placeholder) {
-  color: var(--ui-form-element-placeholder-color);
+  color: var(--muted);
 }
 
-:where(button, [role="button"], [type="submit"], [type="button"], [type="reset"], .minimal-btn) {
-  display: inline-block;
+/* Buttons: Mono, ctl border; the primary action takes the accent outline. */
+:where(button, [role="button"], [type="submit"], [type="button"], [type="reset"], .btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap-min);
   margin: 0;
-  border: var(--ui-stroke) solid var(--brand-accent);
+  border: var(--stroke) solid var(--ctl);
   border-radius: 0;
-  padding: var(--space-xs) var(--space-md);
+  padding: 0 var(--space-16);
   background: transparent;
-  color: var(--ui-color);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--leading-heading);
   cursor: pointer;
   text-decoration: none;
-  line-height: var(--leading-tight);
-  transition:
-    background var(--ui-motion) var(--ui-ease),
-    color var(--ui-motion) var(--ui-ease),
-    border-color var(--ui-motion) var(--ui-ease),
-    transform var(--ui-motion) var(--ui-ease);
+  transition: var(--transition-ui);
 }
 
-:where(button, [role="button"], [type="submit"], [type="button"], [type="reset"], .minimal-btn):hover {
-  background: var(--brand-accent);
-  color: var(--ui-contrast-inverse);
-  transform: translateY(var(--press-shift));
+:where(button, [role="button"], [type="submit"], [type="button"], [type="reset"], .btn):hover {
+  border-color: var(--accent-hover);
+  color: var(--accent-hover);
 }
 
-.secondary {
-  color: var(--ui-muted-color);
-  border-color: var(--ui-muted-border-color);
+.btn--primary {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-small {
-  font-size: var(--text-small-em);
+.btn--primary::before {
+  content: "$ ";
+  white-space: pre;
+  opacity: 0.7;
 }
 
 hgroup {
@@ -148,75 +135,36 @@ hgroup > * {
 }
 
 hgroup > * + * {
-  margin-top: var(--space-xs);
+  margin-top: var(--space-8);
 }
 
 hr {
-  margin: var(--space-xl) 0;
-}
-
-abbr[title] {
-  border-bottom: var(--ui-stroke-thin) solid var(--brand-accent);
+  margin: var(--space-32) 0;
+  border: 0;
+  border-top: var(--stroke) dashed var(--line);
 }
 
 a {
-  color: var(--ui-primary);
-  text-decoration-color: var(--ui-primary-underline);
-  text-underline-offset: var(--underline-offset);
-}
-
-main a {
-  text-decoration-line: underline;
+  color: var(--accent);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: var(--underline-thick);
   text-underline-offset: var(--underline-offset);
-  text-decoration-skip-ink: auto;
-  transition:
-    background var(--ui-motion) var(--ui-ease),
-    color var(--ui-motion) var(--ui-ease);
+  transition: var(--transition-ui);
 }
 
 a:visited {
-  color: var(--ui-primary);
+  color: var(--accent);
 }
 
 a:hover,
-a:active,
-a:focus {
-  color: var(--ui-primary-hover);
-  text-decoration-color: var(--ui-primary-hover-underline);
+a:active {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
 }
 
-main a:hover:not(.movie-card-link, .recommendation-row a, .modal-backdrop-link, .filter-link, .toc-list a) {
-  background: var(--brand-accent);
-  color: var(--ui-contrast-inverse);
-  text-decoration: none;
-}
-
-a.secondary {
-  color: var(--ui-muted-color);
-  text-decoration: underline;
-  text-decoration-color: var(--ui-secondary-underline);
-}
-
-a.secondary:visited {
-  color: var(--ui-muted-color);
-}
-
-a.secondary:hover,
-a.secondary:active,
-a.secondary:focus {
-  color: var(--ui-secondary-hover);
-  text-decoration-color: var(--ui-secondary-hover-underline);
-}
-
-:where(a, button, summary, [tabindex]):focus-visible {
-  outline: var(--ring-width) solid var(--brand-accent);
+:where(a, button, summary, [tabindex], input, textarea, select):focus-visible {
+  outline: var(--ring);
   outline-offset: var(--ring-offset);
-}
-
-:where(input, textarea, select):focus-visible {
-  outline: var(--ring-width) solid var(--brand-accent);
-  outline-offset: 0;
 }
 
 :where(details > summary) {

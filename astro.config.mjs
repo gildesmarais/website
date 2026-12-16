@@ -20,6 +20,8 @@ export default defineConfig({
       filter: (page) => isIndexable(new URL(page).pathname),
     }),
   ],
+  // One dark theme as --shiki-dark variables; 05-content.css applies the colour and owns the block fill.
+  markdown: { shikiConfig: { themes: { dark: "github-dark-high-contrast" }, defaultColor: false } },
   output: "static",
   adapter: vercel({
     // Posters are proxied via /_vercel/image so visitors never contact the OMDb image host.

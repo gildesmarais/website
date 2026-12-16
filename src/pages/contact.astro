@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import { professionalSocials } from "../data/socials"
 import { corePage } from "../data/site"
 import legal from "../data/legal.json"
@@ -19,12 +19,12 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
 ---
 
 <BaseLayout title={title} description={corePage("/contact").description}>
-  <Hero
+  <PageHead
     title={title}
     description="A short note works best: what you’re building, who’s involved, and where I could help."
   />
 
-  <aside id="devtools" class="accent" aria-label="Developer note">
+  <aside id="devtools" aria-label="Developer note">
     <strong>Hey, fellow builder.</strong>
     <p>
       If you unearthed this via DevTools: 👋 I care about reliable platforms and tidy interfaces, and I build
@@ -32,46 +32,52 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
     </p>
   </aside>
 
-  <section aria-labelledby="what-to-expect">
-    <h2 id="what-to-expect" class="accent">
-      What to expect
-    </h2>
-    <p>
-      I reply to every personal message within two business days. Recruiters and founders are welcome: a role
-      description or a rough idea is enough to start.
-    </p>
-    <p>I’m happiest in hands-on roles where I own the outcome, rather than in pure people management.</p>
-    <p class="micro">I use your details only to reply. No lists, no marketing.</p>
-
-    <div class="contact-actions" data-email={emailEncoded} data-mailto={mailtoEncoded}>
-      <button type="button" class="minimal-btn" data-action="launch-email">
-        Email Gil
-      </button>
-      <button type="button" class="secondary" data-action="copy-email">
-        Copy address
-      </button>
-      <p id="email-feedback" class="micro" role="status" aria-live="polite"></p>
-    </div>
-
-    <noscript>
-      <p class="micro">Enable JavaScript to view all contents.</p>
-    </noscript>
-  </section>
-
-  <section aria-labelledby="social-platforms">
-    <h2 id="social-platforms" class="accent sr-only">
-      Other touchpoints
-    </h2>
-    <p class="lead">Social channels are checked monthly. For urgent needs, email wins.</p>
-
-    {professionalSocials.map((l) => (
+  <div class="prose">
+    <section aria-labelledby="what-to-expect">
+      <h2 id="what-to-expect">What to expect</h2>
       <p>
-        <a href={l.url} target="_blank" rel={externalRel(l.rel)}>
-          {l.name}
-        </a>
+        I reply to every personal message within two business days. Recruiters and founders are welcome: a
+        role description or a rough idea is enough to start.
       </p>
-    ))}
-  </section>
+      <p>I’m happiest in hands-on roles where I own the outcome, rather than in pure people management.</p>
+      <p>
+        <small>I use your details only to reply. No lists, no marketing.</small>
+      </p>
+
+      <div id="contact-actions" data-email={emailEncoded} data-mailto={mailtoEncoded}>
+        <button type="button" class="btn btn--primary" data-action="launch-email">
+          Email Gil
+        </button>
+        <button type="button" class="btn" data-action="copy-email">
+          Copy address
+        </button>
+        <small id="email-feedback" role="status" aria-live="polite"></small>
+      </div>
+
+      <noscript>
+        <p>
+          <small>Enable JavaScript to view all contents.</small>
+        </p>
+      </noscript>
+    </section>
+
+    <section aria-labelledby="social-platforms">
+      <h2 id="social-platforms" class="sr-only">
+        Other touchpoints
+      </h2>
+      <p>Social channels are checked monthly. For urgent needs, email wins.</p>
+
+      <ul class="list-rows">
+        {professionalSocials.map((l) => (
+          <li class="row">
+            <a href={l.url} target="_blank" rel={externalRel(l.rel)}>
+              {l.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>
@@ -86,7 +92,7 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
       }
     }
 
-    const actions = document.querySelector<HTMLElement>(".contact-actions")
+    const actions = document.getElementById("contact-actions")
     if (!actions) return
 
     const copyButton = actions.querySelector<HTMLButtonElement>('[data-action="copy-email"]')
@@ -135,25 +141,21 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
 
   #devtools:target {
     display: block;
-    margin-block: var(--ui-spacing);
-    padding: var(--ui-spacing);
-    border: var(--ui-stroke) solid var(--ui-primary);
+    margin-block: var(--space-16);
+    padding: var(--space-16);
+    border: var(--stroke-strong) solid var(--accent);
   }
 
-  .contact-actions {
+  #contact-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xs);
-    margin-block: var(--space-md) var(--space-lg);
-  }
-
-  .contact-actions .secondary {
-    background: transparent;
-    border: var(--ui-stroke-thin) solid var(--ui-muted-border-color);
+    gap: var(--space-8);
+    margin-block: var(--space-16) var(--space-24);
   }
 
   #email-feedback {
+    display: block;
     flex-basis: 100%;
     min-height: var(--size-line-min);
     margin: 0;

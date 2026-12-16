@@ -1,15 +1,15 @@
 section {
-  margin-bottom: var(--block-space);
+  margin-bottom: var(--space-32);
 }
 
 section + section {
-  margin-top: var(--block-space);
+  margin-top: var(--space-32);
 }
 
 h2,
 h3 {
-  margin-top: var(--space-lg);
-  margin-bottom: var(--heading-space-bottom);
+  margin-top: var(--space-24);
+  margin-bottom: var(--space-16);
 }
 
 h2:first-child {
@@ -17,203 +17,325 @@ h2:first-child {
 }
 
 p + p {
-  margin-top: var(--flow-space);
+  margin-top: var(--space-16);
 }
 
 ul,
 ol {
-  margin-top: var(--flow-space);
-  margin-bottom: var(--flow-space);
-
-  /* Inside keeps "- " / decimal markers on the content rail (outside paints into the margin). */
-  padding-inline-start: 0;
-  list-style-position: inside;
+  margin-top: var(--space-16);
+  margin-bottom: var(--space-16);
+  padding-inline-start: var(--space-24);
 }
 
 ul ::marker,
 ol ::marker {
-  color: var(--brand-accent);
-}
-
-ul li,
-ol li {
-  list-style-type: "- ";
-}
-
-ul:has(strong) > li {
-  color: var(--ui-secondary);
-}
-
-ul:has(strong) > li > strong {
-  color: var(--ui-color);
-}
-
-.rail-list,
-.rail-list li {
-  list-style: none;
-}
-
-.rail-list {
-  padding-inline-start: var(--accent-rail);
-}
-
-.rail-list li::before {
-  content: "- ";
-  color: var(--brand-accent);
-}
-
-/* Footnotes use decimal markers; inherit inside positioning from the list rules above. */
-.footnotes ol li {
-  list-style-type: decimal;
+  color: var(--accent);
 }
 
 article {
-  margin-bottom: var(--block-space);
+  margin-bottom: var(--space-32);
 }
 
 details {
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-24);
 }
 
 blockquote {
-  margin: 0 0 var(--flow-space);
-  border-left: var(--accent-size) solid var(--ui-blockquote-border-color);
-  padding: var(--space-xs) 0 var(--space-xs) var(--space-md);
+  margin: 0 0 var(--space-16);
+  border-left: var(--stroke) dashed var(--ctl);
+  padding: var(--space-8) 0 var(--space-8) var(--space-16);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: var(--ui-spacing);
+  margin-bottom: var(--space-16);
 }
 
 td,
 th {
-  border-bottom: var(--ui-stroke-thin) solid var(--ui-table-border-color);
-  padding: var(--space-xs);
+  border-bottom: var(--stroke) solid var(--line);
+  padding: var(--space-8);
   text-align: left;
 }
 
-.micro {
-  opacity: 0.8;
-  font-size: var(--text-sm);
+/* Mono meta: dates, counts, notes, captions and fact terms share one recipe. */
+:is(small, .facts dt, .role-when, .prose figcaption) {
+  color: var(--muted);
   font-family: var(--font-mono);
+  font-size: var(--text-small);
   font-size-adjust: var(--font-mono-adjust);
 }
 
-.micro em {
+small em {
   font-style: normal; /* no mono italic face */
 }
 
-.section-kicker {
-  margin: 0 0 var(--space-xxs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  font-size: var(--text-xs);
-  color: var(--ui-muted-color);
+small data {
+  color: var(--accent);
+}
+
+.btn {
+  gap: var(--space-8);
+}
+
+[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Section marker: the "## " that starts every h2; labels take "# " below. */
+h2::before {
+  content: "## ";
   font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* Visually hidden headings carry no marker: screen readers would announce it. */
+.sr-only::before {
+  content: none;
+}
+
+/* Label: Mono, sentence case, "#" marker. */
+.label {
+  margin: 0 0 var(--space-12);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
   font-size-adjust: var(--font-mono-adjust);
   font-weight: 400;
 }
 
-.section-heading-sticky {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  background-color: var(--ui-glass-bg);
-  backdrop-filter: blur(var(--blur-lg));
-  -webkit-backdrop-filter: blur(var(--blur-lg));
-  padding: 0 var(--ui-spacing) 0 var(--ui-accent-padding);
-  border-bottom: var(--ui-stroke) solid var(--ui-border-color);
-  margin-bottom: 0;
+.label::before {
+  content: "# ";
+  color: var(--accent);
 }
 
-.section-heading-sticky + * {
-  margin-top: var(--ui-spacing);
+/* Page head: h1, lead, then Mono meta. */
+.page-head {
+  margin-bottom: var(--space-32);
 }
 
-.lead {
-  font-size: var(--text-md);
-  line-height: var(--leading-relaxed);
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-h1);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* The lead line under a page or hero heading. */
+:is(.page-head, .hero) > p {
   max-width: var(--lead-width);
-  color: var(--ui-muted-color);
+  margin: var(--space-16) 0 0;
+  color: var(--muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
 }
 
-.width {
-  max-width: var(--lead-width);
+.page-head small {
+  display: block;
+  margin: var(--space-12) 0 0;
 }
 
-.minimal-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: var(--text-sm);
+/* Index rows: title link, Mono date, description. */
+.list-rows {
+  margin: 0;
+  padding: 0;
+  border-top: var(--stroke) dashed var(--line);
+  list-style: none;
 }
 
-.minimal-btn.active,
-.minimal-btn:active {
-  background: var(--brand-accent);
-  color: var(--ui-contrast-inverse);
-  border-color: transparent;
-  box-shadow: var(--ring-pressed);
-  transform: translateY(var(--press-shift));
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-24);
+  padding-block: var(--space-12);
+  border-bottom: var(--stroke) dashed var(--line);
 }
 
-.minimal-btn.active {
-  font-weight: 700;
+.row > a {
+  overflow-wrap: anywhere;
 }
 
-@media (pointer: coarse) {
-  .minimal-btn {
-    min-height: var(--size-tap-min);
-    padding: var(--space-sm) var(--space-md);
+.row > small {
+  margin: 0;
+}
+
+.row > p {
+  margin: 0;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
+@media (width >= 576px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row > p {
+    grid-column: 1 / -1;
   }
 }
 
-.accent {
-  border-inline-start: var(--accent-size) solid var(--brand-accent);
-  padding-inline-start: var(--ui-accent-padding);
-  border-radius: 0;
+/* Prose: long-form reading. Inside a layout-rail the rail column owns the measure; alone, prose sets it. */
+.prose {
+  line-height: var(--leading-prose);
+  overflow-wrap: break-word;
 }
 
-[data-corners] {
-  position: relative;
-  padding-top: var(--space-xxs);
-  padding-left: var(--ui-accent-padding);
+.prose :is(p, ul, ol, pre, blockquote, figure, table) {
+  margin-block: 0 var(--space-24);
 }
 
-[data-corners]::before {
+.prose :is(h2, h3, h4, h5, h6) {
+  margin-block: var(--space-48) var(--space-16);
+  line-height: var(--leading-heading);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: var(--stroke) solid var(--line);
+}
+
+/* Home hero: thesis h1 ending in the block cursor (the only cursor on the site), evidence subtitle, actions. */
+.hero {
+  padding-block: var(--space-48) var(--space-32);
+}
+
+.hero h1 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.hero h1::after {
   content: "";
-  position: absolute;
-  width: var(--space-sm);
-  height: var(--size-corner);
-  pointer-events: none;
-  left: 0;
-  top: 0;
-  border-left: var(--accent-size) solid var(--brand-accent);
-  border-top: var(--accent-size) solid var(--brand-accent);
+  display: inline-block;
+  width: 0.45ch;
+  height: 0.8lh;
+  margin-inline-start: 0.15ch;
+  background: var(--accent);
+  vertical-align: bottom;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes entry-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(var(--lift-sm));
-      }
+.hero > p {
+  margin-top: var(--space-24);
+}
 
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-32);
+}
 
-    .project-card,
-    section > ul > li,
-    main > section:not(:has(ul)) {
-      animation: entry-reveal auto linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 30%;
-    }
+/* Facts: Mono labels left, values in body text. Also carries the skills lines. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  padding-block: var(--space-16);
+  border-block: var(--stroke) dashed var(--line);
+}
+
+.facts dt {
+  padding-top: var(--space-4);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (width < 576px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
+
+  .facts dd {
+    margin-bottom: var(--space-12);
+  }
+}
+
+/* Role: dates in a left Mono column from 768, body on the right. */
+.role {
+  display: grid;
+  gap: var(--space-4) var(--space-32);
+  padding-block: var(--space-16);
+  border-bottom: var(--stroke) dashed var(--line);
+}
+
+.role-when {
+  margin: 0;
+}
+
+.role h3 {
+  margin: 0;
+}
+
+.role ul {
+  margin-block: var(--space-8) 0;
+}
+
+@media (width >= 768px) {
+  .role {
+    grid-template-columns: var(--size-col-label) minmax(0, 1fr);
+  }
+
+  .role-when {
+    padding-top: var(--space-4);
+  }
+}
+
+.prose figure {
+  margin-inline: 0;
+}
+
+.prose figcaption {
+  margin-top: var(--space-8);
+}
+
+.prose blockquote {
+  font-style: italic;
+}
+
+.prose :not(pre) > code {
+  background-color: var(--surface-2);
+  padding: var(--code-inline-pad);
+  overflow-wrap: anywhere;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+
+.prose:not(.layout-rail > *) {
+  max-width: var(--measure);
+}
+
+/*
+ * Code blocks. Shiki runs with defaultColor off and one dark theme, so every token
+ * carries --shiki-dark and the block takes its fill from --surface; no inline overrides.
+ * Mono has one weight and no italic face, so token styles are flattened.
+ */
+pre.astro-code {
+  padding: var(--space-16);
+  background-color: var(--surface);
+  border: var(--stroke) solid var(--line);
+  line-height: var(--leading-snug);
+}
+
+pre.astro-code,
+pre.astro-code span {
+  color: var(--shiki-dark);
+  font-style: normal;
+  font-weight: 400;
 }

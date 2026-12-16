@@ -1,5 +1,4 @@
 ---
-import Highlights from "../Highlights.astro"
 import MoviePoster from "./MoviePoster.astro"
 import { externalRel } from "../../utils/linkRel"
 
@@ -27,51 +26,37 @@ const {
   note,
 } = Astro.props
 
-const highlights = [
-  { term: "My Rating", definition: `${yourRating}/10` },
-  { term: "IMDb Rating", definition: `${imdbRating}/10` },
+const facts = [
+  { term: "My rating", definition: `${yourRating}/10` },
+  { term: "IMDb rating", definition: `${imdbRating}/10` },
   { term: "Director", definition: directors },
   { term: "Runtime", definition: `${runtimeMins} minutes` },
   { term: "Genres", definition: genres },
 ]
+
+const links = [
+  { label: "IMDb", href: `https://www.imdb.com/title/${imdbId}/` },
+  { label: "Letterboxd", href: `https://letterboxd.com/imdb/${imdbId}/` },
+  { label: "Trakt.tv", href: `https://trakt.tv/search/imdb/${imdbId}` },
+]
 ---
 
-<div class="movie-modal-content" data-imdb-id={imdbId}>
-  <div class="poster-section">
-    <MoviePoster imdbId={imdbId} />
-  </div>
-
-  <div class="info-section">
-    <div class="movie-details">
-      <Highlights highlights={highlights} />
-      {isRecommendation && note && <p class="note">{note}</p>}
-    </div>
-
-    <div class="movie-links">
-      <a
-        href={`https://www.imdb.com/title/${imdbId}/`}
-        target="_blank"
-        rel={externalRel()}
-        class="minimal-btn"
-      >
-        IMDb
+<div class="movie-detail" data-imdb-id={imdbId}>
+  <dl class="facts">
+    {facts.map(({ term, definition }) => (
+      <>
+        <dt>{term}</dt>
+        <dd>{definition}</dd>
+      </>
+    ))}
+  </dl>
+  <MoviePoster imdbId={imdbId} />
+  {isRecommendation && note && <p class="movie-note">{note}</p>}
+  <p class="movie-links">
+    {links.map(({ label, href }) => (
+      <a href={href} target="_blank" rel={externalRel()}>
+        {label}
       </a>
-      <a
-        href={`https://letterboxd.com/imdb/${imdbId}/`}
-        target="_blank"
-        rel={externalRel()}
-        class="minimal-btn"
-      >
-        Letterboxd
-      </a>
-      <a
-        href={`https://trakt.tv/search/imdb/${imdbId}`}
-        target="_blank"
-        rel={externalRel()}
-        class="minimal-btn"
-      >
-        Trakt.tv
-      </a>
-    </div>
-  </div>
+    ))}
+  </p>
 </div>

@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
 import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getArchivePosts } from "../../content/blog"
 
@@ -10,37 +9,38 @@ const posts = await getArchivePosts()
 ---
 
 <BaseLayout title={title} description={description}>
-  <Hero title={title} description="All published posts and experiments." />
+  <header class="page-head">
+    <h1>{title}</h1>
+    <p>All published posts and experiments, newest first.</p>
+  </header>
 
-  <section>
-    <div class="archive-toolbar">
-      <p class="section-kicker toolbar-label">Language:</p>
-      <nav class="language-filters" aria-label="Filter posts by language">
-        <a href="/blog/archive/" class="filter-link active" data-language-filter="all">
-          All
-        </a>
-        <a href="/blog/archive/?lang=en" class="filter-link" data-language-filter="en">
-          EN
-        </a>
-        <a href="/blog/archive/?lang=de" class="filter-link" data-language-filter="de">
-          DE
-        </a>
-      </nav>
-    </div>
+  <section aria-labelledby="all-posts">
+    <h2 id="all-posts" class="label">
+      All posts
+    </h2>
+    <nav aria-label="Filter posts by language">
+      <a href="/blog/archive/" data-language-filter="all" aria-current="true">
+        All
+      </a>
+      <a href="/blog/archive/?lang=en" data-language-filter="en">
+        EN
+      </a>
+      <a href="/blog/archive/?lang=de" data-language-filter="de">
+        DE
+      </a>
+    </nav>
 
-    <ul>
+    <ul class="list-rows">
       {posts.map((post) => (
-        <BlogPostRow post={post} dateFormat="monthYear" />
+        <BlogPostRow post={post} />
       ))}
     </ul>
 
-    <footer>
-      <p>
-        <a href="/blog" class="minimal-btn">
-          ⇽ Back to Blog
-        </a>
-      </p>
-    </footer>
+    <p>
+      <a href="/blog" class="btn">
+        ⇽ Back to Blog
+      </a>
+    </p>
   </section>
 
   <script>
@@ -49,7 +49,7 @@ const posts = await getArchivePosts()
       const selectedLanguage =
         requestedLanguage === "en" || requestedLanguage === "de" ? requestedLanguage : "all"
       const items = document.querySelectorAll("[data-language]")
-      const filterButtons = document.querySelectorAll("[data-language-filter]")
+      const filterLinks = document.querySelectorAll("[data-language-filter]")
 
       items.forEach((item) => {
         if (!(item instanceof HTMLElement)) return
@@ -57,9 +57,10 @@ const posts = await getArchivePosts()
         item.hidden = selectedLanguage !== "all" && itemLanguage !== selectedLanguage
       })
 
-      filterButtons.forEach((button) => {
-        const buttonLanguage = button.getAttribute("data-language-filter")
-        button.classList.toggle("active", buttonLanguage === selectedLanguage)
+      filterLinks.forEach((link) => {
+        const linkLanguage = link.getAttribute("data-language-filter")
+        if (linkLanguage === selectedLanguage) link.setAttribute("aria-current", "true")
+        else link.removeAttribute("aria-current")
       })
     }
 
@@ -68,92 +69,30 @@ const posts = await getArchivePosts()
 </BaseLayout>
 
 <style>
-  .archive-toolbar {
+  section > nav {
     display: flex;
-    align-items: center;
-    gap: var(--space-xs);
-    flex-wrap: nowrap;
-    margin: var(--space-sm) 0 var(--space-md);
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: var(--space-16);
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
   }
 
-  .archive-toolbar::-webkit-scrollbar {
+  :global(html:not([data-js])) section > nav {
     display: none;
   }
 
-  .toolbar-label {
-    margin: 0;
-    flex: 0 0 auto;
-  }
-
-  nav.language-filters {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xxs);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    max-width: none;
-    overflow: visible;
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
-
-  .language-filters .filter-link {
-    min-width: 0;
+  section > nav a {
     display: inline-flex;
     align-items: center;
-    text-decoration: none;
-    line-height: var(--leading-tight);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    padding: var(--space-xxs) var(--space-xs);
-    border: var(--ui-stroke-thin) solid var(--ui-muted-border-color);
-    color: var(--ui-muted-color);
-    background: transparent;
+    min-height: var(--size-target-min);
+    color: var(--muted);
   }
 
-  .language-filters .filter-link::before {
-    content: "[";
-    margin-right: var(--space-hair);
+  section > nav a[aria-current="true"] {
+    color: var(--accent);
   }
 
-  .language-filters .filter-link::after {
-    content: "]";
-    margin-left: var(--space-hair);
-  }
-
-  .language-filters .filter-link:hover {
-    color: var(--ui-color);
-    border-color: var(--brand-accent);
-  }
-
-  .language-filters .filter-link.active,
-  .language-filters .filter-link:active {
-    color: var(--ui-contrast-inverse);
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
-  }
-
-  section > ul {
-    margin-top: 0;
-  }
-
-  section > ul > li {
-    margin-bottom: var(--space-xs);
-  }
-
-  section > ul > li:last-child {
-    margin-bottom: 0;
-  }
-
-  @media (pointer: coarse) {
-    .language-filters .filter-link {
-      min-height: var(--size-tap-min);
-      padding: var(--space-xs) var(--space-md);
-    }
+  section > p:last-child {
+    margin-top: var(--space-24);
   }
 </style>

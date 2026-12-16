@@ -72,7 +72,7 @@ const titleId = `movie-title-${movie.const}`
 </BaseLayout>
 
 <script>
-  import { resolveMoviesModalReturn } from "../../movies"
+  import { rememberModalOrigin, resolveMoviesModalReturn } from "../../movies"
 
   const closeModal = () => {
     const { fromList, href } = resolveMoviesModalReturn(document.referrer, window.location.origin)
@@ -85,10 +85,13 @@ const titleId = `movie-title-${movie.const}`
   }
 
   function isOtherOverlayOpen(): boolean {
-    return document.getElementById("main-nav-list")?.classList.contains("is-open") ?? false
+    return document.querySelector('.site-nav-toggle[aria-expanded="true"]') !== null
   }
 
   function initModal() {
+    const id = document.querySelector<HTMLElement>(".movie-detail")?.dataset.imdbId
+    if (id) rememberModalOrigin(id)
+
     const closeButton = document.querySelector<HTMLButtonElement>(".modal-close")
     if (closeButton) {
       closeButton.addEventListener("click", (e) => {

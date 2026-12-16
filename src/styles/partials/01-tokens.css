@@ -1,4 +1,7 @@
+/* The visual source of truth is docs/design-system.md. Every value in the site comes from here. */
 :root {
+  color-scheme: dark;
+
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
@@ -6,237 +9,122 @@
    * both measure 0.516; 0.464 restores Ubuntu Mono's optical size and roughly its
    * line length, since Plex Mono advances 0.6em per glyph against 0.5em. */
   --font-mono-adjust: 0.464;
-  --lead-width: 60ch;
-  --brand-bg: hsl(0deg 0% 4%);
-  --brand-surface: #111;
-  --brand-text: #e6e6e6;
-  --brand-muted: #a3a3a3;
-  --brand-border: #2a2a2a;
-  --brand-accent: hsl(32deg 100% 50%);
-  --brand-accent-bg: hsl(33deg 100% 35%);
-  --brand-accent-hover: hsl(30deg 100% 64%);
-  --brand-accent-focus: hsl(32deg 100% 50% / 35%);
-  --brand-accent-underline: hsl(32deg 100% 50% / 50%);
 
-  /* Accent alpha ladder — snap near-duplicates to these rungs. */
-  --accent-a08: hsl(32deg 100% 50% / 8%);
-  --accent-a12: hsl(32deg 100% 50% / 12%);
-  --accent-a20: hsl(32deg 100% 50% / 20%);
-  --accent-a45: hsl(32deg 100% 50% / 45%);
-  --accent-a80: hsl(32deg 100% 50% / 80%);
-
-  /* Loading shimmer peak — snapping .95→.80 washed out the nav gradient. */
-  --accent-a95: hsl(32deg 100% 50% / 95%);
-  --accent-shimmer-a: rgb(255 244 226 / 72%);
-  --accent-shimmer-b: rgb(255 186 92 / 88%);
-  --accent-shimmer-c: rgb(255 246 233 / 100%);
-  --accent-shimmer-d: rgb(255 230 193 / 76%);
-  --ui-primary-wash: var(--accent-a08);
-  --ui-primary-glow: var(--accent-a20);
-  --ui-primary-border-soft: var(--accent-a45);
-  --ui-stroke: 2px;
-  --ui-stroke-thin: 1px;
-  --ui-border-radius: 1px;
-  --accent-size: 4px;
-  --accent-rail: calc(var(--accent-size) + var(--ui-accent-padding));
-  --ring-width: 3px;
-  --ring-offset: 3px;
-  --underline-thick: 3px;
-  --underline-offset: 0.15em;
-  --press-shift: 1px;
-  --ring-pressed: 0 0 0 var(--ui-stroke-thin) var(--brand-accent-hover), 0 0 0 5px var(--brand-accent-focus);
-  --ui-accent-padding: 0.7rem;
-  --ui-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --ui-motion: 0.2s;
-
-  /* Elevation, focus ring, stacking, motion */
-  --shadow-sm: 0 1px 8px var(--brand-accent-focus);
-  --shadow-md: 0 6px 20px var(--brand-accent-focus);
-  --ring-focus: 0 0 0 2px var(--brand-accent-focus);
-  --z-sticky: 10;
-  --z-scroll-progress: 1000;
-  --z-modal: 1100;
-  --z-vignette: 9999;
-  --z-grain: 10000;
-  --motion-slow: 0.3s;
-  --motion-loop: 1s; /* repeating animations (shimmer, etc.) */
-  --motion-instant: 0.01ms; /* prefers-reduced-motion near-instant */
-
-  /* Frost blur ladder — sticky chrome, modal, frosted surfaces */
-  --blur-sm: 2px;
-  --blur-md: 4px;
-  --blur-lg: 12px;
-
-  /* Overlays / washes / inset shades */
-  --overlay-scrim: rgb(0 0 0 / 80%);
-  --surface-wash: rgb(255 255 255 / 5%);
-  --inset-shade: rgb(0 0 0 / 30%);
-  --shade-a10: rgb(0 0 0 / 10%);
+  /* Palette */
+  --bg: #0e0c0a;
+  --surface: #171310;
+  --surface-2: #241e1a;
+  --text: #f7f0eb;
+  --muted: #b3a69c;
+  --ctl: #72665e; /* control borders only, never text */
+  --line: #2e2621; /* dashed dividers, decorative */
+  --accent: #f80;
+  --accent-hover: #ffa640;
+  --on-accent: #0e0c0a; /* text on an accent fill: selection only */
+  --scrim: rgb(14 12 10 / 85%); /* modal backdrop */
 
   /*
-   * Canonical breakpoints (preferred scale):
-   *   576 / 768 / 1024 / 1280 / 1536
-   * Max-width queries use `<` so they never overlap a matching `>=` at the boundary.
-   * Movie-grid exceptions: 1200 and 380.
-   * No postcss-custom-media — media queries stay literal.
+   * Type scale. Rem values hold at a 100% root; the root grows to 112.5% at 1536.
+   *   display 64 · h1 52 · h2 24 · lead 18 · body 16 · mono 15 · small 13
+   * h3 is lead size, h4 to h6 are body size.
    */
-
-  --ui-spacing: 1rem;
-  --space-xxs: calc(var(--ui-spacing) * 0.25); /* 4px  / 0.25rem - Micro elements */
-  --space-xs: calc(var(--ui-spacing) * 0.5); /* 8px  / 0.5rem  - Badges, small gaps */
-  --space-sm: calc(var(--ui-spacing) * 0.75); /* 12px / 0.75rem - card gaps */
-  --space-md: var(--ui-spacing); /* 16px / 1rem   - Standard page flow */
-  --space-lg: calc(var(--ui-spacing) * 1.5); /* 24px / 1.5rem - Section headers */
-  --space-xl: calc(var(--ui-spacing) * 2); /* 32px / 2rem   - Section block margins */
-  --space-xxl: calc(var(--ui-spacing) * 3); /* 48px / 3rem   - Large hero/footer separations */
-
-  /* Control geometry — equals --space-xxl numerically but is size, not spacing */
-  --size-control: 3rem; /* 48px tap/chrome square */
-  --size-tap-min: 2.75rem; /* 44px — minimum WCAG-ish tap target */
-  --size-target-min: 1.5rem; /* 24px — WCAG 2.2 target-size minimum */
-  --size-control-sm: 2.5rem; /* 40px — compact controls */
-  --size-input-sm: 2.375rem; /* search / compact form controls */
-  --size-badge: 1.25rem; /* corner badges (e.g. recommendation star) */
-  --size-poster-rec-sm: 5rem; /* compact recommendation row poster (80px) */
-  --size-poster-rec: 7.5rem; /* featured recommendation row poster (120px) */
-  --size-poster-rec-lg: 10rem; /* featured poster ≥768px (160px) */
-  --size-poster-inline-min: 5.125rem; /* 82px — mobile inline poster track */
-  --poster-inline-max: 28vw; /* fluid cap for mobile inline posters */
-
-  /* Accent glow accents used by chrome (nav shimmer, ratings, toggles) */
-  --glow-sm: 0 0 8px var(--brand-accent-focus);
-  --glow-md: 0 0 10px var(--brand-accent-focus);
-  --lift-sm: 4px; /* hover lift distance (use with translateY(calc(-1 * var(--lift-sm)))) */
-  --lift-md: 8px;
-  --stagger-step: 40ms;
-  --size-scrollbar: 8px;
-  --size-grain-tile: 180px;
-  --size-icon-sm: 16px;
-  --size-icon-md: 28px;
-  --size-corner: 1.05rem;
-  --size-movie-min: 200px;
-  --size-movie-md: 220px;
-  --size-movie-lg: 240px;
-  --size-matrix-label: 200px;
-  --size-matrix-cell: 140px;
-  --size-matrix-cell-sm: 120px;
-  --size-matrix-row: 60px;
-  --container-sm: 510px;
-  --container-md: 700px;
-  --container-lg: 950px;
-  --container-xl: 1200px;
-  --container-2xl: 1450px;
-
-  /* Vertical rhythm — semantic flow spacing built on the --space scale.
-     Use these for block flow so every page shares one rhythm. */
-  --flow-space: var(--space-md); /* 1rem   - gap between prose blocks (p, ul, ol) */
-  --heading-space-bottom: var(--space-md); /* 1rem   - space below section headings */
-  --block-space: var(--space-xl); /* 2rem   - between sections / articles */
-  --region-space: var(--space-xxl); /* 3rem   - hero → content, major region gaps */
-  --scroll-offset: calc(
-    var(--space-xxl) + var(--space-md)
-  ); /* 4rem - :target offset clearing sticky header */
-
-  --ui-line-height: 1.5;
-  --ui-font-size: 100%;
-
-  /* Root font-size ladder — percent of browser default; applied in 02-base.css. */
-  --font-size-root-sm: 106.25%;
-  --font-size-root-md: 112.5%;
-  --font-size-root-lg: 118.75%;
-  --font-size-root-xl: 125%;
-  --font-size-root-2xl: 131.25%;
-
-  /* Type scale — component/UI sizes. Heading rules stay in 03-typography.css. */
-  --text-2xs: 0.7rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-md: 1rem;
-  --text-h5: 1.125rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2rem;
-  --text-small-em: 0.875em; /* <small> relative to parent */
-  --space-glyph: 0.2em; /* inline glyph nudge (e.g. rotated smiley) */
-  --size-line-min: 1.25em; /* reserve one line of parent type (feedback slots) */
+  --text-display: clamp(2.125rem, 1rem + 5.5vw, 4rem);
+  --text-h1: clamp(2rem, 1rem + 4.5vw, 3.25rem);
+  --text-h2: 1.5rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-mono: 0.9375rem;
+  --text-small: 0.8125rem;
   --tracking-display: -0.03em;
   --tracking-tight: -0.02em;
   --tracking-snug: -0.01em;
-  --tracking-wide: 0.02em;
-  --tracking-caps: 0.06em;
-  --tracking-spaced: 0.1em;
-  --leading-none: 1;
-  --leading-hero: 1.05;
-  --leading-h1: 1.125;
-  --leading-h2: 1.15;
-  --leading-h3: 1.175;
-  --leading-h4: 1.2;
-  --leading-h5: 1.225;
-  --leading-h6: 1.25;
-  --leading-post: 1.16; /* post article headings */
-  --leading-tight: 1.2;
+  --leading-display: 1.05;
+  --leading-heading: 1.2;
   --leading-snug: 1.35;
-  --leading-relaxed: 1.6;
+  --leading-body: 1.55;
+  --leading-prose: 1.65;
+  --measure: 68ch;
+  --lead-width: 52ch;
 
-  /* Reader-path geometry promoted from B10 literals */
-  --text-display-sm: clamp(1.3rem, 6vw + 0.3rem, 2rem);
-  --text-display: clamp(1.7rem, 4.6vw + 0.2rem, 3.4rem);
-  --code-inline-pad: 0.2rem 0.4rem;
-  --space-hair: 0.08rem; /* archive filter bracket micro-gaps */
-  --size-poster-detail: 18.75rem; /* 300px — modal/detail poster */
-  --size-poster-detail-sm: 15rem; /* 240px — mobile modal poster */
-  --poster-detail-max: 70vw; /* fluid cap for mobile modal poster */
-  --size-modal-max: 50rem; /* 800px — movie detail modal */
+  /* Space scale: 4 8 12 16 24 32 48 64 96 */
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-96: 6rem;
+
+  /* Page column and gutter */
+  --page-width: 1120px;
+  --gutter: var(--space-16);
+
+  /* Shape: radius is always 0 */
+  --stroke: 1px;
+  --stroke-strong: 2px;
+  --ring-width: 2px;
+  --ring-offset: 2px;
+  --ring: var(--ring-width) solid var(--accent);
+  --underline-thick: 1px;
+  --underline-offset: 0.18em;
+
+  /* Motion: colour and opacity only, off under reduced motion */
+  --motion: 150ms;
+  --transition-ui:
+    color var(--motion), background-color var(--motion), border-color var(--motion), opacity var(--motion);
+
+  /* Stacking */
+  --z-raised: 10;
+  --z-progress: 1000;
+  --z-modal: 1100;
+
+  /*
+   * Breakpoints (media queries stay literal, no postcss-custom-media):
+   *   576 / 768 / 1024 / 1280 / 1536
+   * Max-width queries use `<` so they never overlap a matching `>=` at the boundary.
+   */
+
+  /* Control geometry */
+  --size-rail: 13rem; /* post side rail (TOC) */
+  --size-control: 3rem; /* 48px chrome square */
+  --size-tap-min: 2.75rem; /* 44px control minimum */
+  --size-target-min: 1.5rem; /* 24px target minimum everywhere */
+  --size-icon-sm: 16px;
+  --size-scrollbar: 8px;
+  --size-line-min: 1.25em; /* reserve one line of parent type (feedback slots) */
+  --size-poster: 7.5rem; /* poster beside the detail facts on phones (120px) */
+  --size-poster-lg: 10rem; /* detail poster at 576 and up (160px) */
+  --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */
+  --size-modal-max: 50rem; /* 800px movie detail modal */
   --modal-max-height: 90vh;
   --modal-max-height-mobile: 92dvh;
   --viewport-full: 100dvh; /* page shell minimum height */
-  --main-bottom-pad: 33vh; /* scroll-length bottom padding on main */
   --print-page-margin: 0.5in;
-
-  /* Imprint human-only noise texture stops (px rungs stay in tokens). */
-  --noise-stop-a: 2px;
-  --noise-stop-b: 4px;
-  --noise-blur: 0.3px;
-  --noise-shadow-soft: 0.5px;
-  --noise-shadow: 1px;
-  --noise-shadow-spread: 2px;
-  --muted-a50: rgb(154 160 170 / 50%); /* secondary / recommendation underline alpha */
+  --code-inline-pad: 0.2rem 0.4rem;
 }
 
-[data-theme="dark"] {
-  color-scheme: dark;
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0s;
+  }
+}
 
-  --ui-background-color: var(--brand-bg);
-  --ui-background-color-tertiary: #171a21;
-  --ui-card-background-color: var(--brand-surface);
-  --ui-border-color: var(--brand-border);
-  --ui-color: var(--brand-text);
-  --ui-muted-color: var(--brand-muted);
-  --ui-muted-border-color: var(--brand-border);
-  --ui-glass-bg: hsl(0deg 0% 4% / 82%);
-  --ui-glass-card-bg: rgb(17 17 17 / 82%);
-  --ui-primary: var(--brand-accent);
-  --ui-primary-underline: var(--brand-accent-underline);
-  --ui-primary-hover: var(--brand-accent-hover);
-  --ui-primary-hover-underline: var(--ui-primary-hover);
-  --ui-secondary: #9aa0aa;
-  --ui-secondary-underline: var(--muted-a50);
-  --ui-secondary-hover: #b7bbc3;
-  --ui-secondary-hover-underline: var(--ui-secondary-hover);
-  --ui-contrast-inverse: #000;
-  --ui-h1-color: #f2f3f5;
-  --ui-h2-color: #e6e8eb;
-  --ui-h3-color: #d3d7de;
-  --ui-h4-color: #c2c7d0;
-  --ui-h5-color: #aeb5c0;
-  --ui-h6-color: #98a0ae;
-  --ui-form-element-background-color: #1b1f27;
-  --ui-form-element-border-color: #242a36;
-  --ui-form-element-color: #e6e8eb;
-  --ui-form-element-placeholder-color: #98a0ae;
-  --ui-active-nav-color: #fff8eb;
-  --ui-blockquote-border-color: var(--ui-secondary);
-  --ui-table-border-color: var(--ui-muted-border-color);
-  --ui-card-hover-bg: rgb(255 255 255 / 3%);
+/* Print is ink on paper: the same tokens, remapped to black on white. */
+@media print {
+  :root {
+    color-scheme: light;
+
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #000;
+    --muted: #333;
+    --ctl: #000;
+    --line: #999;
+    --accent: #000;
+    --accent-hover: #000;
+    --on-accent: #fff;
+  }
 }

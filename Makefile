@@ -49,5 +49,9 @@ check: build
 	$(MAKE) lint-xml
 	npm run check
 
-# Pre-PR gate: matches CI lint/test/build/check surfaces.
-ready: lint test check
+# Browser gate against the built site (needs `npx playwright install chromium` once).
+check-layout:
+	npm run check:layout
+
+# Pre-PR gate: matches CI lint/test/build/check surfaces, plus the browser layout gate.
+ready: lint test check check-layout

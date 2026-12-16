@@ -7,36 +7,27 @@ export interface Props {
 const { pronunciation, audioSrc } = Astro.props
 ---
 
-<div class="pronunciation-button-wrapper">
-  <button
-    type="button"
-    class="minimal-btn pronunciation-button"
-    id="play-name"
-    aria-label="Play name pronunciation"
-    aria-controls="name-audio"
-    aria-pressed="false"
-  >
-    <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+<div id="pronunciation">
+  <button type="button" class="btn" id="play-name" aria-controls="name-audio" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="currentColor">
       <path d="M8 5v14l11-7z"></path>
     </svg>
-    <span class="button-text">How to pronounce my name.</span>
+    <span>How to pronounce my name.</span>
   </button>
 
   <!-- Progressive enhancement: fallback for non-JS users -->
   <noscript>
     <small>
-      <a href={audioSrc} download class="minimal-btn">
+      <a href={audioSrc} download class="btn">
         Download pronunciation audio
       </a>
     </small>
   </noscript>
 
   <!-- IPA Display with Bouncing Ball -->
-  <div class="ipa-display" id="ipa-display" aria-hidden="true">
-    <div class="ipa-text" id="ipa-text">
-      {pronunciation}
-    </div>
-    <div class="bouncing-ball" id="bouncing-ball"></div>
+  <div id="ipa-display" aria-hidden="true">
+    <div id="ipa-text">{pronunciation}</div>
+    <div id="bouncing-ball"></div>
   </div>
 </div>
 
@@ -46,86 +37,68 @@ const { pronunciation, audioSrc } = Astro.props
 </audio>
 
 <style>
-  .pronunciation-button-wrapper {
-    margin: var(--space-md) 0;
+  #pronunciation {
+    margin: var(--space-16) 0;
     display: inline-block;
   }
 
-  /* Specific styling for pronunciation button states */
-  .pronunciation-button[aria-pressed="true"] {
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
-    color: var(--ui-contrast-inverse);
-  }
-
-  .play-icon {
+  #play-name svg {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
-    transition: transform var(--ui-motion) var(--ui-ease);
   }
 
-  .pronunciation-button[aria-pressed="true"] .play-icon {
-    transform: scale(0.9);
-  }
-
-  .button-text {
-    font-size: var(--text-sm);
+  #play-name span {
+    font-size: var(--text-small);
     font-weight: 400;
   }
 
   /* IPA Display */
-  .ipa-display {
-    margin-top: var(--space-md);
+  #ipa-display {
+    margin-top: var(--space-16);
     position: relative;
     opacity: 0;
-    transform: translateY(calc(-1 * var(--lift-md)));
-    transition:
-      opacity var(--ui-motion) var(--ui-ease),
-      transform var(--ui-motion) var(--ui-ease);
+    transition: opacity var(--motion);
     pointer-events: none;
   }
 
-  .ipa-display.show {
+  #ipa-display[data-show] {
     opacity: 1;
-    transform: translateY(0);
     pointer-events: auto;
   }
 
-  .ipa-text {
+  #ipa-text {
     font-family: var(--font-sans);
-    font-size: var(--text-lg);
-    color: var(--ui-color);
-    letter-spacing: var(--tracking-spaced);
+    font-size: var(--text-lead);
+    color: var(--text);
     line-height: var(--leading-snug);
-    padding: var(--space-xs) 0;
-    border-bottom: var(--ui-stroke) solid var(--brand-accent);
+    padding: var(--space-8) 0;
+    border-bottom: var(--stroke) dashed var(--ctl);
     position: relative;
     display: inline-block;
   }
 
   /* Bouncing Ball */
-  .bouncing-ball {
+  #bouncing-ball {
     position: absolute;
-    width: var(--space-xs);
-    height: var(--space-xs);
-    background: var(--brand-accent);
-    top: calc(var(--space-xs) / -2);
+    width: var(--space-8);
+    height: var(--space-8);
+    background: var(--accent);
+    top: calc(var(--space-8) / -2);
     left: 0%;
     opacity: 0;
-    transition: left var(--motion-slow) var(--ui-ease);
   }
 
-  .bouncing-ball.animate {
+  #bouncing-ball[data-animate] {
     opacity: 1;
   }
 </style>
 
 <script>
   ;(() => {
-    const section = document.querySelector(".pronunciation-button-wrapper")
+    const section = document.getElementById("pronunciation")
     if (!section) return
 
-    const btn = section.querySelector(".pronunciation-button")
+    const btn = section.querySelector("#play-name")
     // Audio element is a sibling, not a child of the wrapper
     const audio = document.querySelector<HTMLAudioElement>("#name-audio")
     if (!btn || !audio) {
@@ -135,9 +108,8 @@ const { pronunciation, audioSrc } = Astro.props
 
     const setPressed = (pressed: boolean) => {
       btn.setAttribute("aria-pressed", String(pressed))
-      btn.setAttribute("aria-label", pressed ? "Stop name pronunciation" : "Play name pronunciation")
 
-      const buttonText = btn.querySelector(".button-text")
+      const buttonText = btn.querySelector("span")
       if (buttonText) {
         buttonText.textContent = pressed ? "Playing..." : "Hear pronunciation"
       }
@@ -181,7 +153,7 @@ const { pronunciation, audioSrc } = Astro.props
     const showIpaDisplay = () => {
       const ipaDisplay = document.getElementById("ipa-display")
       if (ipaDisplay) {
-        ipaDisplay.classList.add("show")
+        ipaDisplay.setAttribute("data-show", "")
       }
     }
 
@@ -189,7 +161,7 @@ const { pronunciation, audioSrc } = Astro.props
     const hideIpaDisplay = () => {
       const ipaDisplay = document.getElementById("ipa-display")
       if (ipaDisplay) {
-        ipaDisplay.classList.remove("show")
+        ipaDisplay.removeAttribute("data-show")
       }
     }
 
@@ -209,12 +181,12 @@ const { pronunciation, audioSrc } = Astro.props
       ]
 
       // Show ball and start animation
-      ball.classList.add("animate")
+      ball.setAttribute("data-animate", "")
 
       // Animate ball through cue points
       cuePoints.forEach((cue) => {
         setTimeout(() => {
-          if (ball && ball.classList.contains("animate")) {
+          if (ball && ball.hasAttribute("data-animate")) {
             ball.style.left = `${cue.position}%`
           }
         }, cue.time * 1000)
@@ -223,7 +195,7 @@ const { pronunciation, audioSrc } = Astro.props
       // Hide ball after audio ends
       setTimeout(() => {
         if (ball) {
-          ball.classList.remove("animate")
+          ball.removeAttribute("data-animate")
           ball.style.left = "0%"
         }
       }, 1200) // Slightly after 1.1s

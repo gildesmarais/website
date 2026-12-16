@@ -8,54 +8,32 @@
 <style is:global>
   #back-to-top {
     position: fixed;
-    bottom: max(var(--space-xl), env(safe-area-inset-bottom, var(--space-xl)));
-    right: var(--space-xl);
-    border: var(--ui-stroke) solid var(--brand-accent);
-    background: transparent;
-    color: var(--brand-accent);
-    border-radius: 0;
-    width: var(--size-control);
-    height: var(--size-control);
+    bottom: max(var(--space-24), env(safe-area-inset-bottom, var(--space-24)));
+    right: var(--space-24);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--text-xl);
+    width: var(--size-tap-min);
+    height: var(--size-tap-min);
+    border: var(--stroke) solid var(--ctl);
+    background: var(--bg);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
     text-decoration: none;
-
-    /* hidden by default */
     opacity: 0;
-    transform: translateY(100%);
     pointer-events: none;
-    transition:
-      opacity var(--motion-slow) ease-out,
-      transform var(--motion-slow) ease-out,
-      background var(--ui-motion) var(--ui-ease),
-      color var(--ui-motion) var(--ui-ease);
+    transition: var(--transition-ui);
   }
 
-  #back-to-top.visible {
+  #back-to-top[data-visible] {
     opacity: 1;
-    transform: translateY(0);
     pointer-events: auto;
   }
 
-  /* Subtle hover effects */
   #back-to-top:hover {
-    background: var(--brand-accent);
-    color: var(--ui-contrast-inverse);
-    transform: translateY(var(--press-shift));
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #back-to-top {
-      transition: opacity var(--motion-instant);
-    }
-
-    #back-to-top,
-    #back-to-top.visible,
-    #back-to-top:hover {
-      transform: none;
-    }
+    border-color: var(--accent-hover);
+    color: var(--accent-hover);
   }
 </style>
 
@@ -71,9 +49,9 @@
       return
     }
     if (window.scrollY > 300) {
-      btn.classList.add("visible")
+      btn.setAttribute("data-visible", "")
     } else {
-      btn.classList.remove("visible")
+      btn.removeAttribute("data-visible")
     }
   }
 

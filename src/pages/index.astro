@@ -2,73 +2,116 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
-import Highlights from "../components/Highlights.astro"
 import { homepageOpenSource, projects } from "../data/projects"
-import { githubProfileUrl } from "../data/socials"
-import { corePage, site } from "../data/site"
+import { getShowcasePosts } from "../content/blog"
+import { corePage } from "../data/site"
 import { externalRel } from "../utils/linkRel"
 
-const title = site.name
 const description = corePage("/").description
-
 const pageTitle = "Builder and Software Engineer in Berlin"
+
+const posts = (await getShowcasePosts()).slice(0, 3)
 const moodbarDemoUrl = projects.find((project) => project.id === "moodbar-rs")?.homepage?.href
+const isoDate = (date: Date) => date.toISOString().split("T")[0]
 ---
 
 <BaseLayout preloadMono={false} title={pageTitle} description={description}>
-  <Hero title={title} description={description}>
-    <p class="hero-subtitle">html2rss MCP, dotfiles agent skills, and published Rust, Swift, and WASM.</p>
-    <p class="hero-cue">
-      Music, film, software, movement—different systems, same curiosity. More in <a href="/about">About</a>.
-    </p>
-  </Hero>
-
-  <section id="next" class="width">
+  <header class="hero">
+    <h1>I build and run systems that move business numbers.</h1>
     <p>
-      <strong>Hiring?</strong> <a href="/resume">Résumé</a> · <a href="/contact">Contact</a> ·{" "}
-      <a href="/about">About</a>
+      html2rss MCP, dotfiles agent skills, and published Rust, Swift, and WASM. Agents are part of the
+      delivery.
     </p>
-    <p>
-      <strong>Code?</strong> <a href="/projects">Projects</a> ·{" "}
-      <a href={githubProfileUrl} target="_blank" rel={externalRel("external me")}>
-        GitHub
+    <div class="hero-actions">
+      <a class="btn btn--primary" href="/resume">
+        Résumé
       </a>
-    </p>
-    <p>
-      <strong>Curious?</strong> <a href="/blog">Blog</a> · <a href="/movies/recommendations">Film picks</a> ·{" "}
-      <a href={moodbarDemoUrl} target="_blank" rel={externalRel()}>
-        moodbar demo
+      <a class="btn" href="/contact">
+        Contact
       </a>
-    </p>
-  </section>
+    </div>
+  </header>
 
-  <section class="width" aria-labelledby="open-source-title">
-    <h2 id="open-source-title" class="accent">
-      Open source
-    </h2>
-    <Highlights highlights={[...homepageOpenSource]} />
-  </section>
+  <div>
+    <section aria-labelledby="open-source-title">
+      <h2 id="open-source-title" class="label">
+        Open source
+      </h2>
+      <ul class="list-rows">
+        {homepageOpenSource.map(({ term, definition, href, external }) => (
+          <li class="row">
+            <a
+              href={href}
+              target={external ? "_blank" : undefined}
+              rel={external ? externalRel("external") : undefined}
+            >
+              {term}
+            </a>
+            <p>{definition}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="writing-title">
+      <h2 id="writing-title" class="label">
+        Writing
+      </h2>
+      <ul class="list-rows">
+        {posts.map((post) => (
+          <li class="row">
+            <a href={`/blog/${post.id}`}>{post.data.title}</a>
+            <small>
+              <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
+            </small>
+          </li>
+        ))}
+        <li class="row">
+          <a href="/blog">All posts</a>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="off-hours-title">
+      <h2 id="off-hours-title" class="label">
+        Off hours
+      </h2>
+      <ul class="list-rows">
+        <li class="row">
+          <a href="/movies/recommendations">Recommendations</a>
+          <p>Ranked picks with notes</p>
+        </li>
+        <li class="row">
+          <a href="/movies">All ratings</a>
+          <p>Every film watched, alphabetical</p>
+        </li>
+        <li class="row">
+          <a href={moodbarDemoUrl} target="_blank" rel={externalRel()}>
+            moodbar demo
+          </a>
+          <p>Audio fingerprints in the browser</p>
+        </li>
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .hero-subtitle {
-    max-width: var(--lead-width);
-    letter-spacing: var(--tracking-tight);
+  .hero + div {
+    display: grid;
+    gap: var(--space-32);
+    padding-block: var(--space-32) 0;
+    border-top: var(--stroke) dashed var(--line);
   }
 
-  .hero-cue {
-    max-width: var(--lead-width);
-    color: var(--ui-muted-color);
+  .hero + div section {
+    margin: 0;
   }
 
-  /* Sits directly under the hero — let the hero's bottom margin own the
-     gap so the hero→content rhythm matches every other page. */
-  #next {
-    margin-top: 0;
-  }
-
-  #next p + p {
-    margin-top: var(--space-sm);
+  @media (width >= 768px) {
+    .hero + div {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: var(--space-48);
+    }
   }
 </style>

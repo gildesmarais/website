@@ -4,7 +4,8 @@ import Navigation from "../components/Navigation.astro"
 import { ogImageUrl, personImageUrl, site } from "../data/site"
 import { skills } from "../data/skills"
 import { defaultRobots } from "../seo"
-import { allSocials, xHandle } from "../data/socials"
+import { allSocials, socials, xHandle } from "../data/socials"
+import { externalRel } from "../utils/linkRel"
 import { isActivePath } from "../utils/navigation"
 import "../styles/global.css"
 import "@fontsource/ibm-plex-sans/latin-400.css"
@@ -85,11 +86,21 @@ const personLd = JSON.stringify({
 })
 
 const path = Astro.url.pathname
+const social = (name: string) => socials.find((s) => s.name === name)!
+const footerLinks = [
+  { href: "/contact", label: "Contact", rel: undefined },
+  ...["LinkedIn", "GitHub"].map((name) => ({
+    href: social(name).url,
+    label: name,
+    rel: externalRel("external me"),
+  })),
+  { href: "/feed.xml", label: "RSS", rel: undefined },
+]
 const showScrollProgress = path === "/resume" || path === "/resume/" || path.startsWith("/blog")
 ---
 
 <!doctype html>
-<html lang={language || "en"} data-theme="dark">
+<html lang={language || "en"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -163,7 +174,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
 
     <!-- InlineJS: mark that JS is available -->
     <script is:inline>
-      document.documentElement.classList.add("js")
+      document.documentElement.setAttribute("data-js", "")
     </script>
     <script is:inline>
       ;(() => {
@@ -188,36 +199,40 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         }
       })()
     </script>
-    <header id="top" class="container">
+    <header id="top" class="site-header layout-page">
       <Navigation />
     </header>
 
-    <main id="main-content" class="container">
+    <main id="main-content" class="layout-page">
       <slot />
     </main>
 
     <BackToTop />
 
-    <footer>
-      <section class="container">
-        <small class="secondary">
-          <span>
-            &copy; {site.copyrightYear} {site.name}. All content is licensed under a{" "}
-            <a href={site.licenseUrl} target="_blank" rel="noopener" class="secondary">
-              {site.licenseName}
+    <footer class="site-footer">
+      <div class="layout-page">
+        <ul>
+          {footerLinks.map(({ href, label, rel }) => (
+            <li>
+              <a href={href} rel={rel}>
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul>
+          <li>
+            <a href={site.licenseUrl} target="_blank" rel={externalRel()}>
+              {site.licenseShort}
             </a>
-            .
-          </span>
-          <a
-            href="/imprint"
-            aria-current={isActivePath(path, "/imprint") ? "page" : undefined}
-            class="secondary"
-            lang="de"
-          >
-            Imprint & Privacy
-          </a>
-        </small>
-      </section>
+          </li>
+          <li>
+            <a href="/imprint" aria-current={isActivePath(path, "/imprint") ? "page" : undefined} lang="de">
+              Imprint & Privacy
+            </a>
+          </li>
+        </ul>
+      </div>
     </footer>
 
     {import.meta.env.PROD && (
@@ -255,16 +270,6 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         console.log("%cYou care how things are built. So do I — identity, platform, reliability.", sub)
         console.log("%c→ Contact: %s", strong, contactUrl)
       })()
-    </script>
-    <script>
-      function adjustBottomPadding() {
-        const mainContent = document.getElementById("main-content")
-        if (!mainContent) return
-        const longEnough = document.documentElement.scrollHeight > window.innerHeight
-        mainContent.style.paddingBottom = longEnough ? "var(--main-bottom-pad)" : "0"
-      }
-      adjustBottomPadding()
-      window.addEventListener("resize", adjustBottomPadding)
     </script>
     {bootPosterLoader && <script>
       import { initPosterLoader } from "../movies"
