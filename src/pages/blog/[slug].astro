@@ -2,6 +2,7 @@
 import PostLayout from "../../layouts/PostLayout.astro"
 import TableOfContents from "../../components/TableOfContents.astro"
 import { getCollection, render } from "astro:content"
+import { ogCardPath } from "../../data/site"
 import { getShowcasePosts, isRenderableBlogPost } from "../../content/blog"
 
 export async function getStaticPaths() {
@@ -27,6 +28,7 @@ const keepReading = (await getShowcasePosts())
   date={post.data.date}
   updated={post.data.updated}
   language={post.data.language}
+  image={ogCardPath(post.id)}
   keepReading={keepReading}
 >
   {post.data.toc && <TableOfContents slot="rail" headings={headings} language={post.data.language} />}

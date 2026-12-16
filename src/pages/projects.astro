@@ -6,7 +6,7 @@ import PageHead from "../components/PageHead.astro"
 import ProjectCard from "../components/ProjectCard.astro"
 import { githubProfileUrl } from "../data/socials"
 import { projectSlug, projectStatusGlossary, projects, type ProjectStatus } from "../data/projects"
-import { corePage } from "../data/site"
+import { corePage, ogCardPath } from "../data/site"
 import { externalRel } from "../utils/linkRel"
 
 const title = "Projects"
@@ -19,7 +19,12 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
 }))
 ---
 
-<BaseLayout title={title} description={corePage("/projects").description}>
+<BaseLayout
+  title={title}
+  description={corePage("/projects").description}
+  image={ogCardPath("projects")}
+  imageAlt="Gil Desmarais, projects: html2rss, moodbar.rs, omnifocus-mcp."
+>
   <PageHead
     title={title}
     description="Pragmatic tools I built for myself. If they make your life easier too, even better."

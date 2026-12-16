@@ -308,7 +308,8 @@ function jsonLdBlocks(html, label) {
 
 const previewTargets = [
   { label: "/", file: "index.html" },
-  { label: "/resume", file: "resume/index.html" },
+  { label: "/resume", file: "resume/index.html", card: "/og/resume.png" },
+  { label: "/projects", file: "projects/index.html", card: "/og/projects.png" },
 ]
 const blogDir = path.join(distClient, "blog")
 const postDirs = fs.existsSync(blogDir)
@@ -319,17 +320,39 @@ for (const d of postDirs) {
   const file = `blog/${d}/index.html`
   const html = read(file)
   if (html && jsonLdBlocks(html, file).some((b) => b["@type"] === "BlogPosting")) {
-    previewTargets.push({ label: `/blog/${d}`, file, post: true })
+    previewTargets.push({ label: `/blog/${d}`, file, post: true, card: `/og/${d}.png` })
     postCount++
   }
 }
 if (postCount === 0) fail("no built blog post contains BlogPosting JSON-LD")
+
+// A card file must exist in dist and be a 1200x630 PNG (IHDR: width and height at bytes 16 and 20).
+function assertCardPng(label, pathname) {
+  const file = path.join(distClient, pathname)
+  if (!fs.existsSync(file)) return fail(`${label}: og:image file missing in dist: ${pathname}`)
+  const head = fs.readFileSync(file).subarray(0, 24)
+  if (head.subarray(1, 4).toString("latin1") !== "PNG") return fail(`${label}: ${pathname} is not a PNG`)
+  if (head.readUInt32BE(16) !== 1200 || head.readUInt32BE(20) !== 630) {
+    fail(`${label}: ${pathname} must be 1200x630, is ${head.readUInt32BE(16)}x${head.readUInt32BE(20)}`)
+  }
+}
 
 for (const target of previewTargets) {
   const html = read(target.file)
   if (!html) continue
   if (!/<meta property="og:image" content="https:\/\/[^"]+"/.test(html)) {
     fail(`${target.label}: og:image missing or not an absolute https URL`)
+  }
+  // Posts, /resume and /projects carry their own generated card; every other page keeps the default.
+  const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1]
+  const expectedCard = `${siteOrigin}${target.card ?? "/og-default.png"}`
+  if (ogImage !== expectedCard) fail(`${target.label}: og:image is ${ogImage}, expected ${expectedCard}`)
+  else assertCardPng(target.label, new URL(ogImage).pathname)
+  for (const prop of ["og:image:width", "og:image:height", "og:image:alt"]) {
+    if (!html.includes(`<meta property="${prop}" content="`)) fail(`${target.label}: ${prop} missing`)
+  }
+  if (!html.includes(`<meta name="twitter:image" content="${expectedCard}"`)) {
+    fail(`${target.label}: twitter:image must match og:image`)
   }
   if (!/<meta name="twitter:site" content="@[^"]+"/.test(html)) {
     fail(`${target.label}: twitter:site missing`)

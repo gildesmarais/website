@@ -38,7 +38,12 @@ const titleParts = title.split(/(?<=::|_)/)
 const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Projects"
 ---
 
-<BaseLayout title={title} description={description ?? ""} image={image} jsonLd={[blogPostingLd]}>
+<BaseLayout
+  title={title}
+  description={description ?? ""}
+  image={image}
+  imageAlt={title}
+  jsonLd={[blogPostingLd]}>
   <article>
     <header class="page-head" lang={language}>
       <h1>

@@ -4,7 +4,7 @@ export const prerender = true
 import BaseLayout from "../layouts/BaseLayout.astro"
 import PageHead from "../components/PageHead.astro"
 import { skills } from "../data/skills"
-import { corePage, skillsDoctrineUrl } from "../data/site"
+import { corePage, ogCardPath, skillsDoctrineUrl } from "../data/site"
 import TableOfContents from "../components/TableOfContents.astro"
 import { externalRel } from "../utils/linkRel"
 import { getCollection } from "astro:content"
@@ -38,7 +38,11 @@ const resumeHeadings = [
 ]
 ---
 
-<BaseLayout title="Résumé — Software Engineer in Berlin" description={description} robots={robots}>
+<BaseLayout title="Résumé — Software Engineer in Berlin" description={description}
+  robots={robots}
+  image={ogCardPath("resume")}
+  imageAlt="Gil Desmarais, résumé: builder in Berlin. Rails restore, 33% faster CI, ISO 27001 audit."
+>
   <PageHead title={title} description={profile.headline} />
 
   <dl class="facts">

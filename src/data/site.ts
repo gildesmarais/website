@@ -16,6 +16,9 @@ export const skillsDoctrineUrl = "https://github.com/gildesmarais/dotfiles/tree/
 export const ogImageUrl = (origin: URL, image?: string) =>
   new URL(image ?? "/og-default.png", origin).toString()
 
+/** Path of a generated card (src/pages/og/[name].png.ts): a post slug, "resume" or "projects". */
+export const ogCardPath = (name: string) => `/og/${name}.png`
+
 /** Absolute square logo URL (Person.image); the one place it is named. */
 export const personImageUrl = (origin: URL) => new URL("/android-chrome-512x512.png", origin).toString()
 
@@ -47,7 +50,8 @@ export const corePages = [
   {
     title: "Projects",
     path: "/projects",
-    description: "Key open-source software, side projects, and tools.",
+    description:
+      "Maintained open source: html2rss with an MCP server for agents, Rust audio tooling for iOS and WASM, and a Go MCP server for OmniFocus.",
     excerpt:
       "Pragmatic tools built for personal use that may help others. Prefer purposeful tools with small footprints; everything listed is open source, with more on GitHub.",
   },
