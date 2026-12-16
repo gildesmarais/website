@@ -84,7 +84,7 @@ const removed = [
     "blur / lift / shadow / stagger effects",
   ],
   [/box-shadow|(?<![-\w])text-shadow/, "box-shadow / text-shadow"],
-  [/(?<![-\w])filter:|mix-blend-mode/, "filter / blend mode"],
+  [/(?<![\w])(-webkit-)?filter\s*:|mix-blend-mode/, "filter / blend mode"],
   // A mask-image edge fade on a scrolling row is not a painted gradient; any other gradient is.
   [/gradient\(/, "gradients", (css) => css.replace(/mask-image:[^;}]*/g, "")],
   [/font-size-root|131\.25%/, "the five-step root ladder"],
@@ -96,17 +96,31 @@ for (const { file, css } of cssSources) {
   }
 }
 
-// Transforms: the flat progress bar scales on X and nothing else.
+// Transforms: the flat progress bar scales on X and nothing else. The allowance covers only the
+// `#scroll-progress` rule and its `grow-progress` keyframes in 04-layout.css.
 // about.astro's rotate belongs to the S3 pass and is listed in the manifest's Open section; remove it then.
-const transformAllowed = [
-  { file: "src/styles/partials/04-layout.css", value: /^(scaleX\((0|1)\)|none)$/ },
-  { file: "src/pages/about.astro", value: /^rotate\(90deg\)$/ },
-]
-for (const { file, css } of cssSources) {
-  for (const m of css.matchAll(/(?<![-\w])transform:\s*([^;}]+)/g)) {
-    const value = m[1].trim()
-    if (!transformAllowed.some((rule) => rule.file === file && rule.value.test(value)))
-      fail(`${file}: transform "${value}" is outside the allowed exceptions`)
+const TRANSFORM_PROP = /(?<![-\w])(transform|rotate|translate|scale)\s*:\s*([^;}]+)/g
+const progressRules = [/#scroll-progress\s*{[^}]*}/g, /@keyframes grow-progress\s*{(?:[^{}]*{[^}]*})*[^}]*}/g]
+const progressOnly = /^(transform):\s*(scaleX\((0|1)\)|none)$/
+const aboutRotate = /^transform:\s*rotate\(90deg\)$/
+for (const { file, css: raw } of cssSources) {
+  const css = raw.replace(/\/\*[\s\S]*?\*\//g, "")
+  let rest = css
+  if (file === "src/styles/partials/04-layout.css") {
+    for (const rule of progressRules) {
+      for (const hit of css.matchAll(rule)) {
+        for (const m of hit[0].matchAll(TRANSFORM_PROP)) {
+          if (!progressOnly.test(`${m[1]}: ${m[2].trim()}`))
+            fail(`${file}: progress bar may only use transform: scaleX, found "${m[1]}: ${m[2].trim()}"`)
+        }
+        rest = rest.replace(hit[0], "")
+      }
+    }
+  }
+  for (const m of rest.matchAll(TRANSFORM_PROP)) {
+    const decl = `${m[1]}: ${m[2].trim()}`
+    if (file === "src/pages/about.astro" && aboutRotate.test(decl)) continue
+    fail(`${file}: "${decl}" is outside the allowed exceptions`)
   }
 }
 
