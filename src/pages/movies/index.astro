@@ -29,15 +29,15 @@ const firstPage = movies.slice(0, MOVIE_PAGE_SIZE)
     id="movie-catalog"
     set:html={JSON.stringify({ catalog, recommendations: recommendationIds })}
   />
-  <header class="movie-head">
+  <header class="page-head">
     <h1>{title}</h1>
-    <p class="lead">
+    <p>
       My ratings, {movies.length} films. Prefer the short list? See the{" "}
       <a href="/movies/recommendations">ranked recommendations</a> with notes.
     </p>
   </header>
 
-  <section class="movie-list" aria-label="Rated films">
+  <section aria-label="Rated films">
     <MovieFilters total={movies.length} shown={firstPage.length} />
     <ul class="poster-grid" id="movieGrid">
       {firstPage.map((movie) => (
@@ -52,28 +52,32 @@ const firstPage = movies.slice(0, MOVIE_PAGE_SIZE)
     <template id="movie-card-template">
       <MovieCard imdbId="" title="" year={0} yourRating={0} />
     </template>
-    <p class="movie-count" id="movieEmpty" hidden>
+    <small id="movieEmpty" hidden>
       No matches
-    </p>
+    </small>
     <p class="movie-more">
       <button type="button" class="btn" id="movieMore" hidden>
         Show more
       </button>
     </p>
     <noscript>
-      <p class="movie-count">
-        Showing {firstPage.length} of {movies.length}. Paging, sorting and filtering need JavaScript; the
-        <a href="/movies/recommendations">ranked recommendations</a> list is plain HTML.
+      <p>
+        <small>
+          Showing {firstPage.length} of {movies.length}. Paging, sorting and filtering need JavaScript; the
+          <a href="/movies/recommendations">ranked recommendations</a> list is plain HTML.
+        </small>
       </p>
     </noscript>
   </section>
 
-  <p class="micro">
-    Posters via the{" "}
-    <a href="https://www.omdbapi.com/" target="_blank" rel={externalRel()}>
-      OMDb API
-    </a>
-    .
+  <p>
+    <small>
+      Posters via the{" "}
+      <a href="https://www.omdbapi.com/" target="_blank" rel={externalRel()}>
+        OMDb API
+      </a>
+      .
+    </small>
   </p>
 </BaseLayout>
 

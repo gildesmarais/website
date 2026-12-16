@@ -17,12 +17,12 @@ const { imdbId, title, year, yourRating } = Astro.props
   <a href={`/movies/${imdbId}`}>
     <MoviePoster imdbId={imdbId} />
     <strong data-slot="title">{title}</strong>
-    <span class="movie-meta">
+    <small>
       <span data-slot="year">{year}</span> ·{" "}
       <data data-slot="rating" value={yourRating}>
         {yourRating}
       </data>
       /10
-    </span>
+    </small>
   </a>
 </li>

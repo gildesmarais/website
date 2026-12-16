@@ -108,7 +108,7 @@ export function initMovieList(): void {
     for (const btn of sortBtns) {
       const active = btn.dataset.sort === sortOptions.sortBy
       btn.setAttribute("aria-pressed", String(active))
-      const dir = btn.querySelector<HTMLElement>(".sort-dir")!
+      const dir = btn.querySelector<HTMLElement>("[data-sort-dir]")!
       dir.textContent = active ? (sortOptions.sortDir === "asc" ? " ↑" : " ↓") : ""
       if (active) {
         dir.setAttribute("role", "img")
