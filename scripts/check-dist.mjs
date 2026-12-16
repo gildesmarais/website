@@ -93,6 +93,42 @@ if (feed) {
   if (!/^<rss\b/i.test(withoutDecl.trimStart())) {
     fail("feed.xml root element is not <rss>")
   }
+  // Browsers are removing XSLT: the feed is styled by CSS, and its links are XHTML-namespaced.
+  const sheet = feed.match(/<\?xml-stylesheet\s+([^?]*)\?>/i)?.[1] ?? ""
+  const href = sheet.match(/href="([^"]+)"/)?.[1]
+  if (!href || !/type="text\/css"/.test(sheet)) {
+    fail('feed.xml needs <?xml-stylesheet href="…" type="text/css"?>')
+  } else if (!fs.existsSync(path.join(distClient, href.replace(/^\//, "")))) {
+    fail(`feed.xml stylesheet ${href} is missing from dist`)
+  } else if (
+    !/@namespace\s+h\s/.test(fs.readFileSync(path.join(distClient, href.replace(/^\//, "")), "utf8"))
+  ) {
+    fail(`${href} lacks @namespace h`)
+  }
+  if (!feed.includes('<channel><h:p class="about">')) fail("feed.xml channel explainer is missing")
+  const itemCount = (feed.match(/<item>/g) ?? []).length
+  const postLinks = [...feed.matchAll(/<h:a href="(\/blog\/[^"]+)"/g)].map((m) => m[1])
+  if (postLinks.length !== itemCount)
+    fail(`feed.xml has ${itemCount} items but ${postLinks.length} "Read the post" links`)
+  for (const href of postLinks) {
+    if (!fs.existsSync(path.join(distClient, href, "index.html")))
+      fail(`feed.xml links to ${href}, which is not in dist`)
+  }
+  if (/<h:/.test(feed) && !/<rss\b[^>]*\sxmlns:h="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(feed)) {
+    fail("feed.xml uses <h:…> without declaring xmlns:h on <rss>")
+  }
+}
+
+const listDist = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const abs = path.join(dir, e.name)
+    return e.isDirectory() ? listDist(abs) : [abs]
+  })
+for (const abs of listDist(distClient)) {
+  const rel = path.relative(distClient, abs)
+  if (rel.endsWith(".xsl")) fail(`${rel}: XSLT stylesheets are gone, style the feed with CSS`)
+  else if (/\.(xml|html|css|js|mjs|txt|json)$/.test(rel) && /\.xsl\b/.test(fs.readFileSync(abs, "utf8")))
+    fail(`${rel}: references an .xsl stylesheet`)
 }
 
 const homeHtml = read("index.html")

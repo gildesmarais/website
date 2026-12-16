@@ -38,7 +38,17 @@ for (const file of walk("src")) {
     if (css) cssSources.push({ file, css })
   }
 }
-const withoutTokens = cssSources.filter(({ file }) => file !== TOKENS)
+// The RSS feed is a standalone XML document styled by public/feed.css, which cannot import tokens.
+// It repeats the palette as literals; every bank below still applies to it, with the exemptions named here.
+const FEED = "public/feed.css"
+cssSources.push({ file: FEED, css: read(FEED) })
+const feedClasses = ["about"]
+const feedFaces = [
+  ["IBM Plex Sans", "400", "/fonts/ibm-plex-sans-400.woff2"],
+  ["IBM Plex Sans", "700", "/fonts/ibm-plex-sans-700.woff2"],
+  ["IBM Plex Mono", "400", "/fonts/ibm-plex-mono-400.woff2"],
+]
+const withoutTokens = cssSources.filter(({ file }) => file !== TOKENS && file !== FEED)
 
 // 1. Tokens: the palette, the ring and the root scale are fixed values.
 // Stylelint may shorten #ff8800 to #f80; compare long forms.
@@ -130,16 +140,25 @@ for (const { file, css } of withoutTokens) {
     fail(`${file}: colour function outside ${TOKENS}`)
 }
 
+// The feed's literals must be palette values from the tokens.
+const paletteHex = new Set(tokens.match(/#[0-9a-f]{6}\b/gi).map((h) => h.toLowerCase()))
+const feedCss = read(FEED).replace(/\/\*[\s\S]*?\*\//g, "")
+for (const hex of feedCss.match(/#[0-9a-f]{3,8}\b/gi) ?? []) {
+  if (!paletteHex.has(hex.toLowerCase())) fail(`${FEED}: ${hex} is not a palette token value`)
+}
+if (/\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\(/i.test(feedCss)) fail(`${FEED}: colour function`)
+
 // 4. Radius 0, one focus ring, colour-and-opacity motion, no tracked caps.
 for (const { file, css } of cssSources) {
   for (const m of css.matchAll(/border(?:-[a-z]+){0,2}-radius:\s*([^;}]+)/g)) {
     if (m[1].trim() !== "0") fail(`${file}: border-radius must be 0, found "${m[1].trim()}"`)
   }
   for (const m of css.matchAll(/(?<![-\w])outline:\s*([^;}]+)/g)) {
-    if (m[1].trim() !== "var(--ring)") fail(`${file}: outline must be var(--ring), found "${m[1].trim()}"`)
+    if (m[1].trim() !== (file === FEED ? "2px solid #ff8800" : "var(--ring)"))
+      fail(`${file}: outline must be var(--ring), found "${m[1].trim()}"`)
   }
   for (const m of css.matchAll(/outline-offset:\s*([^;}]+)/g)) {
-    if (!/^(var\(--ring-offset\)|0)$/.test(m[1].trim()))
+    if (!(file === FEED ? /^(2px|0)$/ : /^(var\(--ring-offset\)|0)$/).test(m[1].trim()))
       fail(`${file}: outline-offset must be var(--ring-offset)`)
   }
   for (const m of css.matchAll(/transition(?:-property)?:\s*([^;}]+)/g)) {
@@ -165,7 +184,15 @@ const layout = read("src/layouts/BaseLayout.astro")
 const fontCss = [...layout.matchAll(/import "(@fontsource\/[^"]+\.css)"/g)].map((m) => m[1])
 if (fontCss.sort().join() !== [...allowedFonts].sort().join())
   fail(`BaseLayout font imports must be exactly ${allowedFonts.join(", ")}`)
-for (const { file, css } of cssSources) if (/@font-face/.test(css)) fail(`${file}: no extra @font-face`)
+for (const { file, css } of cssSources)
+  if (file !== FEED && /@font-face/.test(css)) fail(`${file}: no extra @font-face`)
+const declaredFaces = [...feedCss.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => [
+  body.match(/font-family:\s*"([^"]+)"/)?.[1],
+  body.match(/font-weight:\s*(\d+)/)?.[1],
+  body.match(/url\("([^"]+)"\)/)?.[1],
+])
+if (JSON.stringify(declaredFaces) !== JSON.stringify(feedFaces))
+  fail(`${FEED}: @font-face must be exactly Plex Sans 400, Plex Sans 700 and Plex Mono 400 from /fonts`)
 for (const file of walk("src")) {
   if (!/\.(astro|css|ts)$/.test(file)) continue
   const hit = read(file).match(
@@ -194,6 +221,7 @@ for (const { file, css } of cssSources) {
     if (prelude[1].trim().startsWith("@")) continue
     const selector = prelude[1].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"|'[^']*'/g, "")
     for (const m of selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+      if (file === FEED && feedClasses.includes(m[1])) continue
       defined.add(m[1])
       used.set(m[1], file)
     }
