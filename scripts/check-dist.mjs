@@ -226,22 +226,22 @@ for (const target of narrativeTargets) {
 const resumeHtml = read("resume/index.html") // fails the check when missing
 if (resumeHtml !== null) {
   const resumeText = stripToText(resumeHtml)
-  const bannedEmployers = [
-    "Caspar",
-    "Goreha",
-    "Moviepilot",
-    "IntoCities",
-    "trecker",
-    "BM12",
-    "peak lab",
-    "Durch die Stadt",
-    "news aktuell",
-    "Webedia",
-  ]
-  for (const name of bannedEmployers) {
-    if (new RegExp(`\\b${name}\\b`, "i").test(resumeText))
-      fail(`employer/brand name "${name}" found in /resume/`)
+  // The names live in the repo Actions variable RESUME_BANNED_NAMES (this repo is public), set from the
+  // me workspace (`bin/website-sync names`). Locally, export it to run this check.
+  const bannedNames = (process.env.RESUME_BANNED_NAMES ?? "")
+    .split(/[\n,]/)
+    .map((name) => name.trim())
+    .filter(Boolean)
+  if (bannedNames.length === 0) {
+    if (process.env.CI) fail("RESUME_BANNED_NAMES is not set; the /resume/ employer-name check cannot run")
+    else console.warn("check-dist: RESUME_BANNED_NAMES not set; skipping the /resume/ employer-name check")
   }
+  bannedNames.forEach((name, index) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    // Report the index only: CI logs are public.
+    if (new RegExp(`\\b${escaped}\\b`, "i").test(resumeText))
+      fail(`banned name #${index + 1} found in /resume/`)
+  })
   if (!resumeHtml.includes(`href="${skillsDoctrineUrl}"`)) fail("/resume/ does not link the skills doctrine")
 }
 

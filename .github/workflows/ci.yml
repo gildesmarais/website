@@ -20,5 +20,7 @@ jobs:
       - run: npm run build
       - run: npm run check:visual
       - run: npm run check:dist
+        env:
+          RESUME_BANNED_NAMES: ${{ vars.RESUME_BANNED_NAMES }}
       - run: make lint-xml
       - run: npx astro check
