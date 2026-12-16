@@ -69,7 +69,7 @@ function appendProjectsIndex(lines: string[], baseUrl: string): void {
     }
 
     if (project.supplyChain) {
-      lines.push(`Supply chain: ${project.supplyChain}`, "")
+      lines.push(`Published via: ${project.supplyChain}`, "")
     }
   }
 }
@@ -106,7 +106,7 @@ function appendProjectsFull(lines: string[], baseUrl: string): void {
     }
 
     if (project.supplyChain) {
-      lines.push(`Supply chain: ${project.supplyChain}`, "")
+      lines.push(`Published via: ${project.supplyChain}`, "")
     }
   }
 }

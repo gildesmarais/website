@@ -6,7 +6,7 @@ import { generateLlmsTxt, generateLlmsFullTxt, rewriteMarkdownLinks } from "./ll
 function supplyChainLine(id: string): string {
   const project = projects.find((entry) => entry.id === id)
   if (!project?.supplyChain) throw new Error(`missing supplyChain for ${id}`)
-  return `Supply chain: ${project.supplyChain}`
+  return `Published via: ${project.supplyChain}`
 }
 
 vi.mock("astro:content", () => {
@@ -105,7 +105,7 @@ describe("llms content generation", () => {
     expect(text).toContain("## Core Pages")
     expect(text).toContain(`- [${home.title}](https://gil.desmarais.de/): ${home.description}`)
     expect(text).toContain("- [Blog](https://gil.desmarais.de/blog/)")
-    expect(text).toContain("- [Resume](https://gil.desmarais.de/resume/)")
+    expect(text).toContain("- [Résumé](https://gil.desmarais.de/resume/)")
     expect(text).toContain("## Projects")
     expect(text).toContain("### html2rss")
     expect(text).toContain("Status: maintained")

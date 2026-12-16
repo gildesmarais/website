@@ -26,7 +26,7 @@ export async function GET(context: APIContext) {
   })
   // getRssString has no CSS stylesheet option, so the PI is added here. application/xml, not rss+xml: Chromium shows the latter as text.
   // The explainer is mixed content, which the rss serializer reorders, so it goes in as text.
-  const about = `<h:p class="about">This is a web feed. Paste this address into a feed reader to subscribe: <h:code>${esc(feedUrl)}</h:code> <h:a href="/blog">Read the blog in the browser</h:a></h:p>`
+  const about = `<h:p class="about">This is a web feed. Paste this address into a feed reader to subscribe: <h:code>${esc(feedUrl)}</h:code>. <h:a href="/blog">Read the blog in the browser</h:a></h:p>`
   const styled = xml
     .replace(/^(<\?xml[^?]*\?>)/, '$1<?xml-stylesheet href="/feed.css" type="text/css"?>')
     .replace("<channel>", () => `<channel>${about}`)

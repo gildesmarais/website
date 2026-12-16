@@ -12,7 +12,7 @@ tags:
 draft: false
 ---
 
-This is the third part of my "How I work" series. In case you missed it, read [part 2 about the command line](/blog/how-i-work-part-2-the-command-line); part 1 is [here](/blog/working-productively). In this part I describe what changed in my dotfiles since March, mostly around terminal tabs, macOS scripts and shell cleanup.
+This is the third part of my "How I work" series. In case you missed it, read [part 2 about the command line](/blog/how-i-work-part-2-the-command-line); part 1 is [about devices, utilities and environment](/blog/working-productively). In this part I describe what changed in my dotfiles since March, mostly around terminal tabs, macOS scripts and shell cleanup.
 
 The repo lives at [gildesmarais/dotfiles](https://github.com/gildesmarais/dotfiles). [rcm](https://github.com/thoughtbot/rcm) links the files into `$HOME`.
 

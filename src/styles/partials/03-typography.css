@@ -120,7 +120,7 @@ textarea {
 }
 
 .btn--primary::before {
-  content: "$ ";
+  content: "$ " / "";
   white-space: pre;
   opacity: 0.7;
 }

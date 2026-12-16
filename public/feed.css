@@ -63,7 +63,7 @@ h|p.about {
     monospace;
 }
 h|p.about::before {
-  content: "# ";
+  content: "# " / "";
   color: #ff8800;
 }
 h|code {

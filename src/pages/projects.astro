@@ -69,7 +69,8 @@ const statusEntries = (Object.keys(projectStatusGlossary) as ProjectStatus[]).ma
         {statusEntries.map(({ status, gloss }, index) => (
           <>
             {index > 0 && "; "}
-            {status} — {gloss}
+            {status}, {gloss}
+            {index === statusEntries.length - 1 && "."}
           </>
         ))}
       </small>
