@@ -177,6 +177,11 @@ html[data-movies-pending] .poster-grid {
   line-height: var(--leading-heading);
 }
 
+.movie-row-title a {
+  display: inline-block;
+  min-height: var(--size-target-min);
+}
+
 .movie-row-body > a {
   display: inline-flex;
   font-family: var(--font-mono);
