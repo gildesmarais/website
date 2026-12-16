@@ -2,6 +2,7 @@
 title: Human Body as System
 description: "What a weekly hatha yoga class taught me about my body, told the way I make sense of things: as a computer."
 date: 2025-10-13
+updated: 2026-12-16
 showcaseOrder: 1
 draft: false
 tags: [reflection, systems, mindfulness]
