@@ -18,7 +18,7 @@ const isoDate = (date: Date) => date.toISOString().split("T")[0]
 <BaseLayout preloadMono={false} title={pageTitle} description={description}>
   <header class="hero">
     <h1>I build and run systems that move business numbers.</h1>
-    <p class="lead hero-subtitle">
+    <p>
       html2rss MCP, dotfiles agent skills, and published Rust, Swift, and WASM. Agents are part of the
       delivery.
     </p>
@@ -32,7 +32,7 @@ const isoDate = (date: Date) => date.toISOString().split("T")[0]
     </div>
   </header>
 
-  <div class="home-columns">
+  <div>
     <section aria-labelledby="open-source-title">
       <h2 id="open-source-title" class="label">
         Open source
@@ -97,23 +97,19 @@ const isoDate = (date: Date) => date.toISOString().split("T")[0]
 </BaseLayout>
 
 <style>
-  .hero-subtitle {
-    max-width: var(--lead-width);
-  }
-
-  .home-columns {
+  .hero + div {
     display: grid;
     gap: var(--space-32);
     padding-block: var(--space-32) 0;
     border-top: var(--stroke) dashed var(--line);
   }
 
-  .home-columns section {
+  .hero + div section {
     margin: 0;
   }
 
   @media (width >= 768px) {
-    .home-columns {
+    .hero + div {
       grid-template-columns: 1.2fr 1fr 1fr;
       gap: var(--space-48);
     }

@@ -11,14 +11,14 @@ const posts = await getArchivePosts()
 <BaseLayout title={title} description={description}>
   <header class="page-head">
     <h1>{title}</h1>
-    <p class="lead">All published posts and experiments, newest first.</p>
+    <p>All published posts and experiments, newest first.</p>
   </header>
 
   <section aria-labelledby="all-posts">
     <h2 id="all-posts" class="label">
       All posts
     </h2>
-    <nav class="language-filters" aria-label="Filter posts by language">
+    <nav aria-label="Filter posts by language">
       <a href="/blog/archive/" data-language-filter="all" aria-current="true">
         All
       </a>
@@ -69,7 +69,7 @@ const posts = await getArchivePosts()
 </BaseLayout>
 
 <style>
-  .language-filters {
+  section > nav {
     display: flex;
     gap: var(--space-16);
     margin: 0 0 var(--space-16);
@@ -77,18 +77,18 @@ const posts = await getArchivePosts()
     font-size: var(--text-small);
   }
 
-  :global(html:not(.js)) .language-filters {
+  :global(html:not([data-js])) section > nav {
     display: none;
   }
 
-  .language-filters a {
+  section > nav a {
     display: inline-flex;
     align-items: center;
     min-height: var(--size-target-min);
     color: var(--muted);
   }
 
-  .language-filters a[aria-current="true"] {
+  section > nav a[aria-current="true"] {
     color: var(--accent);
   }
 

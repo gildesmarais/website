@@ -104,11 +104,11 @@ const pathname = Astro.url.pathname
   }
 
   /* Without JS there is no toggle, so the list stays open. */
-  :global(html:not(.js)) .site-nav-toggle {
+  :global(html:not([data-js])) .site-nav-toggle {
     display: none;
   }
 
-  :global(html:not(.js)) .site-nav-list {
+  :global(html:not([data-js])) .site-nav-list {
     display: flex;
   }
 

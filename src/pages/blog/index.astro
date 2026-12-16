@@ -12,7 +12,7 @@ const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
 <BaseLayout title={title} description={description}>
   <header class="page-head">
     <h1>{title}</h1>
-    <p class="lead">
+    <p>
       {leadCount} hand-picked posts. See the <a href="/blog/archive/">archive</a> for all, or{" "}
       <a href="/feed.xml">subscribe to the RSS feed</a> (English posts only).
     </p>
@@ -22,7 +22,7 @@ const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
     <h2 id="selected" class="label">
       Selected
     </h2>
-    <p class="micro selected-note">Picked and ordered by hand, not by date.</p>
+    <small>Picked and ordered by hand, not by date.</small>
     <ul class="list-rows">
       {posts.map((post) => (
         <BlogPostRow post={post} description />
@@ -38,7 +38,8 @@ const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
 </BaseLayout>
 
 <style>
-  .selected-note {
+  section > small {
+    display: block;
     margin: 0 0 var(--space-16);
   }
 

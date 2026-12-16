@@ -83,10 +83,19 @@
   list-style: none;
 }
 
-.site-footer a {
+.site-footer a,
+.site-footer a:visited {
   display: inline-flex;
   align-items: center;
   min-height: var(--size-target-min);
+  color: var(--muted);
+  text-decoration-color: var(--muted);
+}
+
+.site-footer a:hover,
+.site-footer a:active {
+  color: var(--text);
+  text-decoration-color: var(--text);
 }
 
 #scroll-progress {
