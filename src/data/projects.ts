@@ -210,7 +210,7 @@ export const projects: readonly Project[] = [
       {
         term: "Guided defaults",
         definition:
-          "macos-defaults-apply prompts, then applies macOS defaults. Touch ID sudo and Apple Watch unlock stay manual.",
+          "macos-defaults prompts, then applies macOS defaults. Touch ID sudo and Apple Watch unlock stay manual.",
       },
     ],
     bodyHtml: ["brew bundle installs the Brewfile."],
