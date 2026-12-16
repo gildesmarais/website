@@ -74,6 +74,10 @@
   }
 }
 
+html:not([data-js]) .movie-bar {
+  display: none;
+}
+
 html[data-movies-pending] .poster-grid {
   visibility: hidden;
 }
