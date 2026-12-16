@@ -59,6 +59,7 @@ if (filteredHeadings.length === 0) return null
     overflow-wrap: anywhere;
   }
 
+  .toc a[aria-current="true"],
   .toc a:hover {
     color: var(--accent);
     text-decoration: underline;
@@ -81,3 +82,9 @@ if (filteredHeadings.length === 0) return null
     }
   }
 </style>
+
+<script>
+  import { spyToc } from "./tocSpy"
+
+  document.querySelectorAll<HTMLElement>("nav.toc").forEach(spyToc)
+</script>

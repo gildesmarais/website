@@ -144,10 +144,6 @@ hr {
   border-top: var(--stroke) dashed var(--line);
 }
 
-abbr[title] {
-  border-bottom: var(--stroke) solid var(--accent);
-}
-
 a {
   color: var(--accent);
   text-decoration-color: var(--accent);
