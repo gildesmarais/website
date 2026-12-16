@@ -37,7 +37,6 @@ export function initMovieList(): void {
   const grid = document.getElementById("movieGrid")
   if (!grid) return
 
-  const bar = document.querySelector<HTMLElement>(".movie-bar")
   const template = byId<HTMLTemplateElement>("movie-card-template")
   const input = byId<HTMLInputElement>("movieFilter")
   const recToggle = byId<HTMLButtonElement>("recommendationToggle")
@@ -133,10 +132,7 @@ export function initMovieList(): void {
     }
     window.history.replaceState({}, "", buildMoviesPageUrl(state, {}))
     syncControls()
-    if (bar?.hidden) {
-      bar.hidden = false
-      delete document.documentElement.dataset.moviesPending
-    }
+    delete document.documentElement.dataset.moviesPending
   }
 
   recToggle.addEventListener("click", () => {

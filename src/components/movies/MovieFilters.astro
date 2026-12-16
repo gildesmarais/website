@@ -17,8 +17,8 @@ const sortKeys: { key: Exclude<SortBy, "default">; label: string }[] = [
 ]
 ---
 
-<!-- Hidden until initMovieList runs; without JS the page is the first page of the catalog. -->
-<div class="movie-bar" role="search" hidden>
+<!-- Shown from first paint when JS runs, so the grid never shifts; without JS the page is the first page of the catalog. -->
+<div class="movie-bar" role="search">
   <button type="button" id="recommendationToggle" aria-pressed="false">
     Recommended
   </button>
