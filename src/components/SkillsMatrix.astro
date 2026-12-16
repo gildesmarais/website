@@ -66,20 +66,20 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
 
 <style>
   .skills-matrix {
-    margin-block: var(--ui-spacing);
+    margin-block: var(--space-16);
     font-family: var(--font-mono);
     font-size-adjust: var(--font-mono-adjust);
   }
 
   .skills-matrix > h2 {
-    margin-block-end: var(--space-xs);
-    letter-spacing: var(--tracking-wide);
+    margin-block-end: var(--space-8);
+    letter-spacing: var(--tracking-snug);
   }
 
   .matrix-container {
     display: flex;
     align-items: stretch;
-    margin: var(--block-space) 0;
+    margin: var(--space-32) 0;
   }
 
   .matrix-content {
@@ -87,7 +87,7 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
     display: grid;
     grid-template-columns: var(--size-matrix-label) 1fr;
     grid-auto-rows: min-content;
-    border-top: var(--ui-stroke-thin) solid var(--brand-accent);
+    border-top: var(--stroke) solid var(--ctl);
   }
 
   .matrix-row {
@@ -95,25 +95,24 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
   }
 
   .row-label {
-    background: var(--brand-accent);
-    color: var(--ui-contrast-inverse);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
     font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    padding: 0 var(--space-md) var(--space-sm) var(--space-md);
-    font-size: var(--text-xs);
+    padding: 0 var(--space-16) var(--space-12) var(--space-16);
+    font-size: var(--text-small);
     line-height: var(--leading-none);
     display: flex;
     align-items: center;
-    border-right: var(--ui-stroke) solid var(--brand-accent);
-    border-bottom: var(--ui-stroke-thin) solid var(--brand-accent);
+    border-right: var(--stroke-strong) solid var(--ctl);
+    border-bottom: var(--stroke) solid var(--ctl);
     grid-column: 1;
     min-height: var(--size-matrix-row);
   }
 
   .row-label.empty-label {
-    border-right: var(--ui-stroke-thin) solid var(--brand-accent);
-    border-bottom: var(--ui-stroke-thin) solid var(--brand-accent-bg);
+    border-right: var(--stroke) solid var(--ctl);
+    border-bottom: var(--stroke) solid var(--ctl);
   }
 
   .skills-grid {
@@ -125,20 +124,16 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
   }
 
   .skill-cell {
-    padding: var(--space-sm) var(--space-xs);
-    border-right: var(--ui-stroke-thin) solid var(--brand-accent);
-    border-bottom: var(--ui-stroke-thin) solid var(--brand-accent);
+    padding: var(--space-12) var(--space-8);
+    border-right: var(--stroke) solid var(--ctl);
+    border-bottom: var(--stroke) solid var(--ctl);
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: var(--text-sm);
-    line-height: var(--leading-tight);
-    background: var(--ui-card-background-color);
-    transition:
-      background-color var(--ui-motion) var(--ui-ease),
-      color var(--ui-motion) var(--ui-ease),
-      transform var(--ui-motion) var(--ui-ease);
+    font-size: var(--text-small);
+    line-height: var(--leading-heading);
+    background: var(--surface);
     box-sizing: border-box;
     overflow-wrap: break-word;
     min-height: var(--size-matrix-row);
@@ -148,21 +143,18 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
 
   .skill-cell.empty,
   .skill-cell.empty:hover {
-    background: var(--ui-card-background-color);
-    transform: none;
+    background: var(--surface);
   }
 
   .skill-cell:hover {
-    background: var(--brand-accent);
-    color: var(--ui-card-background-color);
-    transform: translateY(var(--press-shift));
+    background: var(--surface-2);
   }
 
   /* Mobile adjustments */
   @media (width < 768px) {
     .matrix-container {
       flex-direction: column;
-      border-left: var(--ui-stroke) solid var(--brand-accent);
+      border-left: var(--stroke-strong) solid var(--ctl);
     }
 
     .matrix-content {
@@ -173,12 +165,12 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
     .matrix-row {
       display: flex;
       flex-direction: column;
-      border-bottom: var(--ui-stroke-thin) solid var(--brand-accent);
+      border-bottom: var(--stroke) solid var(--ctl);
     }
 
     .row-label {
-      border-bottom: var(--ui-stroke-thin) solid var(--brand-accent);
-      border-top: var(--ui-stroke-thin) solid var(--brand-accent);
+      border-bottom: var(--stroke) solid var(--ctl);
+      border-top: var(--stroke) solid var(--ctl);
     }
 
     .row-label.empty-label {
@@ -188,7 +180,7 @@ function organizeSkillsIntoRows(skills: readonly string[]): string[][] {
     .skills-grid {
       grid-template-columns: repeat(auto-fill, minmax(var(--size-matrix-cell-sm), 1fr));
       border-bottom: none;
-      margin-bottom: calc(-1 * var(--ui-stroke-thin));
+      margin-bottom: calc(-1 * var(--stroke));
     }
 
     .skill-cell {

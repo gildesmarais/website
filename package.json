@@ -14,6 +14,7 @@
     "check": "astro check",
     "check:visual": "node scripts/visual-guardrails.mjs",
     "check:dist": "node scripts/check-dist.mjs",
+    "check:layout": "node scripts/check-layout.mjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -27,6 +28,8 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.66.0",
     "postcss-html": "^2.0.0",
     "prettier": "^3.6.2",
     "prettier-plugin-astro": "^1.1.0",

@@ -10,9 +10,8 @@ const { pronunciation, audioSrc } = Astro.props
 <div class="pronunciation-button-wrapper">
   <button
     type="button"
-    class="minimal-btn pronunciation-button"
+    class="btn pronunciation-button"
     id="play-name"
-    aria-label="Play name pronunciation"
     aria-controls="name-audio"
     aria-pressed="false"
   >
@@ -25,7 +24,7 @@ const { pronunciation, audioSrc } = Astro.props
   <!-- Progressive enhancement: fallback for non-JS users -->
   <noscript>
     <small>
-      <a href={audioSrc} download class="minimal-btn">
+      <a href={audioSrc} download class="btn">
         Download pronunciation audio
       </a>
     </small>
@@ -47,58 +46,47 @@ const { pronunciation, audioSrc } = Astro.props
 
 <style>
   .pronunciation-button-wrapper {
-    margin: var(--space-md) 0;
+    margin: var(--space-16) 0;
     display: inline-block;
   }
 
   /* Specific styling for pronunciation button states */
   .pronunciation-button[aria-pressed="true"] {
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
-    color: var(--ui-contrast-inverse);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .play-icon {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
-    transition: transform var(--ui-motion) var(--ui-ease);
-  }
-
-  .pronunciation-button[aria-pressed="true"] .play-icon {
-    transform: scale(0.9);
   }
 
   .button-text {
-    font-size: var(--text-sm);
+    font-size: var(--text-small);
     font-weight: 400;
   }
 
   /* IPA Display */
   .ipa-display {
-    margin-top: var(--space-md);
+    margin-top: var(--space-16);
     position: relative;
     opacity: 0;
-    transform: translateY(calc(-1 * var(--lift-md)));
-    transition:
-      opacity var(--ui-motion) var(--ui-ease),
-      transform var(--ui-motion) var(--ui-ease);
+    transition: opacity var(--motion);
     pointer-events: none;
   }
 
   .ipa-display.show {
     opacity: 1;
-    transform: translateY(0);
     pointer-events: auto;
   }
 
   .ipa-text {
     font-family: var(--font-sans);
-    font-size: var(--text-lg);
-    color: var(--ui-color);
-    letter-spacing: var(--tracking-spaced);
+    font-size: var(--text-lead);
+    color: var(--text);
     line-height: var(--leading-snug);
-    padding: var(--space-xs) 0;
-    border-bottom: var(--ui-stroke) solid var(--brand-accent);
+    padding: var(--space-8) 0;
+    border-bottom: var(--stroke) dashed var(--ctl);
     position: relative;
     display: inline-block;
   }
@@ -106,13 +94,12 @@ const { pronunciation, audioSrc } = Astro.props
   /* Bouncing Ball */
   .bouncing-ball {
     position: absolute;
-    width: var(--space-xs);
-    height: var(--space-xs);
-    background: var(--brand-accent);
-    top: calc(var(--space-xs) / -2);
+    width: var(--space-8);
+    height: var(--space-8);
+    background: var(--accent);
+    top: calc(var(--space-8) / -2);
     left: 0%;
     opacity: 0;
-    transition: left var(--motion-slow) var(--ui-ease);
   }
 
   .bouncing-ball.animate {
@@ -135,7 +122,6 @@ const { pronunciation, audioSrc } = Astro.props
 
     const setPressed = (pressed: boolean) => {
       btn.setAttribute("aria-pressed", String(pressed))
-      btn.setAttribute("aria-label", pressed ? "Stop name pronunciation" : "Play name pronunciation")
 
       const buttonText = btn.querySelector(".button-text")
       if (buttonText) {

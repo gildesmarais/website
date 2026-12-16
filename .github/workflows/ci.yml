@@ -24,4 +24,6 @@ jobs:
         env:
           RESUME_BANNED_NAMES: ${{ vars.RESUME_BANNED_NAMES }}
       - run: make lint-xml
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:layout
       - run: npx astro check

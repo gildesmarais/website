@@ -55,36 +55,16 @@ const { title, slug, status, description, highlights, links } = Astro.props
 
 <style>
   .project-card {
-    padding: var(--space-md);
-    margin-inline: calc(var(--space-md) * -1);
-    background-color: transparent;
-    transition:
-      background-color var(--ui-motion) var(--ui-ease),
-      box-shadow var(--ui-motion) var(--ui-ease);
-    border-radius: var(--ui-border-radius);
-  }
-
-  .project-card:hover {
-    background-color: var(--ui-card-hover-bg);
-  }
-
-  .project-card .accent {
-    transition:
-      border-left-width var(--ui-motion) var(--ui-ease),
-      padding-left var(--ui-motion) var(--ui-ease);
-  }
-
-  .project-card:hover .accent {
-    border-left-width: calc(var(--accent-size) * 2);
-    padding-left: var(--space-md);
+    padding-block: var(--space-16);
+    border-bottom: var(--stroke) dashed var(--line);
   }
 
   .project-card .project-status {
     font-family: var(--font-mono);
     font-size-adjust: var(--font-mono-adjust);
-    font-size: var(--text-sm);
+    font-size: var(--text-small);
     opacity: 0.7;
-    margin-top: var(--space-xxs);
+    margin-top: var(--space-4);
   }
 
   .project-card :global(p) {

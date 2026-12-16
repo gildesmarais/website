@@ -27,7 +27,7 @@ const sortKeys = [
     <button
       type="button"
       id="recommendationToggle"
-      class={`minimal-btn recommendation-toggle ${isRecommendation ? "active" : ""}`}
+      class={`btn recommendation-toggle ${isRecommendation ? "active" : ""}`}
       aria-pressed={isRecommendation}
       aria-label={ariaLabel}
       title={recommendationTitle}
@@ -53,7 +53,7 @@ const sortKeys = [
         const isActive = sortBy === key
 
         return (
-          <button type="button" class={`minimal-btn sort-btn ${isActive ? "active" : ""}`} data-sort={key}>
+          <button type="button" class={`btn sort-btn ${isActive ? "active" : ""}`} data-sort={key}>
             {label} <span class="sort-icon">{isActive ? (sortDir === "asc" ? "▲" : "▼") : ""}</span>
           </button>
         )
