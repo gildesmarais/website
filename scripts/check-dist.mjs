@@ -376,6 +376,28 @@ for (const target of previewTargets) {
   }
 }
 
+// Every indexable page names itself as canonical (absolute https, trailing-slash form as in the sitemap),
+// and og:url repeats it.
+function walkHtml(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name)
+    if (entry.isDirectory()) walkHtml(abs, out)
+    else if (entry.name === "index.html") out.push(abs)
+  }
+  return out
+}
+for (const abs of walkHtml(distClient)) {
+  const rel = path.relative(distClient, abs)
+  const html = fs.readFileSync(abs, "utf8")
+  if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue
+  const route = `/${rel.replace(/index\.html$/, "")}`
+  const expected = `${siteOrigin}${route}`
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]
+  if (canonical !== expected) fail(`${route}: canonical is ${canonical}, expected ${expected}`)
+  const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1]
+  if (ogUrl !== canonical) fail(`${route}: og:url ${ogUrl} must equal the canonical ${canonical}`)
+}
+
 if (errors.length > 0) {
   console.error("Dist guardrail check failed:")
   for (const message of errors) {

@@ -20,7 +20,13 @@ Visual source of truth: `docs/design-system.md`. A UI change it does not describ
 - Before committing: `make check` (build, `check:visual`, `check:dist`, `lint-xml`, `astro check`). `check:dist` encodes the content rules and `check:visual` the design manifest in `docs/design-system.md`, including that every class is in its class API; fix the page, not the script.
 - Before a PR: `make lintfix && make ready` (lint, Vitest, `make check`, then `check:layout`: Playwright and axe against `dist/client`; run `npx playwright install chromium` once). CI runs the same surfaces; `lint-xml` needs `xmllint`.
 
-## Traps
+## Inbound and sharing
+
+Doctrine: `../.agents/product.md`, section "Inbound".
+
+- New post: its OG card generates and the title fits in 3 lines; the description works as share text; it links onward to another post or `/resume`.
+- New landing page (linked from the CV, LinkedIn or GitHub): its own card in `src/pages/og/[name].png.ts`, plus a title and description for that reader.
+- After a release that changes `/`, `/resume`, `/projects` or a shared post: re-scrape it in LinkedIn's Post Inspector.
 
 - Astro `compressHTML` drops whitespace between text and `<a>` across a line break. Keep the space on the tag's line or use `{" "}`.
 - Component and page CSS take values from `src/styles/partials/01-tokens.css` (Stylelint enforces colors and tracking). Breakpoints are the scale documented there, which Stylelint does not check; max-width queries use `<`.
