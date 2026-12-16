@@ -121,7 +121,7 @@ video {
 .skip-link {
   position: absolute;
   left: var(--space-12);
-  top: var(--space-12);
+  top: calc(var(--space-96) * -1);
   z-index: var(--z-modal);
   padding: var(--space-8) var(--space-12);
   border: var(--stroke) solid var(--accent);
@@ -130,9 +130,8 @@ video {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   text-decoration: none;
-  transform: translateY(-200%);
 }
 
 .skip-link:focus {
-  transform: none;
+  top: var(--space-12);
 }

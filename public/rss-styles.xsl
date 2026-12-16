@@ -4,83 +4,74 @@
   <xsl:template match="/">
     <html lang="en">
       <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <title><xsl:value-of select="rss/channel/title"/> Feed</title>
         <style>
+          /* Ember palette and Plex, served from this origin (CSP: font-src 'self'). Values mirror docs/design-system.md. */
+          @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2"); font-display: swap; }
+          @font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("/fonts/ibm-plex-sans-700.woff2") format("woff2"); font-display: swap; }
+          @font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2"); font-display: swap; }
+          :root { color-scheme: dark; }
           body {
-            background-color: hsl(0, 0%, 4%);
-            color: #e6e6e6;
-            font-family: "IBM Plex Sans", system-ui, sans-serif;
-            line-height: 1.5;
-            max-width: 60ch;
             margin: 0 auto;
-            padding: clamp(1.5rem, 3vw, 3rem) 1rem;
+            max-width: 70ch;
+            padding: 3rem 1rem;
+            background: #0e0c0a;
+            color: #f7f0eb;
+            font-family: "IBM Plex Sans", system-ui, sans-serif;
+            font-size: 1rem;
+            line-height: 1.55;
           }
+          a { color: #ff8800; }
+          a:hover { color: #ffa640; }
+          a:focus-visible { outline: 2px solid #ff8800; outline-offset: 2px; }
+          ::selection { background: #ff8800; color: #0e0c0a; }
           .info {
-            background: #111;
-            border: 1px solid #1f1f1f;
-            padding: 1rem;
-            margin-bottom: 2.5rem;
-            font-size: 0.9rem;
+            margin: 0 0 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed #2e2621;
+            color: #b3a69c;
+            font-family: "IBM Plex Mono", ui-monospace, monospace;
+            font-size: 0.8125rem;
           }
-          .info strong {
-            color: #fff;
-          }
-          .info a {
-            color: hsl(32, 100%, 50%);
-          }
+          .info::before { content: "# "; color: #ff8800; }
+          .info strong { font-weight: 400; color: #f7f0eb; }
           h1 {
-            color: #fff;
-            border-left: 4px solid hsl(32, 100%, 50%);
-            padding-left: 0.7rem;
-            font-size: 2rem;
-            margin: 0 0 0.5rem 0;
-            letter-spacing: -0.01em;
+            margin: 0 0 0.5rem;
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.05;
           }
           .description {
-            color: #a3a3a3;
-            margin: 0 0 3rem 0;
-            font-size: 1.05rem;
+            margin: 0 0 3rem;
+            color: #b3a69c;
+            font-size: 1.125rem;
           }
           .entry {
-            margin-bottom: 3rem;
-            border-left: 4px solid hsl(32, 100%, 50%);
-            padding-left: 1rem;
+            padding: 1.5rem 0;
+            border-top: 1px dashed #2e2621;
           }
           .entry h2 {
-            margin: 0 0 0.25rem 0;
-            font-size: 1.4rem;
+            margin: 0 0 0.25rem;
+            font-size: 1.5rem;
+            font-weight: 700;
             line-height: 1.2;
-            letter-spacing: -0.01em;
-          }
-          .entry a {
-            color: #e6e6e6;
-            text-decoration: underline;
-            text-decoration-thickness: 3px;
-            text-underline-offset: 0.15em;
-            transition: background 0.15s ease, color 0.15s ease;
-          }
-          .entry a:hover {
-            background: hsl(32, 100%, 50%);
-            color: #000;
-            text-decoration: none;
           }
           .entry .date {
-            font-family: "IBM Plex Mono", monospace;
-            font-size: 0.85rem;
-            color: #a3a3a3;
-            margin-bottom: 0.75rem;
+            margin-bottom: 0.5rem;
+            color: #b3a69c;
+            font-family: "IBM Plex Mono", ui-monospace, monospace;
+            font-size: 0.8125rem;
           }
-          .entry p {
-            margin: 0;
-            color: #a3a3a3;
-          }
+          .entry p { margin: 0; color: #b3a69c; }
         </style>
       </head>
       <body>
-        <div class="info">
-          This is the RSS feed for <strong><xsl:value-of select="rss/channel/title"/></strong>. 
-          Copy this URL into your news reader app to subscribe.
-        </div>
+        <p class="info">
+          This is the RSS feed for <strong><xsl:value-of select="rss/channel/title"/></strong>.
+          Copy this URL into your news reader to subscribe.
+        </p>
         <h1><xsl:value-of select="rss/channel/title"/></h1>
         <p class="description"><xsl:value-of select="rss/channel/description"/></p>
         <div class="entries">

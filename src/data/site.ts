@@ -1,7 +1,7 @@
 /** Site identity — single source for name, theme chrome, and copyright copy. */
 export const site = {
   name: "Gil Desmarais",
-  themeColor: "#1d1f21",
+  themeColor: "#0e0c0a",
   accentColor: "#ff8800",
   copyrightYear: 2026,
   licenseShort: "CC BY-ND 4.0",
