@@ -9,11 +9,28 @@ import { skills } from "../data/skills"
 import { corePage, skillsDoctrineUrl } from "../data/site"
 import TableOfContents from "../components/TableOfContents.astro"
 import { externalRel } from "../utils/linkRel"
+import { getCollection } from "astro:content"
+import { buildResume, formatMonth, formatRange, protectHyphens } from "../data/resume"
 
 const title = "Résumé"
 const robots = "index, noarchive, follow"
 
 const description = corePage("/resume").description
+
+const entries = await getCollection("resume")
+const { profile, current, earlier } = buildResume(Object.fromEntries(entries.map((e) => [e.id, e.data])))
+
+// Links for open-source projects are hand-written; the data carries names and notes only.
+const openSourceLinks: Record<string, string> = {
+  html2rss: "https://github.com/html2rss",
+  "moodbar.rs": "https://crates.io/crates/moodbar",
+}
+
+// The doctrine link stays on /resume: split the paragraph that names it.
+const doctrineLabel = "in the open"
+if (!profile.summary.some((p) => p.includes(doctrineLabel))) {
+  throw new Error(`resume: summary must contain "${doctrineLabel}" for the doctrine link`)
+}
 
 // Define headings for the TOC
 const resumeHeadings = [
@@ -30,10 +47,7 @@ const resumeHeadings = [
 ---
 
 <BaseLayout title="Résumé — Software Engineer in Berlin" description={description} robots={robots}>
-  <Hero
-    title={title}
-    description="Builder in Berlin who designs, ships, and operates core systems — fast, without drama, and with agents in the loop."
-  />
+  <Hero title={title} description={profile.headline} />
 
   <Highlights
     highlights={[
@@ -41,17 +55,13 @@ const resumeHeadings = [
         term: "Impact",
         definition: "Identity, access, and video platforms; 33% faster CI; ISO 27001 audit",
       },
-      { term: "Location", definition: "Berlin (hybrid, 99% remote)" },
+      { term: "Location", definition: `${profile.location} (${profile.work_mode})` },
+      { term: "Focus", definition: profile.focus.join(" · ") },
       {
-        term: "Focus",
-        definition:
-          "Systems Architecture · End-to-End Delivery · Agent-Driven Engineering · Reliability & Compliance",
+        term: "Languages",
+        definition: profile.languages.map((l) => `${l.language} (${l.level})`).join(" · "),
       },
-      { term: "Languages", definition: "German (native) · English (fluent)" },
-      {
-        term: "Open To",
-        definition: "Staff, Founding, or Product Engineer roles as an IC with direct ownership of outcomes.",
-      },
+      { term: "Open To", definition: profile.open_to },
     ]}
   />
 
@@ -63,19 +73,20 @@ const resumeHeadings = [
     <h2 id="executive-summary" class="accent section-heading-sticky">
       Executive Summary
     </h2>
-    <p>
-      I specialise in creating systemic clarity so delivery stays fast without surprises. My work surfaces
-      risk early, aligns stakeholders on pragmatic trade-offs, and keeps delivery flowing. Engineering
-      decisions follow profiling, telemetry, and metrics over assumptions or static documentation.
-    </p>
-    <p>
-      I build with agents under written doctrine — skills, rules, and admission gates I maintain{" "}
-      <a href={skillsDoctrineUrl} target="_blank" rel={externalRel("external")}>
-        in the open
-      </a>
-      . That is how I ship production Rust, Swift, and WASM next to the Ruby and TypeScript that are my daily
-      tools. Systems judgement is the scarce input; the language is not.
-    </p>
+    {profile.summary.map((paragraph) => {
+      const at = paragraph.indexOf(doctrineLabel)
+      return at === -1 ? (
+        <p>{paragraph}</p>
+      ) : (
+        <p>
+          {paragraph.slice(0, at)}
+          <a href={skillsDoctrineUrl} target="_blank" rel={externalRel("external")}>
+            {doctrineLabel}
+          </a>
+          {paragraph.slice(at + doctrineLabel.length)}
+        </p>
+      )
+    })}
   </section>
 
   <!-- Work -->
@@ -85,58 +96,41 @@ const resumeHeadings = [
     </h2>
 
     <section aria-labelledby="etl">
-      <h3 id="etl">Engineering Team Lead — Platform</h3>
+      <h3 id="etl">{protectHyphens(current.title)}</h3>
       <p>
-        <time datetime="2022-10">Oct 2022</time>
+        <time datetime={current.start}>{formatMonth(current.start)}</time>
         <span aria-hidden="true">–</span>
-        <time>Present</time> · Berlin (remote‑first)
+        <time>Present</time> · {protectHyphens(current.place)}
       </p>
-      <p>Own and ship the identity, reliability, and compliance platforms end-to-end.</p>
+      {current.summary && <p>{current.summary}</p>}
       <ul>
-        <li>
-          <strong>Scaled platforms:</strong> identity, access, and video systems.
-        </li>
-        <li>
-          <strong>Full-stack delivery:</strong> hands-on work with product squads on UI, API, and data changes
-          so platform upgrades ship alongside customer-facing value.
-        </li>
-        <li>
-          <strong>Faster CI:</strong> 33% wall-clock and 13% billable time gains keep engineers focused and
-          budgets steady.
-        </li>
-        <li>
-          <strong>Architectural debt payoff:</strong> restored the core monolith and cleared the architectural
-          debt that had blocked core systems delivery.
-        </li>
-        <li>
-          <strong>Compliance:</strong> represented Software Development in an initial ISO 27001 certification
-          audit; designed SDLC policies and SOPs; contributed to ISO 27001 and C5 readiness.
-        </li>
-        <li>
-          <strong>Team:</strong> mentor three engineers in performance, observability, and pragmatic design;
-          partner with Security, Product, and Ops on platform priorities and shared risk appetite.
-        </li>
+        {(current.bullets ?? []).map((bullet) => (
+          <li>{bullet}</li>
+        ))}
       </ul>
       <p>
-        Outside work I ship the html2rss toolkit (Ruby, with an{" "}
-        <a
-          href="https://html2rss.github.io/ruby-gem/reference/mcp-server/"
-          target="_blank"
-          rel={externalRel("external")}
-        >
-          MCP server
-        </a>{" "}
-        that exposes it to agents) and{" "}
-        <a href="https://crates.io/crates/moodbar" target="_blank" rel={externalRel("external")}>
-          moodbar.rs
-        </a>{" "}
-        (Rust audio DSP; CLI, iOS/Android,{" "}
-        <a href="https://www.npmjs.com/package/@moodbar/wasm" target="_blank" rel={externalRel("external")}>
-          WASM
-        </a>
-        ). See my <a href="/projects">Projects</a> page.
+        Outside work I ship{" "}
+        {profile.open_source.map((project, i) => (
+          <>
+            {i > 0 && (i === profile.open_source.length - 1 ? " and " : ", ")}
+            {openSourceLinks[project.name] ? (
+              <a href={openSourceLinks[project.name]} target="_blank" rel={externalRel("external")}>
+                {project.name}
+              </a>
+            ) : (
+              project.name
+            )}{" "}
+            ({project.note})
+          </>
+        ))}
+        . See my <a href="/projects">Projects</a> page.
       </p>
-      <p class="lead">Joined as Senior Full‑Stack Engineer; promoted into this role in July 2024.</p>
+      {current.joined_as && current.promoted && (
+        <p class="lead">
+          Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
+          {formatMonth(current.promoted)}.
+        </p>
+      )}
     </section>
   </section>
 
@@ -149,29 +143,18 @@ const resumeHeadings = [
       and energy domains.
     </p>
     <ul>
-      <li>
-        <strong>Ruby Developer</strong> (05–07/2022, Remote)
-      </li>
-      <li>
-        <strong>Full‑Stack Developer</strong> (2017–2022, Berlin)
-        <br />
-        Sole technical owner of a city portal; CRM migration; monitoring and SEO.
-      </li>
-      <li>
-        <strong>Backend Developer</strong> (2015–2017, Berlin)
-        <br />
-        Editorial workflow; creator revenue‑share payouts; high‑traffic templates.
-      </li>
-      <li>
-        <strong>Rails Developer</strong> (2015, Berlin)
-        <br />
-        Farm MVP; mobile‑ready APIs.
-      </li>
-      <li>
-        <strong>Developer</strong> (2011–2015, Oldenburg)
-        <br />
-        Energy dashboards; Handball Bundesliga portal; introduced CI & git flows.
-      </li>
+      {earlier.map((role) => (
+        <li>
+          <strong>{protectHyphens(role.title)}</strong> ({formatRange(role.start, role.end ?? "")},{" "}
+          {protectHyphens(role.place)})
+          {role.summary && (
+            <>
+              <br />
+              {role.summary}
+            </>
+          )}
+        </li>
+      ))}
     </ul>
   </section>
 
@@ -183,14 +166,9 @@ const resumeHeadings = [
       Capabilities
     </h2>
     <ol>
-      <li>
-        End-to-end systems delivery — Ruby and TypeScript day to day; Rust, Swift, WASM in open source; not
-        language-bound
-      </li>
-      <li>Agent-driven engineering: skills, rules, doctrine, MCP tooling</li>
-      <li>Security & compliance (ISO 27001, C5, GDPR)</li>
-      <li>Telemetry, performance tuning & CI/CD</li>
-      <li>Audio DSP & MIR</li>
+      {profile.capabilities.map((capability) => (
+        <li>{capability}</li>
+      ))}
     </ol>
   </section>
 
@@ -209,22 +187,31 @@ const resumeHeadings = [
     <h2 id="education" class="accent section-heading-sticky">
       Education
     </h2>
-    <p>
-      <strong>B.Sc. Wirtschaftsinformatik (Business Informatics)</strong> — Jade University (2009–2012).
-      <br />
-      Thesis on modular smart-home software (OSGi). CCNA 1–4.
-    </p>
+    {profile.education.map((edu) => (
+      <p>
+        <strong>{edu.degree}</strong> — {edu.institution} ({formatRange(edu.start, edu.end)}).
+        {edu.thesis_en && (
+          <>
+            <br />
+            Thesis: {edu.thesis_en}.
+          </>
+        )}
+      </p>
+    ))}
+    {profile.certificates.length > 0 && (
+      <p>Certificates: {profile.certificates.map((c) => c.name).join(", ")}.</p>
+    )}
   </section>
 
   <section aria-labelledby="service">
     <h2 id="service" class="accent section-heading-sticky">
       Service
     </h2>
-    <p>
-      <strong>German Air Force</strong> (2007–2009) — IT & Network Support, NATO Quick Response Force.
-      <br />
-      Asset inventory automation (project Herkules), network ops.
-    </p>
+    {profile.service.map((svc) => (
+      <p>
+        <strong>{svc.organisation}</strong> ({formatRange(svc.start, svc.end)}) — {svc.summary}
+      </p>
+    ))}
   </section>
 
   <hr />
