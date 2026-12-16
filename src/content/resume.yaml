@@ -4,7 +4,7 @@ profile:
   headline: Builder in Berlin who designs, ships, and operates core systems — fast, without drama, and with agents in the loop.
   summary:
   - I specialise in creating systemic clarity so delivery stays fast without surprises. My work surfaces risk early, aligns stakeholders on pragmatic trade-offs, and keeps delivery flowing. Engineering decisions follow profiling, telemetry, and metrics over assumptions or static documentation.
-  - I build with agents under written doctrine — skills, rules, and admission gates I maintain in the open. That is how I ship production Rust, Swift, and WASM next to the Ruby and TypeScript that are my daily tools. Systems judgement is the scarce input; the language is not.
+  - 'I build with agents under written doctrine: skills, rules, and admission gates I maintain in the open. That is how I ship production Rust, Swift, and WASM next to the Ruby and TypeScript that are my daily tools. Systems judgement is the scarce input; the language is not.'
   location: Berlin
   work_mode: hybrid, 99% remote
   open_to: Staff, Founding, or Product Engineer roles as an IC with direct ownership of outcomes.
