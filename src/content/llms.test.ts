@@ -6,7 +6,7 @@ import { generateLlmsTxt, generateLlmsFullTxt, rewriteMarkdownLinks } from "./ll
 function supplyChainLine(id: string): string {
   const project = projects.find((entry) => entry.id === id)
   if (!project?.supplyChain) throw new Error(`missing supplyChain for ${id}`)
-  return `Supply chain: ${project.supplyChain}`
+  return `Published via: ${project.supplyChain}`
 }
 
 vi.mock("astro:content", () => {
