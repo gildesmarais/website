@@ -126,3 +126,21 @@
     --motion: 0s;
   }
 }
+
+/* Print is ink on paper: the same tokens, remapped to black on white. */
+@media print {
+  :root {
+    color-scheme: light;
+
+    --bg: #fff;
+    --surface: #fff;
+    --surface-2: #fff;
+    --text: #000;
+    --muted: #333;
+    --ctl: #000;
+    --line: #999;
+    --accent: #000;
+    --accent-hover: #000;
+    --on-accent: #fff;
+  }
+}

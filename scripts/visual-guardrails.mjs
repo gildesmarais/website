@@ -83,12 +83,31 @@ const removed = [
     /--blur-|backdrop-filter|--lift-|--shadow-|--press-shift|--stagger/,
     "blur / lift / shadow / stagger effects",
   ],
-  [/box-shadow/, "box-shadow"],
+  [/box-shadow|(?<![-\w])text-shadow/, "box-shadow / text-shadow"],
+  [/(?<![-\w])filter:|mix-blend-mode/, "filter / blend mode"],
+  // A mask-image edge fade on a scrolling row is not a painted gradient; any other gradient is.
+  [/gradient\(/, "gradients", (css) => css.replace(/mask-image:[^;}]*/g, "")],
   [/font-size-root|131\.25%/, "the five-step root ladder"],
   [/data-theme|\[data-corners\]|data-corners/, "theme switch / corner bracket"],
 ]
 for (const { file, css } of cssSources) {
-  for (const [pattern, label] of removed) if (pattern.test(css)) fail(`${file}: ${label} must not return`)
+  for (const [pattern, label, prepare = (text) => text] of removed) {
+    if (pattern.test(prepare(css))) fail(`${file}: ${label} must not return`)
+  }
+}
+
+// Transforms: the flat progress bar scales on X and nothing else.
+// about.astro's rotate belongs to the S3 pass and is listed in the manifest's Open section; remove it then.
+const transformAllowed = [
+  { file: "src/styles/partials/04-layout.css", value: /^(scaleX\((0|1)\)|none)$/ },
+  { file: "src/pages/about.astro", value: /^rotate\(90deg\)$/ },
+]
+for (const { file, css } of cssSources) {
+  for (const m of css.matchAll(/(?<![-\w])transform:\s*([^;}]+)/g)) {
+    const value = m[1].trim()
+    if (!transformAllowed.some((rule) => rule.file === file && rule.value.test(value)))
+      fail(`${file}: transform "${value}" is outside the allowed exceptions`)
+  }
 }
 
 // 3. Colour lives in tokens only.
@@ -150,5 +169,5 @@ if (errors.length > 0) {
   process.exit(1)
 }
 console.log(
-  "Visual guardrails passed: manifest tokens, removed effects, colour, radius, ring, motion and fonts hold.",
+  "Visual guardrails passed: manifest tokens, removed effects, transforms, colour, radius, ring, motion and fonts hold.",
 )
