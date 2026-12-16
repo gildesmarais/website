@@ -208,9 +208,9 @@ export const projects: readonly Project[] = [
         definition: "Planning, review, and delivery. Install with npx skills, or rcup.",
       },
       {
-        term: "Guided defaults",
+        term: "Dry-run defaults",
         definition:
-          "macos-defaults-apply prompts, then applies macOS defaults. Touch ID sudo and Apple Watch unlock stay manual.",
+          "macos-defaults lists the macOS settings that differ and writes nothing unless run with --apply. It never prompts. Touch ID sudo and Apple Watch unlock stay manual.",
       },
     ],
     bodyHtml: ["brew bundle installs the Brewfile."],
