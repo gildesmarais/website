@@ -77,6 +77,10 @@ const posts = await getArchivePosts()
     font-size: var(--text-small);
   }
 
+  :global(html:not(.js)) .language-filters {
+    display: none;
+  }
+
   .language-filters a {
     display: inline-flex;
     align-items: center;

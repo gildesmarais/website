@@ -17,7 +17,7 @@
   }
 }
 
-/* Content column plus a side rail from 768; below that the rail is inline above the content. */
+/* Content column plus a side rail from 1024; below that the rail is inline above the content. */
 .layout-rail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -31,7 +31,7 @@
   display: none;
 }
 
-@media (width >= 768px) {
+@media (width >= 1024px) {
   .layout-rail {
     grid-template-columns: minmax(0, var(--measure)) minmax(0, var(--size-rail));
     column-gap: var(--space-48);
@@ -43,7 +43,7 @@
 
   .layout-rail > aside {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 99;
     position: sticky;
     top: var(--space-16);
     align-self: start;

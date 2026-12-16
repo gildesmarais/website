@@ -32,19 +32,23 @@ const blogPostingLd = {
   author: { "@id": new URL("/#person", origin).toString() },
 }
 
+// Allow breaks after "::" and "_" so identifiers in titles do not force mid-word wraps.
+const titleParts = title.split(/(?<=::|_)/)
+
 const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Projects"
 ---
 
-<BaseLayout
-  title={title}
-  description={description ?? ""}
-  image={image}
-  language={language}
-  jsonLd={[blogPostingLd]}
->
-  <article>
+<BaseLayout title={title} description={description ?? ""} image={image} jsonLd={[blogPostingLd]}>
+  <article lang={language}>
     <header class="page-head">
-      <h1>{title}</h1>
+      <h1>
+        {titleParts.map((part, i) => (
+          <>
+            {i > 0 && <wbr />}
+            {part}
+          </>
+        ))}
+      </h1>
       {description && <p class="lead">{description}</p>}
       <small>
         {date && (
@@ -58,8 +62,8 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
               {new Date(updated).toISOString().split("T")[0]}
             </time>
           </>
-        )}{" "}
-        · {language ?? "en"}
+        )}
+        {language && language !== "en" && <> · {language}</>}
       </small>
     </header>
 

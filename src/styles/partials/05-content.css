@@ -140,7 +140,8 @@ h2.accent::before {
   font-size: var(--text-h1);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-display);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .page-head .lead {
@@ -203,9 +204,8 @@ h2.accent::before {
   }
 }
 
-/* Prose: long-form reading. Measure comes from the layout, rhythm from here. */
+/* Prose: long-form reading. Inside a layout-rail the rail column owns the measure; alone, prose sets it. */
 .prose {
-  max-width: var(--measure);
   line-height: var(--leading-prose);
   overflow-wrap: break-word;
 }
@@ -258,6 +258,10 @@ h2.accent::before {
 .prose table {
   display: block;
   overflow-x: auto;
+}
+
+.prose:not(.layout-rail > *) {
+  max-width: var(--measure);
 }
 
 /*
