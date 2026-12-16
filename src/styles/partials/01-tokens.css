@@ -88,6 +88,7 @@
    */
 
   /* Control geometry */
+  --size-rail: 13rem; /* post side rail (TOC) */
   --size-control: 3rem; /* 48px chrome square */
   --size-tap-min: 2.75rem; /* 44px control minimum */
   --size-target-min: 1.5rem; /* 24px target minimum everywhere */
