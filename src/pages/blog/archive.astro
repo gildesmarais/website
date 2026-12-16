@@ -3,14 +3,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro"
 import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getArchivePosts } from "../../content/blog"
 
-const title = "Blog Archive"
+const title = "Blog archive"
 const description = "Chronological archive of all published blog posts."
 const posts = await getArchivePosts()
 ---
 
 <BaseLayout title={title} description={description}>
   <header class="page-head">
-    <h1>{title}</h1>
+    <h1>Archive</h1>
     <p>All published posts and experiments, newest first.</p>
   </header>
 
@@ -38,7 +38,7 @@ const posts = await getArchivePosts()
 
     <p>
       <a href="/blog" class="btn">
-        ⇽ Back to Blog
+        ⇽ Back to blog
       </a>
     </p>
   </section>

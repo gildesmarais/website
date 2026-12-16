@@ -33,7 +33,7 @@ export const corePages = [
   {
     title: "Home",
     path: "/",
-    description: "I build and run systems that move business numbers. Agents are part of how I ship.",
+    description: "I build and run systems that move business numbers. Agents are part of the delivery.",
     excerpt:
       "Gil Desmarais is a software engineer who builds and runs systems that move business numbers, with agents as part of how he ships. The homepage states that stance and points to résumé, contact, projects, and the blog.",
   },
@@ -52,7 +52,7 @@ export const corePages = [
       "Pragmatic tools built for personal use that may help others. Prefer purposeful tools with small footprints; everything listed is open source, with more on GitHub.",
   },
   {
-    title: "Resume",
+    title: "Résumé",
     path: "/resume",
     description:
       "Builder and software engineer in Berlin who designs, ships, and operates core systems end-to-end. Evidence over assumption; agents in the loop; ISO 27001/C5 compliance delivered alongside product work.",

@@ -26,9 +26,9 @@ if (!profile.summary.some((p) => p.includes(doctrineLabel))) {
 
 // Define headings for the TOC
 const resumeHeadings = [
-  { depth: 2, slug: "executive-summary", text: "Executive Summary" },
-  { depth: 2, slug: "current", text: "Current Work" },
-  { depth: 2, slug: "earlier", text: "Earlier Work" },
+  { depth: 2, slug: "executive-summary", text: "Summary" },
+  { depth: 2, slug: "current", text: "Current work" },
+  { depth: 2, slug: "earlier", text: "Earlier work" },
 
   { depth: 2, slug: "capabilities", text: "Capabilities" },
   { depth: 2, slug: "skills", text: "Skills" },
@@ -42,22 +42,22 @@ const resumeHeadings = [
   <PageHead title={title} description={profile.headline} />
 
   <dl class="facts">
-    <dt>open to</dt>
+    <dt>Open to</dt>
     <dd>{profile.open_to}</dd>
-    <dt>location</dt>
+    <dt>Location</dt>
     <dd>
       {profile.location} ({profile.work_mode})
     </dd>
-    <dt>focus</dt>
+    <dt>Focus</dt>
     <dd>{profile.focus.join(" · ")}</dd>
-    <dt>languages</dt>
+    <dt>Languages</dt>
     <dd>{profile.languages.map((l) => `${l.language} (${l.level})`).join(" · ")}</dd>
   </dl>
 
   <TableOfContents headings={resumeHeadings} />
 
   <section aria-labelledby="executive-summary">
-    <h2 id="executive-summary">Executive Summary</h2>
+    <h2 id="executive-summary">Summary</h2>
     {profile.summary.map((paragraph) => {
       const at = paragraph.indexOf(doctrineLabel)
       return at === -1 ? (
@@ -75,7 +75,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="current">
-    <h2 id="current">Current Work</h2>
+    <h2 id="current">Current work</h2>
     <div class="role">
       <p class="role-when">
         <time datetime={current.start}>{formatMonth(current.start)}</time>
@@ -131,7 +131,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="earlier">
-    <h2 id="earlier">Earlier Work</h2>
+    <h2 id="earlier">Earlier work</h2>
     <p>
       Before this role, I spent a decade building and modernizing full-stack systems across publishing, civic,
       and energy domains.
