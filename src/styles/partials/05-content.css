@@ -32,15 +32,6 @@ ol ::marker {
   color: var(--accent);
 }
 
-.rail-list {
-  padding-inline-start: 0;
-}
-
-.rail-list,
-.rail-list li {
-  list-style: none;
-}
-
 article {
   margin-bottom: var(--space-32);
 }
@@ -124,9 +115,170 @@ h2.accent::before {
   color: var(--accent);
 }
 
-/* Shiki sets the block background inline; the palette owns it. */
+/* Label: Mono, sentence case, "#" marker. */
+.label {
+  margin: 0 0 var(--space-12);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-size-adjust: var(--font-mono-adjust);
+  font-weight: 400;
+}
+
+.label::before {
+  content: "# ";
+  color: var(--accent);
+}
+
+/* Page head: h1, lead, then Mono meta. */
+.page-head {
+  margin-bottom: var(--space-32);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-h1);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.page-head .lead {
+  margin: var(--space-16) 0 0;
+}
+
+.page-head small {
+  display: block;
+  margin: var(--space-12) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+/* Index rows: title link, Mono date, description. */
+.list-rows {
+  margin: 0;
+  padding: 0;
+  border-top: var(--stroke) dashed var(--line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-24);
+  padding-block: var(--space-12);
+  border-bottom: var(--stroke) dashed var(--line);
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.row > a {
+  overflow-wrap: anywhere;
+}
+
+.row > small {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+.row > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (width >= 576px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row > p {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Prose: long-form reading. Inside a layout-rail the rail column owns the measure; alone, prose sets it. */
+.prose {
+  line-height: var(--leading-prose);
+  overflow-wrap: break-word;
+}
+
+.prose :is(p, ul, ol, pre, blockquote, figure, table) {
+  margin-block: 0 var(--space-24);
+}
+
+.prose :is(h2, h3, h4, h5, h6) {
+  margin-block: var(--space-48) var(--space-16);
+  line-height: var(--leading-heading);
+}
+
+.prose h2::before {
+  content: "## ";
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: var(--stroke) solid var(--line);
+}
+
+.prose figure {
+  margin-inline: 0;
+}
+
+.prose figcaption {
+  margin-top: var(--space-8);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+.prose blockquote {
+  font-style: italic;
+}
+
+.prose :not(pre) > code {
+  background-color: var(--surface-2);
+  padding: var(--code-inline-pad);
+  overflow-wrap: anywhere;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+
+.prose:not(.layout-rail > *) {
+  max-width: var(--measure);
+}
+
+/*
+ * Code blocks. Shiki runs with defaultColor off and one dark theme, so every token
+ * carries --shiki-dark and the block takes its fill from --surface; no inline overrides.
+ * Mono has one weight and no italic face, so token styles are flattened.
+ */
 pre.astro-code {
   padding: var(--space-16);
-  background-color: var(--surface) !important;
+  background-color: var(--surface);
   border: var(--stroke) solid var(--line);
+  line-height: var(--leading-snug);
+}
+
+pre.astro-code,
+pre.astro-code span {
+  color: var(--shiki-dark);
+  font-style: normal;
+  font-weight: 400;
 }

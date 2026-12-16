@@ -32,51 +32,53 @@ const blogPostingLd = {
   author: { "@id": new URL("/#person", origin).toString() },
 }
 
+// Allow breaks after "::" and "_" so identifiers in titles do not force mid-word wraps.
+const titleParts = title.split(/(?<=::|_)/)
+
 const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Projects"
 ---
 
-<BaseLayout
-  title={title}
-  description={description ?? ""}
-  image={image}
-  language={language}
-  jsonLd={[blogPostingLd]}
->
+<BaseLayout title={title} description={description ?? ""} image={image} jsonLd={[blogPostingLd]}>
   <article>
-    <div class="width">
-      <header>
-        <hgroup>
-          <h1>{title}</h1>
-          {date && (
-            <p>
-              <time datetime={new Date(date).toISOString()}>
-                {new Date(date).toISOString().split("T")[0]}
-              </time>
-              {updated && (
-                <>
-                  {" "}
-                  · updated{" "}
-                  <time datetime={new Date(updated).toISOString()}>
-                    {new Date(updated).toISOString().split("T")[0]}
-                  </time>
-                </>
-              )}
-            </p>
-          )}
-        </hgroup>
-        {language && language !== "en" && (
-          <p class="micro" lang={language}>
-            Dieser Artikel ist auf Deutsch verfasst.
-          </p>
+    <header class="page-head" lang={language}>
+      <h1>
+        {titleParts.map((part, i) => (
+          <>
+            {i > 0 && <wbr />}
+            {part}
+          </>
+        ))}
+      </h1>
+      {description && <p class="lead">{description}</p>}
+      <small>
+        {date && (
+          <time datetime={new Date(date).toISOString()}>{new Date(date).toISOString().split("T")[0]}</time>
         )}
-        {description && <p class="lead">{description}</p>}
-      </header>
-      <slot />
+        {updated && (
+          <>
+            {" "}
+            · updated{" "}
+            <time datetime={new Date(updated).toISOString()}>
+              {new Date(updated).toISOString().split("T")[0]}
+            </time>
+          </>
+        )}
+        {language && language !== "en" && <> · {language}</>}
+      </small>
+    </header>
+
+    <div class="layout-rail">
+      <aside>
+        <slot name="rail" />
+      </aside>
+      <div class="prose" lang={language}>
+        <slot />
+      </div>
       <nav class="keep-reading" aria-label={footerLabel}>
         {keepReading.length > 0 && (
           <>
-            <p class="keep-reading-title section-kicker accent">Keep reading</p>
-            <ul class="rail-list">
+            <p class="label">Keep reading</p>
+            <ul>
               {keepReading.map((post) => (
                 <li>
                   <a href={`/blog/${post.id}`}>{post.title}</a>
@@ -94,65 +96,24 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
 </BaseLayout>
 
 <style>
-  article {
-    background-color: transparent;
-  }
-
-  article p + p {
-    margin-top: var(--space-24); /* roomier long-form paragraph rhythm */
-  }
-
-  article h1,
-  article h2,
-  article h3,
-  article h4,
-  article h5,
-  article h6 {
-    margin-top: var(--space-48);
-    margin-bottom: var(--space-16);
-    line-height: var(--leading-heading);
-  }
-
-  article h1 {
-    margin-top: 0;
-    font-size: var(--text-h1);
-  }
-
-  article header time {
-    font-family: var(--font-mono);
-    font-size-adjust: var(--font-mono-adjust);
-  }
-
-  article blockquote {
-    font-style: italic;
-  }
-
-  :not(pre) > code {
-    background-color: var(--surface-2);
-    padding: var(--code-inline-pad);
-  }
-
   .keep-reading {
     margin-top: var(--space-48);
-    padding-top: var(--space-32);
+    padding-top: var(--space-24);
     border-top: var(--stroke) dashed var(--line);
-  }
-
-  .keep-reading-title {
-    margin-bottom: var(--space-12);
   }
 
   .keep-reading ul {
     margin: 0 0 var(--space-16);
   }
 
-  .keep-reading li + li {
-    margin-top: var(--space-4);
+  .keep-reading li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target-min);
+    overflow-wrap: anywhere;
   }
 
-  /* Align with list text (and kicker), not with a separate marker column. */
   .keep-reading-projects {
     margin: 0;
-    padding-inline-start: 0;
   }
 </style>
