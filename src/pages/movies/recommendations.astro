@@ -73,3 +73,9 @@ const description =
     </>
   )}
 </BaseLayout>
+
+<script>
+  import { focusCard, takeModalOrigin } from "../../movies"
+  const id = takeModalOrigin()
+  if (id) focusCard(id)
+</script>

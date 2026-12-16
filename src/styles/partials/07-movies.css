@@ -64,10 +64,6 @@
   border-block: var(--stroke) dashed var(--line);
 }
 
-.movie-bar[hidden] {
-  display: none;
-}
-
 .chip[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
@@ -136,10 +132,6 @@ html[data-movies-pending] .poster-grid {
 .movie-more {
   margin: var(--space-32) 0 0;
   text-align: center;
-}
-
-.movie-more[hidden] {
-  display: none;
 }
 
 /* --- Recommendation rows ------------------------------------------------- */

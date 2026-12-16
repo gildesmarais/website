@@ -9,9 +9,10 @@ export interface Props {
 }
 
 const { imdbId, title, year, yourRating } = Astro.props
+// One card. The list page renders the first page of these and clones this markup as a <template>
+// for the rest (listClient.ts fills the data-slot parts).
 ---
 
-<!-- One card. The list page renders the first page of these and clones this markup as a <template> for the rest (listClient.ts fills the data-slot parts). -->
 <li data-imdb-id={imdbId}>
   <a href={`/movies/${imdbId}`}>
     <MoviePoster imdbId={imdbId} />

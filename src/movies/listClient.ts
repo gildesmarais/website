@@ -1,3 +1,4 @@
+import { focusCard, takeModalOrigin } from "./modalReturn"
 import { initPosterLoader } from "./posterLoader"
 import {
   MOVIE_PAGE_SIZE,
@@ -161,5 +162,19 @@ export function initMovieList(): void {
     if (moreBtn.hidden) first?.focus()
   })
 
+  // Returning from a film's detail route: hand focus back to its card, paging in until it exists.
+  const restoreFocus = () => {
+    const id = takeModalOrigin()
+    if (!id) return
+    const index = results.findIndex((m) => m.const === id)
+    if (index < 0) return
+    while (shown <= index) appendPage()
+    focusCard(id, grid)
+  }
+
   update()
+  restoreFocus()
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) restoreFocus()
+  })
 }

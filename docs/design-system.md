@@ -85,6 +85,7 @@ A class lands with the slice that first uses it. Today the base styles also keep
 - Classes used by one surface carry its prefix and live in that surface's partial: `movie-*` and `modal-*` in `07-movies.css`.
 
 - One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
+- `[hidden]` always wins: `02-base.css` resets it with `display: none !important`, so no component re-declares it and `check-layout` asserts no `[hidden]` element renders.
 - State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.
 - Do not add dual-name shims, aliases or husk classes after a cutover. Delete the old name in the same change.
 

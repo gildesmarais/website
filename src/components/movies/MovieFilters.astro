@@ -8,8 +8,9 @@ export interface Props {
 
 const { total, shown } = Astro.props
 
-const sortKeys: { key: Exclude<SortBy, "default" | "imdbRating">; label: string }[] = [
+const sortKeys: { key: Exclude<SortBy, "default">; label: string }[] = [
   { key: "yourRating", label: "My rating" },
+  { key: "imdbRating", label: "IMDb rating" },
   { key: "title", label: "Title" },
   { key: "year", label: "Year" },
   { key: "runtimeMins", label: "Runtime" },
