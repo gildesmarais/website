@@ -226,8 +226,7 @@ for (const target of narrativeTargets) {
 const resumeHtml = read("resume/index.html") // fails the check when missing
 if (resumeHtml !== null) {
   const resumeText = stripToText(resumeHtml)
-  // The names live in the repo Actions variable RESUME_BANNED_NAMES (this repo is public), set from the
-  // me workspace (`bin/website-sync names`). Locally, export it to run this check.
+  // The names live in the repo Actions variable RESUME_BANNED_NAMES (this repo is public); see AGENTS.md.
   const bannedNames = (process.env.RESUME_BANNED_NAMES ?? "")
     .split(/[\n,]/)
     .map((name) => name.trim())
