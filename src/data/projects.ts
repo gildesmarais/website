@@ -1,4 +1,5 @@
 import { slugify } from "../utils/slugify"
+import { formatCountPlus, openSourceMetric } from "./resume"
 
 export type ProjectStatus = "maintained" | "evergreen" | "legacy"
 
@@ -91,13 +92,13 @@ export const projects: readonly Project[] = [
       },
       {
         term: "RubyGems",
-        definition: "65k+ downloads",
+        definition: `${formatCountPlus(openSourceMetric("html2rss", "gem_downloads"))} downloads`,
         href: "https://rubygems.org/gems/html2rss/",
         external: true,
       },
       {
         term: "Docker Hub",
-        definition: "29k+ pulls",
+        definition: `${formatCountPlus(openSourceMetric("html2rss", "docker_pulls_web"))} pulls`,
         href: "https://hub.docker.com/r/html2rss/web",
         external: true,
       },

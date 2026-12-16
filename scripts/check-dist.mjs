@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, "..")
 const distClient = path.join(root, "dist", "client")
 const vercelConfigPath = path.join(root, ".vercel", "output", "config.json")
 const siteOrigin = "https://gil.desmarais.de"
+const skillsDoctrineUrl = "https://github.com/gildesmarais/dotfiles/tree/master/agents/skills#skills" // keep in sync with src/data/site.ts
 
 const errors = []
 
@@ -219,6 +220,28 @@ for (const target of narrativeTargets) {
       fail(`narrative banned AI tool name "${name}" found in ${target.label}`)
     }
   }
+}
+
+// The résumé is a rendering of the career profile, which carries no employer or brand names.
+const resumeHtml = read("resume/index.html") // fails the check when missing
+if (resumeHtml !== null) {
+  const resumeText = stripToText(resumeHtml)
+  // The names live in the repo Actions variable RESUME_BANNED_NAMES (this repo is public); see AGENTS.md.
+  const bannedNames = (process.env.RESUME_BANNED_NAMES ?? "")
+    .split(/[\n,]/)
+    .map((name) => name.trim())
+    .filter(Boolean)
+  if (bannedNames.length === 0) {
+    if (process.env.CI) fail("RESUME_BANNED_NAMES is not set; the /resume/ employer-name check cannot run")
+    else console.warn("check-dist: RESUME_BANNED_NAMES not set; skipping the /resume/ employer-name check")
+  }
+  bannedNames.forEach((name, index) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    // Report the index only: CI logs are public.
+    if (new RegExp(`\\b${escaped}\\b`, "i").test(resumeText))
+      fail(`banned name #${index + 1} found in /resume/`)
+  })
+  if (!resumeHtml.includes(`href="${skillsDoctrineUrl}"`)) fail("/resume/ does not link the skills doctrine")
 }
 
 if (homeHtml) {

@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content"
-import { glob } from "astro/loaders"
+import { file, glob } from "astro/loaders"
+import { resumeEntrySchema } from "./data/resume"
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
@@ -15,4 +16,10 @@ const blog = defineCollection({
   }),
 })
 
-export const collections = { blog }
+// Generated data; see AGENTS.md.
+const resume = defineCollection({
+  loader: file("src/content/resume.yaml"),
+  schema: resumeEntrySchema,
+})
+
+export const collections = { blog, resume }
