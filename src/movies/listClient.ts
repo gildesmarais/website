@@ -1,11 +1,12 @@
+import { initPosterLoader } from "./posterLoader"
 import {
+  MOVIE_PAGE_SIZE,
   buildMoviesPageUrl,
   nextSortOptions,
+  pageOfMovies,
   parseUrlParams,
   processMovies,
-  recommendationChrome,
   type MovieCatalogEntry,
-  type MovieSortOptions,
   type SortBy,
 } from "./query"
 
@@ -20,163 +21,145 @@ function readCatalog(): MovieCatalogData {
   return JSON.parse(el.textContent)
 }
 
+function byId<T extends HTMLElement>(id: string): T {
+  const el = document.getElementById(id)
+  if (!el) throw new Error(`#${id} not found`)
+  return el as T
+}
+
+/**
+ * Sort, filter and paging over the whole catalog. Only one page of cards is in the DOM at a time
+ * plus whatever "Show more" appended; the first server-rendered page is adopted when the URL is
+ * the default view, so the common load does no rendering at all.
+ */
 export function initMovieList(): void {
-  const grid = document.querySelector(".recommendations-grid") as HTMLElement | null
+  const grid = document.getElementById("movieGrid")
   if (!grid) return
 
-  const controls = document.querySelector(".movie-controls") as HTMLElement | null
-
+  const bar = document.querySelector<HTMLElement>(".movie-bar")
+  const template = byId<HTMLTemplateElement>("movie-card-template")
+  const input = byId<HTMLInputElement>("movieFilter")
+  const recToggle = byId<HTMLButtonElement>("recommendationToggle")
+  const count = byId("movieResultCount")
+  const announcement = byId("movieResultAnnouncement")
+  const moreBtn = byId<HTMLButtonElement>("movieMore")
+  const empty = byId("movieEmpty")
+  const sortBtns = document.querySelectorAll<HTMLButtonElement>("[data-sort]")
   const { catalog, recommendations } = readCatalog()
   const recommendationsSet = new Set(recommendations)
-  const cardMap = new Map<string, HTMLElement>()
-
-  for (const card of grid.querySelectorAll<HTMLElement>(".movie-card[data-imdb-id]")) {
-    const id = card.dataset.imdbId
-    if (id) cardMap.set(id, card)
-  }
-
-  const searchInput = document.getElementById("movieFilter") as HTMLInputElement | null
-  const recToggle = document.getElementById("recommendationToggle") as HTMLButtonElement | null
-  const recStateLabel = document.getElementById("recommendationStateLabel") as HTMLElement | null
-  const resultCount = document.getElementById("movieResultCount") as HTMLElement | null
-  const resultAnnouncement = document.getElementById("movieResultAnnouncement") as HTMLElement | null
-  const sortBtns = document.querySelectorAll<HTMLButtonElement>(".sort-btn")
-  let announceCountTimeout: number | undefined
-  /** Last applied sort; null until the first paint so the initial URL sort reorders once. */
-  let appliedSortKey: string | null = null
-  let firstPassDone = false
 
   let state = parseUrlParams(new URL(window.location.href))
+  let results: MovieCatalogEntry[] = []
+  let shown = 0
+  let announceTimer: number | undefined
+  let adoptServerPage =
+    state.filters.isRecommendation === false &&
+    !state.filters.searchQuery &&
+    state.sortOptions.sortBy === "default" &&
+    state.sortOptions.sortDir === "asc"
 
-  if (searchInput) searchInput.value = state.filters.searchQuery || ""
+  input.value = state.filters.searchQuery || ""
 
-  const sortKeyOf = (sortOptions: MovieSortOptions) => `${sortOptions.sortBy}:${sortOptions.sortDir}`
+  const makeCard = (movie: MovieCatalogEntry): HTMLElement => {
+    const card = (template.content.firstElementChild as HTMLElement).cloneNode(true) as HTMLElement
+    const slot = (name: string) => card.querySelector<HTMLElement>(`[data-slot="${name}"]`)!
+    card.dataset.imdbId = movie.const
+    card.querySelector("a")!.href = `/movies/${movie.const}`
+    slot("title").textContent = movie.title
+    slot("year").textContent = String(movie.year)
+    const rating = slot("rating")
+    rating.textContent = String(movie.your_rating)
+    rating.setAttribute("value", String(movie.your_rating))
+    const img = card.querySelector<HTMLImageElement>("[data-poster-imdb]")!
+    img.dataset.posterImdb = movie.const
+    img.style.viewTransitionName = `movie-poster-${movie.const}`
+    return card
+  }
 
-  const updateUI = () => {
+  const syncCount = () => {
+    const text = `showing ${shown} of ${results.length}`
+    count.textContent = text
+    window.clearTimeout(announceTimer)
+    announceTimer = window.setTimeout(() => {
+      announcement.textContent = text
+    }, 250)
+    empty.hidden = results.length > 0
+    const remaining = results.length - shown
+    moreBtn.hidden = remaining === 0
+    moreBtn.textContent = `Show more (${Math.min(remaining, MOVIE_PAGE_SIZE)})`
+  }
+
+  const appendPage = () => {
+    const page = pageOfMovies(results, shown)
+    const fragment = document.createDocumentFragment()
+    for (const movie of page.items) fragment.append(makeCard(movie))
+    const first = fragment.firstElementChild?.querySelector("a")
+    grid.append(fragment)
+    shown = page.shown
+    initPosterLoader(grid)
+    syncCount()
+    return first
+  }
+
+  const syncControls = () => {
     const { filters, sortOptions } = state
-    const chrome = recommendationChrome(filters.isRecommendation)
+    recToggle.setAttribute("aria-pressed", String(filters.isRecommendation))
+    for (const btn of sortBtns) {
+      const active = btn.dataset.sort === sortOptions.sortBy
+      btn.setAttribute("aria-pressed", String(active))
+      const dir = btn.querySelector<HTMLElement>(".sort-dir")!
+      dir.textContent = active ? (sortOptions.sortDir === "asc" ? " ↑" : " ↓") : ""
+      if (active) {
+        dir.setAttribute("role", "img")
+        dir.setAttribute("aria-label", sortOptions.sortDir === "asc" ? "ascending" : "descending")
+      } else {
+        dir.removeAttribute("role")
+        dir.removeAttribute("aria-label")
+      }
+    }
+  }
 
-    if (filters.isRecommendation) {
-      recToggle?.classList.add("active")
-      recToggle?.setAttribute("aria-pressed", "true")
+  const update = () => {
+    results = processMovies(catalog, recommendationsSet, state.filters, state.sortOptions)
+    if (adoptServerPage) {
+      adoptServerPage = false
+      shown = grid.children.length
+      syncCount()
     } else {
-      recToggle?.classList.remove("active")
-      recToggle?.setAttribute("aria-pressed", "false")
+      grid.replaceChildren()
+      shown = 0
+      appendPage()
     }
-    recToggle?.setAttribute("aria-label", chrome.ariaLabel)
-    if (recToggle) recToggle.title = chrome.title
-    if (recStateLabel) recStateLabel.textContent = chrome.stateLabel
-
-    sortBtns.forEach((btn) => {
-      const sortKey = btn.dataset.sort
-      const iconSpan = btn.querySelector(".sort-icon") as HTMLElement | null
-      if (sortKey === sortOptions.sortBy) {
-        btn.classList.add("active")
-        if (iconSpan) iconSpan.textContent = sortOptions.sortDir === "asc" ? " ▲" : " ▼"
-      } else {
-        btn.classList.remove("active")
-        if (iconSpan) iconSpan.textContent = ""
-      }
-    })
-  }
-
-  const updateList = () => {
-    const movies = processMovies(catalog, recommendationsSet, state.filters, state.sortOptions)
-    const sortKey = sortKeyOf(state.sortOptions)
-    // Static HTML is already default:asc; skip the first reorder when the URL matches.
-    const skipInitialDefault = appliedSortKey === null && sortKey === "default:asc"
-    const needsReorder = !skipInitialDefault && sortKey !== appliedSortKey
-
-    const visibleIds = new Set(movies.map((m) => m.const))
-    const allCards = Array.from(cardMap.values())
-
-    requestAnimationFrame(() => {
-      allCards.forEach((card) => {
-        const id = card.dataset.imdbId
-        card.style.display = id && visibleIds.has(id) ? "" : "none"
-      })
-
-      // Search / recommendation toggles only need display. Reorder the full
-      // catalog under the current sort so a later clear-filter stays correct.
-      if (needsReorder) {
-        const ordered = processMovies(
-          catalog,
-          recommendationsSet,
-          { searchQuery: undefined, isRecommendation: false },
-          state.sortOptions,
-        )
-        for (const movie of ordered) {
-          const card = cardMap.get(movie.const)
-          if (card) grid.appendChild(card)
-        }
-        appliedSortKey = sortKey
-      } else if (skipInitialDefault) {
-        appliedSortKey = sortKey
-      }
-
-      let emptyEl = grid.querySelector(".movies-empty")
-      if (movies.length === 0) {
-        if (!emptyEl) {
-          emptyEl = document.createElement("p")
-          emptyEl.className = "movies-empty"
-          emptyEl.textContent = "No matches"
-          grid.appendChild(emptyEl)
-        }
-      } else {
-        emptyEl?.remove()
-      }
-
-      if (resultCount) {
-        resultCount.textContent = `${movies.length} films`
-      }
-      if (resultAnnouncement) {
-        window.clearTimeout(announceCountTimeout)
-        announceCountTimeout = window.setTimeout(() => {
-          if (resultAnnouncement) resultAnnouncement.textContent = `${movies.length} films`
-        }, 250)
-      }
-
-      if (!firstPassDone) {
-        firstPassDone = true
-        if (controls) controls.hidden = false
-        delete document.documentElement.dataset.moviesPending
-      }
-    })
-
     window.history.replaceState({}, "", buildMoviesPageUrl(state, {}))
-    updateUI()
+    syncControls()
+    if (bar?.hidden) {
+      bar.hidden = false
+      delete document.documentElement.dataset.moviesPending
+    }
   }
 
-  recToggle?.addEventListener("click", () => {
-    const isRec = !state.filters.isRecommendation
-    state = {
-      ...state,
-      filters: { ...state.filters, isRecommendation: isRec },
-    }
-    updateList()
+  recToggle.addEventListener("click", () => {
+    state = { ...state, filters: { ...state.filters, isRecommendation: !state.filters.isRecommendation } }
+    update()
   })
 
-  sortBtns.forEach((btn) => {
+  for (const btn of sortBtns) {
     btn.addEventListener("click", () => {
-      const sort = btn.dataset.sort as SortBy
-      state = {
-        ...state,
-        sortOptions: nextSortOptions(state.sortOptions, sort),
-      }
-      updateList()
+      state = { ...state, sortOptions: nextSortOptions(state.sortOptions, btn.dataset.sort as SortBy) }
+      update()
     })
+  }
+
+  input.addEventListener("input", () => {
+    state = { ...state, filters: { ...state.filters, searchQuery: input.value || undefined } }
+    update()
   })
 
-  searchInput?.addEventListener("input", (e) => {
-    state = {
-      ...state,
-      filters: {
-        ...state.filters,
-        searchQuery: (e.target as HTMLInputElement).value || undefined,
-      },
-    }
-    updateList()
+  moreBtn.addEventListener("click", () => {
+    const first = appendPage()
+    // The button hides after the last page; keep keyboard focus in the list.
+    if (moreBtn.hidden) first?.focus()
   })
 
-  updateList()
+  update()
 }

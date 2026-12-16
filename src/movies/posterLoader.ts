@@ -52,7 +52,8 @@ function loadPoster(imdbId: string, img: HTMLImageElement): Promise<void> {
 }
 
 export function initPosterLoader(root: ParentNode = document): void {
-  const posters = root.querySelectorAll<HTMLImageElement>("[data-poster-imdb]")
+  // Bound posters are skipped so the list can call this again after appending a page.
+  const posters = root.querySelectorAll<HTMLImageElement>("[data-poster-imdb]:not([data-poster-bound])")
   if (posters.length === 0) return
 
   const observer = new IntersectionObserver((entries, obs) => {
@@ -65,5 +66,8 @@ export function initPosterLoader(root: ParentNode = document): void {
     })
   })
 
-  posters.forEach((poster) => observer.observe(poster))
+  posters.forEach((poster) => {
+    poster.dataset.posterBound = ""
+    observer.observe(poster)
+  })
 }

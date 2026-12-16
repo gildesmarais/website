@@ -1,73 +1,42 @@
 ---
-import { recommendationChrome, type SortBy, type SortDir } from "../../movies"
+import type { SortBy } from "../../movies"
 
 export interface Props {
-  searchQuery: string
-  isRecommendation: boolean
-  sortBy: SortBy
-  sortDir: SortDir
-  resultCount: number
+  total: number
+  shown: number
 }
 
-const { searchQuery, isRecommendation, sortBy, sortDir, resultCount } = Astro.props
+const { total, shown } = Astro.props
 
-const { stateLabel, ariaLabel, title: recommendationTitle } = recommendationChrome(isRecommendation)
-
-const sortKeys = [
-  { key: "yourRating" as const, label: "My Rating" },
-  { key: "title" as const, label: "Title" },
-  { key: "year" as const, label: "Year" },
-  { key: "runtimeMins" as const, label: "Runtime" },
+const sortKeys: { key: Exclude<SortBy, "default" | "imdbRating">; label: string }[] = [
+  { key: "yourRating", label: "My rating" },
+  { key: "title", label: "Title" },
+  { key: "year", label: "Year" },
+  { key: "runtimeMins", label: "Runtime" },
 ]
 ---
 
-<!-- Movie controls (hidden until initMovieList; no-JS gets the full list) -->
-<div class="movie-controls" hidden>
-  <div class="controls-group">
-    <button
-      type="button"
-      id="recommendationToggle"
-      class={`btn recommendation-toggle ${isRecommendation ? "active" : ""}`}
-      aria-pressed={isRecommendation}
-      aria-label={ariaLabel}
-      title={recommendationTitle}
-    >
-      <span class="recommendation-icon" aria-hidden="true">
-        ★
-      </span>
+<!-- Hidden until initMovieList runs; without JS the page is the first page of the catalog. -->
+<div class="movie-bar" role="search" hidden>
+  <button type="button" class="chip" id="recommendationToggle" aria-pressed="false">
+    Recommended
+  </button>
+  {sortKeys.map(({ key, label }) => (
+    <button type="button" class="chip" data-sort={key} aria-pressed="false">
+      {label}
+      <span class="sort-dir" />
     </button>
-    <div class="recommendation-state">
-      <span id="recommendationStateLabel" class="recommendation-state-label">
-        {stateLabel}
-      </span>
-      <span id="movieResultCount" class="recommendation-state-count">
-        {resultCount} films
-      </span>
-      <span id="movieResultAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true">
-        {resultCount} films
-      </span>
-    </div>
-
-    <div class="sort-group">
-      {sortKeys.map(({ key, label }) => {
-        const isActive = sortBy === key
-
-        return (
-          <button type="button" class={`btn sort-btn ${isActive ? "active" : ""}`} data-sort={key}>
-            {label} <span class="sort-icon">{isActive ? (sortDir === "asc" ? "▲" : "▼") : ""}</span>
-          </button>
-        )
-      })}
-    </div>
-  </div>
-
-  <div class="search-form">
-    <input
-      id="movieFilter"
-      type="search"
-      placeholder="Filter…"
-      value={searchQuery}
-      class="movie-search-input"
-    />
-  </div>
+  ))}
+  <input
+    id="movieFilter"
+    type="search"
+    class="input"
+    placeholder="Filter…"
+    aria-label="Filter films"
+    autocomplete="off"
+  />
+  <p class="movie-count" id="movieResultCount">
+    showing {shown} of {total}
+  </p>
+  <span id="movieResultAnnouncement" class="sr-only" aria-live="polite" aria-atomic="true"></span>
 </div>

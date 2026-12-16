@@ -1,25 +1,22 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro"
-import Hero from "../../components/Hero.astro"
 import MovieCard from "../../components/movies/MovieCard.astro"
 import MovieFilters from "../../components/movies/MovieFilters.astro"
-import MoviePoster from "../../components/movies/MoviePoster.astro"
-import { getMovieCache, toCatalogEntry } from "../../movies"
+import { MOVIE_PAGE_SIZE, getMovieCache, toCatalogEntry } from "../../movies"
 import { externalRel } from "../../utils/linkRel"
 
-// Get centralized movie data
 const { movies, recommendationsSet } = getMovieCache()
 
-// Validate data integrity
 if (!Array.isArray(movies) || movies.length === 0) {
   throw new Error("Invalid or empty movies data")
 }
 
-const title = "Movie Ratings"
+const title = "Movies"
 const description = "Personal movie ratings and recommendations. Explore films worth watching."
 
 const catalog = movies.map(toCatalogEntry)
 const recommendationIds = [...recommendationsSet]
+const firstPage = movies.slice(0, MOVIE_PAGE_SIZE)
 ---
 
 <BaseLayout title={title} description={description} bootPosterLoader>
@@ -32,44 +29,52 @@ const recommendationIds = [...recommendationsSet]
     id="movie-catalog"
     set:html={JSON.stringify({ catalog, recommendations: recommendationIds })}
   />
-  <section>
-    <Hero title={title} description={description}>
-      <p>
-        Prefer the short list? See <a href="/movies/recommendations">ranked recommendations</a> with notes.
-      </p>
-    </Hero>
+  <header class="movie-head">
+    <h1>{title}</h1>
+    <p class="lead">
+      My ratings, {movies.length} films. Prefer the short list? See the{" "}
+      <a href="/movies/recommendations">ranked recommendations</a> with notes.
+    </p>
+  </header>
 
-    <MovieFilters
-      searchQuery=""
-      isRecommendation={false}
-      sortBy="default"
-      sortDir="asc"
-      resultCount={movies.length}
-    />
-    <div class="recommendations-grid">
-      {movies.map((movie) => {
-        const isRecommendation = recommendationsSet.has(movie.const)
-        return (
-          <MovieCard
-            imdbId={movie.const}
-            title={movie.title}
-            year={movie.year}
-            yourRating={movie.your_rating}
-            isRecommendation={isRecommendation}
-          >
-            <MoviePoster slot="poster" imdbId={movie.const} />
-          </MovieCard>
-        )
-      })}
-    </div>
+  <section class="movie-list" aria-label="Rated films">
+    <MovieFilters total={movies.length} shown={firstPage.length} />
+    <ul class="poster-grid" id="movieGrid">
+      {firstPage.map((movie) => (
+        <MovieCard
+          imdbId={movie.const}
+          title={movie.title}
+          year={movie.year}
+          yourRating={movie.your_rating}
+        />
+      ))}
+    </ul>
+    <template id="movie-card-template">
+      <MovieCard imdbId="" title="" year={0} yourRating={0} />
+    </template>
+    <p class="movie-count" id="movieEmpty" hidden>
+      No matches
+    </p>
+    <p class="movie-more">
+      <button type="button" class="btn" id="movieMore" hidden>
+        Show more
+      </button>
+    </p>
+    <noscript>
+      <p class="movie-count">
+        Showing {firstPage.length} of {movies.length}. Paging, sorting and filtering need JavaScript; the
+        <a href="/movies/recommendations">ranked recommendations</a> list is plain HTML.
+      </p>
+    </noscript>
   </section>
-  <aside class="micro">
-    Thank you to the{" "}
+
+  <p class="micro">
+    Posters via the{" "}
     <a href="https://www.omdbapi.com/" target="_blank" rel={externalRel()}>
-      OMDb API for providing the movie posters
-    </a>{" "}
-    used in this page. 🧡
-  </aside>
+      OMDb API
+    </a>
+    .
+  </p>
 </BaseLayout>
 
 <script>

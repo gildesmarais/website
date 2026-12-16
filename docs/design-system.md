@@ -19,14 +19,14 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 
 ## Surfaces
 
-| Surface                      | Grammar                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns |
-| Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                         |
-| Projects                     | Index rows, then full sections                                                                 |
-| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 760px                                  |
-| Movies                       | Dense poster grid (2 columns on phones, 5 to 6 on desktop), 60 shown then "Show more"          |
-| Contact, About, Imprint, 404 | Page head plus prose                                                                           |
+| Surface                      | Grammar                                                                                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns                                                                                                            |
+| Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                                                                                                                                    |
+| Projects                     | Index rows, then full sections                                                                                                                                                                            |
+| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 760px                                                                                                                                             |
+| Movies                       | Dense poster grid (2 columns on phones, then 3 / 5 / 6 at 576 / 768 / 1024), 60 shown then "Show more"; filter bar of chips and one input; detail is facts first with a small poster, links as quiet Mono |
+| Contact, About, Imprint, 404 | Page head plus prose                                                                                                                                                                                      |
 
 Slices S3 to S6 restyle these onto the frame; until then a page may carry its old layout on the new tokens.
 
@@ -68,7 +68,7 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 **Shape and motion:** radius 0; `--stroke` 1px, `--stroke-strong` 2px; `--ring`, `--ring-offset`; `--motion` 150ms; `--transition-ui` is the one transition shorthand.
 
-**Breakpoints:** 576 / 768 / 1024 / 1280 / 1536, plus the movie-grid steps 1200 and 380. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
+**Breakpoints:** 576 / 768 / 1024 / 1280 / 1536. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
 
 **Component geometry** (`--size-*`, poster and modal sizes) is for fixed-size parts such as controls, posters and the skills matrix. It is not a second spacing scale.
 
@@ -81,6 +81,8 @@ At most about 25 classes. A new class needs a manifest entry first.
 A class lands with the slice that first uses it. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
 
 ## Variant discipline
+
+- Classes used by one surface carry its prefix and live in that surface's partial: `movie-*` and `modal-*` in `07-movies.css`.
 
 - One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
 - State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.
