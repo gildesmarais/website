@@ -36,7 +36,7 @@ Slices S3 to S6 restyle these onto the frame; until then a page may carry its ol
 - Targets are at least 24px everywhere and 44px for controls.
 - Text meets 4.5:1 and UI boundaries meet 3:1; `check-layout` runs axe and fails on serious or critical violations.
 - Values come from tokens only: one space scale, one type scale, radius 0. Stylelint rejects raw units and colours outside `01-tokens.css`.
-- Motion is colour and opacity at `--motion` (150ms) and is off under reduced motion. No transforms, shadows, blur, grain, vignette, shimmer or glow.
+- Motion is colour and opacity at `--motion` (150ms) and is off under reduced motion. No transforms, shadows, blur, grain, vignette, shimmer or glow. The one transform is `scaleX` on the 2px progress bar (`04-layout.css`), which the compositor can scroll-drive; `visual-guardrails` rejects every other `transform`, plus `text-shadow`, `filter`, blend modes and gradients (a `mask-image` edge fade on a scrolling row is allowed). The skip link hides by `top`, not by transform.
 - Fonts are Plex Sans 400, 400 italic, 700 and Plex Mono 400. Headings never fake bold italic or bold Mono.
 
 ## Mono role
@@ -93,11 +93,19 @@ Code blocks keep the Shiki theme `github-dark-high-contrast` as the one syntax e
 ## Do not introduce
 
 - ad hoc colours, or values off the scales
-- shadows, glows, blur, gradients behind text, grain, vignette, shimmer
+- shadows, text-shadow, glows, blur, filters, blend modes, gradients, grain, vignette, shimmer
 - tracked caps, uppercase labels
 - a second type family or extra font weights
 - fixed or sticky chrome other than the progress bar and back-to-top
 
+## Print and utility surfaces
+
+- **Print** is black ink on white: `01-tokens.css` remaps the tokens under `@media print` (`color-scheme: light`, accent to black), and `06-print.css` hides the skip link, header, footer, progress bar, back-to-top and TOC, and appends `(url)` in Mono after external and `mailto:` links.
+- **Imprint** is the Hero plus prose. `.human-only` holds the rot18 text; the mechanism is the data attribute and the inline script. The class is `user-select: none` and no ligatures, with no texture: the protection is the encoded DOM, so the text stays legible.
+- **404** is the Hero plus a list of paths: `/contact` first, then `/blog` and `/`.
+- **RSS stylesheet** (`public/rss-styles.xsl`) uses the ember palette as literal values, because it is a standalone document, and Plex from `public/fonts/` (same origin, which the CSP `font-src 'self'` allows).
+- **OG image** (`scripts/gen-og-image.mjs`) draws the site frame in Plex Sans 700 and Plex Mono 400 on the ember palette. Theme colour and manifest background are `#0e0c0a`. Favicons and the touch icon keep the logo on near-black.
+
 ## Open
 
-Pending decisions for S6 and the clean pass: the imprint `.human-only` anti-scrape texture and the remaining `transform` uses (skip link, progress bar, scroll-driven reveals).
+Pending for the clean pass: the `rotate(90deg)` in `about.astro` (S3 owns the file; `visual-guardrails` allows it until then, delete that allowance with the rotate).
