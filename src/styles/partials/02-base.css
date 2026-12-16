@@ -100,6 +100,11 @@ body > main {
   padding-block: var(--space-32);
 }
 
+/* Author display rules (.btn, buttons) would otherwise beat the UA [hidden] rule. */
+[hidden] {
+  display: none !important;
+}
+
 img,
 video {
   max-width: 100%;

@@ -123,6 +123,14 @@ try {
       if (overflow > 0 && !scoped(route, "overflow"))
         fail(route, width, `horizontal overflow of ${overflow}px`)
 
+      // 1b. An element with [hidden] never renders (display rules must not override it).
+      const shownHidden = await page.evaluate(() =>
+        [...document.querySelectorAll("[hidden]")]
+          .filter((el) => el.getClientRects().length > 0)
+          .map((el) => `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}`),
+      )
+      if (shownHidden.length > 0) fail(route, width, `[hidden] element rendered: ${shownHidden.join(", ")}`)
+
       // 2. Nothing fixed over content beyond the allowed set.
       const fixed = await page.evaluate(
         ({ allowed, modal }) =>

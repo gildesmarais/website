@@ -7,10 +7,12 @@ import {
   nextSortOptions,
   parseUrlParams,
   processMovies,
-  recommendationChrome,
+  pageOfMovies,
+  MOVIE_PAGE_SIZE,
   sortMovies,
   toCatalogEntry,
   type Movie,
+  type MovieCatalogEntry,
   type RecommendedMoviesSource,
 } from "./query"
 
@@ -57,22 +59,6 @@ describe("defaultSortDir / nextSortOptions", () => {
     expect(nextSortOptions({ sortBy: "yourRating", sortDir: "desc" }, "yourRating")).toEqual({
       sortBy: "yourRating",
       sortDir: "asc",
-    })
-  })
-})
-
-describe("recommendationChrome", () => {
-  it("pairs state label with the action aria label", () => {
-    expect(recommendationChrome(false)).toEqual({
-      stateLabel: "All movies",
-      ariaLabel: "Show only recommended movies",
-      title: "Show only recommended movies",
-    })
-
-    expect(recommendationChrome(true)).toEqual({
-      stateLabel: "Recommended",
-      ariaLabel: "Show all movies",
-      title: "Show all movies",
     })
   })
 })
@@ -301,5 +287,29 @@ describe("listRecommendedMovies", () => {
     const result = listRecommendedMovies(source, { limit: 2 })
     expect(result.map((entry) => entry.movie.const)).toEqual(["tt1", "tt2"])
     expect(result[0].note).toBeUndefined()
+  })
+})
+
+describe("pageOfMovies", () => {
+  const rows = Array.from({ length: 130 }, (_, i) => ({ const: `tt${i}` })) as MovieCatalogEntry[]
+
+  it("returns the first page, then the next, with the count still hidden", () => {
+    const first = pageOfMovies(rows, 0)
+    expect(first.items).toHaveLength(MOVIE_PAGE_SIZE)
+    expect(first.shown).toBe(60)
+    expect(first.remaining).toBe(70)
+
+    const second = pageOfMovies(rows, first.shown)
+    expect(second.items[0]?.const).toBe("tt60")
+    expect(second.remaining).toBe(10)
+
+    const last = pageOfMovies(rows, second.shown)
+    expect(last.items).toHaveLength(10)
+    expect(last.shown).toBe(130)
+    expect(last.remaining).toBe(0)
+  })
+
+  it("handles an empty result", () => {
+    expect(pageOfMovies([], 0)).toEqual({ items: [], shown: 0, remaining: 0 })
   })
 })
