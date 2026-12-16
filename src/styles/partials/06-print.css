@@ -21,7 +21,7 @@
     margin: 0;
     padding: 0;
     background: none;
-    color: var(--ui-contrast-inverse);
+    color: var(--on-accent);
   }
 
   main {
@@ -41,10 +41,5 @@
   h5,
   h6 {
     break-after: avoid-page;
-  }
-
-  body::before,
-  body::after {
-    display: none !important;
   }
 }

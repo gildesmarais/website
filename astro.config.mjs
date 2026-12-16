@@ -20,6 +20,8 @@ export default defineConfig({
       filter: (page) => isIndexable(new URL(page).pathname),
     }),
   ],
+  // Contrast-safe token colours; the block background comes from --surface (05-content.css).
+  markdown: { shikiConfig: { theme: "github-dark-high-contrast" } },
   output: "static",
   adapter: vercel({
     // Posters are proxied via /_vercel/image so visitors never contact the OMDb image host.

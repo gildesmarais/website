@@ -89,7 +89,7 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
 ---
 
 <!doctype html>
-<html lang={language || "en"} data-theme="dark">
+<html lang={language || "en"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -188,18 +188,18 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         }
       })()
     </script>
-    <header id="top" class="container">
+    <header id="top" class="layout-page">
       <Navigation />
     </header>
 
-    <main id="main-content" class="container">
+    <main id="main-content" class="layout-page">
       <slot />
     </main>
 
     <BackToTop />
 
     <footer>
-      <section class="container">
+      <section class="layout-page">
         <small class="secondary">
           <span>
             &copy; {site.copyrightYear} {site.name}. All content is licensed under a{" "}
@@ -255,16 +255,6 @@ const showScrollProgress = path === "/resume" || path === "/resume/" || path.sta
         console.log("%cYou care how things are built. So do I — identity, platform, reliability.", sub)
         console.log("%c→ Contact: %s", strong, contactUrl)
       })()
-    </script>
-    <script>
-      function adjustBottomPadding() {
-        const mainContent = document.getElementById("main-content")
-        if (!mainContent) return
-        const longEnough = document.documentElement.scrollHeight > window.innerHeight
-        mainContent.style.paddingBottom = longEnough ? "var(--main-bottom-pad)" : "0"
-      }
-      adjustBottomPadding()
-      window.addEventListener("resize", adjustBottomPadding)
     </script>
     {bootPosterLoader && <script>
       import { initPosterLoader } from "../movies"

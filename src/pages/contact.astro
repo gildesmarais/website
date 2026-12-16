@@ -44,7 +44,7 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
     <p class="micro">I use your details only to reply. No lists, no marketing.</p>
 
     <div class="contact-actions" data-email={emailEncoded} data-mailto={mailtoEncoded}>
-      <button type="button" class="minimal-btn" data-action="launch-email">
+      <button type="button" class="btn" data-action="launch-email">
         Email Gil
       </button>
       <button type="button" class="secondary" data-action="copy-email">
@@ -135,22 +135,22 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
 
   #devtools:target {
     display: block;
-    margin-block: var(--ui-spacing);
-    padding: var(--ui-spacing);
-    border: var(--ui-stroke) solid var(--ui-primary);
+    margin-block: var(--space-16);
+    padding: var(--space-16);
+    border: var(--stroke-strong) solid var(--accent);
   }
 
   .contact-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-xs);
-    margin-block: var(--space-md) var(--space-lg);
+    gap: var(--space-8);
+    margin-block: var(--space-16) var(--space-24);
   }
 
   .contact-actions .secondary {
     background: transparent;
-    border: var(--ui-stroke-thin) solid var(--ui-muted-border-color);
+    border: var(--stroke) solid var(--line);
   }
 
   #email-feedback {

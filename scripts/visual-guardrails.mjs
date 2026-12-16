@@ -1,59 +1,154 @@
+// Asserts the design manifest (docs/design-system.md) against the source tree.
+// Fix the page or the manifest, never the check: a loosened rule is a design change.
 import fs from "node:fs"
+import path from "node:path"
 
-const cssPath = new URL("../src/styles/global.css", import.meta.url)
-const globalCss = fs.readFileSync(cssPath, "utf8")
+const root = new URL("..", import.meta.url).pathname
+const errors = []
+const fail = (message) => errors.push(message)
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8")
 
-const importPaths = [...globalCss.matchAll(/@import\s+(?:url\()?["']([^"']+)["']\)?;/g)].map((m) => m[1])
-if (importPaths.length !== 7) {
-  console.error(`Expected 7 global CSS imports, found ${importPaths.length}`)
-  process.exit(1)
-}
-
-const css = importPaths
-  .map((relativePath) => {
-    const path = new URL(`../src/styles/${relativePath.replace(/^\.\//, "")}`, import.meta.url)
-    if (!fs.existsSync(path)) {
-      console.error(`Missing imported stylesheet: ${relativePath}`)
-      process.exit(1)
-    }
-    return fs.readFileSync(path, "utf8")
-  })
-  .join("\n")
-
-const requiredSnippets = [
-  "--ui-font-size: 100%",
-  "@media (width >= 576px)",
-  "--font-size-root-sm: 106.25%",
-  "@media (width >= 1536px)",
-  "--font-size-root-2xl: 131.25%",
-  "a:visited",
-  "color: var(--ui-primary)",
-  "a:hover",
-  "color: var(--ui-primary-hover)",
-  "main a",
-  "--underline-thick: 3px",
-  "text-decoration-thickness: var(--underline-thick)",
-  "h1 {",
-  "--text-3xl: 2rem",
-  "font-size: var(--text-3xl)",
-  "h2 {",
-  "--text-2xl: 1.75rem",
-  "font-size: var(--text-2xl)",
-]
-
-const missing = requiredSnippets.filter((snippet) => {
-  if (Array.isArray(snippet)) {
-    return !snippet.some((option) => css.includes(option))
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+    const rel = path.join(dir, entry.name)
+    if (entry.isDirectory()) walk(rel, out)
+    else out.push(rel)
   }
-  return !css.includes(snippet)
-})
-if (missing.length > 0) {
-  console.error("Visual guardrail check failed. Missing CSS primitives:")
-  missing.forEach((snippet) => {
-    const label = Array.isArray(snippet) ? snippet.join(" | ") : snippet
-    console.error(`- ${label}`)
-  })
-  process.exit(1)
+  return out
 }
 
-console.log("Visual guardrails passed: typography/link primitives are present.")
+// CSS surfaces: partials plus the <style> blocks and style="" attributes of Astro files.
+const TOKENS = "src/styles/partials/01-tokens.css"
+const globalCss = read("src/styles/global.css")
+const imports = [...globalCss.matchAll(/@import\s+(?:url\()?["']([^"']+)["']\)?;/g)].map((m) => m[1])
+if (imports.length !== 7) fail(`Expected 7 global CSS imports, found ${imports.length}`)
+for (const rel of imports) {
+  if (!fs.existsSync(path.join(root, "src/styles", rel))) fail(`Missing imported stylesheet: ${rel}`)
+}
+
+const cssSources = []
+for (const file of walk("src")) {
+  if (file.endsWith(".css")) {
+    cssSources.push({ file, css: read(file) })
+  } else if (file.endsWith(".astro")) {
+    const src = read(file)
+    const blocks = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1])
+    const attrs = [...src.matchAll(/\sstyle="([^"]*)"/g)].map((m) => m[1])
+    const css = [...blocks, ...attrs].join("\n")
+    if (css) cssSources.push({ file, css })
+  }
+}
+const withoutTokens = cssSources.filter(({ file }) => file !== TOKENS)
+
+// 1. Tokens: the palette, the ring and the root scale are fixed values.
+// Stylelint may shorten #ff8800 to #f80; compare long forms.
+const tokens = read(TOKENS).replace(/#([0-9a-f])([0-9a-f])([0-9a-f])\b/gi, "#$1$1$2$2$3$3")
+const required = [
+  "--bg: #0e0c0a",
+  "--surface: #171310",
+  "--surface-2: #241e1a",
+  "--text: #f7f0eb",
+  "--muted: #b3a69c",
+  "--ctl: #72665e",
+  "--line: #2e2621",
+  "--accent: #ff8800",
+  "--accent-hover: #ffa640",
+  "--on-accent: #0e0c0a",
+  "--ring-width: 2px",
+  "--ring-offset: 2px",
+  "--motion: 150ms",
+]
+for (const snippet of required) if (!tokens.includes(snippet)) fail(`${TOKENS}: missing "${snippet}"`)
+for (const px of [4, 8, 12, 16, 24, 32, 48, 64, 96]) {
+  if (!new RegExp(`--space-${px}:`).test(tokens)) fail(`${TOKENS}: missing --space-${px}`)
+}
+if (
+  !/@media \(width >= 1536px\)\s*{\s*html\s*{\s*font-size: 112\.5%/.test(
+    read("src/styles/partials/02-base.css"),
+  )
+) {
+  fail("02-base.css: root must scale to 112.5% at 1536")
+}
+if (!/prefers-reduced-motion: reduce\)\s*{\s*:root\s*{\s*--motion: 0s/.test(tokens)) {
+  fail(`${TOKENS}: --motion must be 0s under reduced motion`)
+}
+
+// 2. Removed tokens, effects and names must not return.
+const removed = [
+  [/--brand-/, "--brand-* tokens"],
+  [/--ui-/, "--ui-* tokens"],
+  [/--accent-a\d|--accent-shimmer|--accent-rail|--accent-size/, "accent alpha ladder / shimmer / rail"],
+  [/shimmer|grain|vignette|noise|glow/i, "grain / vignette / shimmer / noise / glow"],
+  [
+    /--blur-|backdrop-filter|--lift-|--shadow-|--press-shift|--stagger/,
+    "blur / lift / shadow / stagger effects",
+  ],
+  [/box-shadow/, "box-shadow"],
+  [/font-size-root|131\.25%/, "the five-step root ladder"],
+  [/data-theme|\[data-corners\]|data-corners/, "theme switch / corner bracket"],
+]
+for (const { file, css } of cssSources) {
+  for (const [pattern, label] of removed) if (pattern.test(css)) fail(`${file}: ${label} must not return`)
+}
+
+// 3. Colour lives in tokens only.
+for (const { file, css } of withoutTokens) {
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  if (/#[0-9a-f]{3,8}\b/i.test(stripped.replace(/url\([^)]*\)/g, "")))
+    fail(`${file}: hex colour outside ${TOKENS}`)
+  if (/\b(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\(/i.test(stripped))
+    fail(`${file}: colour function outside ${TOKENS}`)
+}
+
+// 4. Radius 0, one focus ring, colour-and-opacity motion, no tracked caps.
+for (const { file, css } of cssSources) {
+  for (const m of css.matchAll(/border(?:-[a-z]+){0,2}-radius:\s*([^;}]+)/g)) {
+    if (m[1].trim() !== "0") fail(`${file}: border-radius must be 0, found "${m[1].trim()}"`)
+  }
+  for (const m of css.matchAll(/(?<![-\w])outline:\s*([^;}]+)/g)) {
+    if (m[1].trim() !== "var(--ring)") fail(`${file}: outline must be var(--ring), found "${m[1].trim()}"`)
+  }
+  for (const m of css.matchAll(/outline-offset:\s*([^;}]+)/g)) {
+    if (!/^(var\(--ring-offset\)|0)$/.test(m[1].trim()))
+      fail(`${file}: outline-offset must be var(--ring-offset)`)
+  }
+  for (const m of css.matchAll(/transition(?:-property)?:\s*([^;}]+)/g)) {
+    if (/transform|box-shadow|filter|width|height|margin|top|left|right|bottom|\ball\b/.test(m[1])) {
+      fail(`${file}: transitions animate colour and opacity only, found "${m[1].trim().slice(0, 60)}"`)
+    }
+    if (/\d(ms|s)\b/.test(m[1]) && file !== TOKENS) fail(`${file}: transition durations come from --motion`)
+  }
+  if (/text-transform:\s*uppercase/.test(css)) fail(`${file}: labels are sentence case, no uppercase`)
+}
+if (!/outline:\s*var\(--ring\)/.test(read("src/styles/partials/03-typography.css"))) {
+  fail("03-typography.css: focus-visible must use var(--ring)")
+}
+
+// 5. Fonts: Plex Sans 400, 400 italic, 700 and Plex Mono 400 only.
+const allowedFonts = [
+  "@fontsource/ibm-plex-sans/latin-400.css",
+  "@fontsource/ibm-plex-sans/latin-400-italic.css",
+  "@fontsource/ibm-plex-sans/latin-700.css",
+  "@fontsource/ibm-plex-mono/latin-400.css",
+]
+const layout = read("src/layouts/BaseLayout.astro")
+const fontCss = [...layout.matchAll(/import "(@fontsource\/[^"]+\.css)"/g)].map((m) => m[1])
+if (fontCss.sort().join() !== [...allowedFonts].sort().join())
+  fail(`BaseLayout font imports must be exactly ${allowedFonts.join(", ")}`)
+for (const { file, css } of cssSources) if (/@font-face/.test(css)) fail(`${file}: no extra @font-face`)
+for (const file of walk("src")) {
+  if (!/\.(astro|css|ts)$/.test(file)) continue
+  const hit = read(file).match(
+    /@fontsource\/[^"']*?(?:latin-(?:100|200|300|500|600|800|900)|latin-ext|mono\/[^"']*italic)[^"']*/,
+  )
+  if (hit) fail(`${file}: font file outside the allowed faces: ${hit[0]}`)
+}
+
+if (errors.length > 0) {
+  console.error("Visual guardrail check failed:")
+  for (const message of errors) console.error(`- ${message}`)
+  process.exit(1)
+}
+console.log(
+  "Visual guardrails passed: manifest tokens, removed effects, colour, radius, ring, motion and fonts hold.",
+)

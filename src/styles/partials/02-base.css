@@ -5,13 +5,9 @@
 }
 
 html {
-  font-size: var(--ui-font-size);
+  font-size: 100%;
   scroll-behavior: smooth;
-
-  --scrollbar-thumb: var(--brand-accent);
-  --scrollbar-track: var(--brand-bg);
-
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-color: var(--accent) var(--bg);
   scrollbar-width: thin;
 }
 
@@ -26,11 +22,11 @@ html:active-view-transition {
   }
 
   html::-webkit-scrollbar-thumb {
-    background: var(--scrollbar-thumb);
+    background: var(--accent);
   }
 
   html::-webkit-scrollbar-track {
-    background: var(--scrollbar-track);
+    background: var(--bg);
   }
 }
 
@@ -40,11 +36,11 @@ html:active-view-transition {
   }
 
   ::view-transition-old(root) {
-    animation: var(--ui-motion) var(--ui-ease) both fade-out;
+    animation: var(--motion) both fade-out;
   }
 
   ::view-transition-new(root) {
-    animation: var(--ui-motion) var(--ui-ease) both fade-in;
+    animation: var(--motion) both fade-in;
   }
 }
 
@@ -66,38 +62,14 @@ html:active-view-transition {
   }
 }
 
-@media (width >= 576px) {
-  :root {
-    --ui-font-size: var(--font-size-root-sm);
-  }
-}
-
-@media (width >= 768px) {
-  :root {
-    --ui-font-size: var(--font-size-root-md);
-  }
-}
-
-@media (width >= 1024px) {
-  :root {
-    --ui-font-size: var(--font-size-root-lg);
-  }
-}
-
-@media (width >= 1280px) {
-  :root {
-    --ui-font-size: var(--font-size-root-xl);
-  }
-}
-
 @media (width >= 1536px) {
-  :root {
-    --ui-font-size: var(--font-size-root-2xl);
+  html {
+    font-size: 112.5%;
   }
 }
 
 :target {
-  scroll-margin-top: var(--scroll-offset);
+  scroll-margin-top: var(--space-16);
 }
 
 body {
@@ -107,32 +79,16 @@ body {
   width: 100%;
   margin: 0;
   font-family: var(--font-sans);
+  font-size: var(--text-body);
   font-weight: 400;
-  line-height: var(--ui-line-height);
-  background: var(--ui-background-color);
-  color: var(--ui-color);
+  line-height: var(--leading-body);
+  background: var(--bg);
+  color: var(--text);
 }
 
-/* Industrial grain + corner vignette (atmosphere; keeps under reduced-motion) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: var(--z-grain);
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: var(--size-grain-tile) var(--size-grain-tile);
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: var(--z-vignette);
-  background: radial-gradient(ellipse at center, transparent 55%, var(--inset-shade) 100%);
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 main {
@@ -141,12 +97,7 @@ main {
 
 body > main {
   flex: 1 0 auto;
-}
-
-body > header,
-body > main,
-body > footer {
-  padding-block: clamp(var(--space-lg), 3vw, var(--space-xxl));
+  padding-block: var(--space-32);
 }
 
 img,
@@ -157,10 +108,10 @@ video {
 
 .sr-only {
   position: absolute;
-  width: var(--ui-stroke-thin);
-  height: var(--ui-stroke-thin);
+  width: var(--stroke);
+  height: var(--stroke);
   padding: 0;
-  margin: calc(-1 * var(--ui-stroke-thin));
+  margin: calc(-1 * var(--stroke));
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -169,12 +120,16 @@ video {
 
 .skip-link {
   position: absolute;
-  left: var(--space-sm);
-  top: var(--space-sm);
-  z-index: 100;
-  padding: var(--space-xs) var(--space-sm);
-  background: var(--brand-accent);
-  color: var(--ui-contrast-inverse);
+  left: var(--space-12);
+  top: var(--space-12);
+  z-index: var(--z-modal);
+  padding: var(--space-8) var(--space-12);
+  border: var(--stroke) solid var(--accent);
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  text-decoration: none;
   transform: translateY(-200%);
 }
 

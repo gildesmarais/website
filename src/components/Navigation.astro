@@ -36,7 +36,7 @@ const pathname = Astro.url.pathname
           height="28"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="var(--brand-accent)"
+          stroke="var(--accent)"
           stroke-width="3"
           stroke-linecap="square"
           stroke-linejoin="miter"
@@ -52,7 +52,7 @@ const pathname = Astro.url.pathname
           height="28"
           viewBox="0 0 24 24"
           fill="none"
-          stroke="var(--brand-accent)"
+          stroke="var(--accent)"
           stroke-width="3"
           stroke-linecap="square"
           stroke-linejoin="miter"
@@ -165,9 +165,6 @@ const pathname = Astro.url.pathname
 
         if (isSameDocument) return
 
-        navLinks.forEach((navLink) => navLink.classList.remove("is-loading"))
-        link.classList.add("is-loading")
-
         if (toggleButton && navList && navList.classList.contains("is-open")) {
           setMenuOpen(false)
         }
@@ -177,42 +174,15 @@ const pathname = Astro.url.pathname
 </script>
 
 <style>
-  /* ==========================================================================
-     NAVIGATION COMPONENT STYLES
-     ========================================================================== */
-
-  /* --- CSS Custom Properties --- */
-  :root {
-    --nav-link-padding: var(--space-xs) var(--space-sm);
-    --nav-underline-height: var(--underline-thick);
-    --nav-underline-offset: var(--ui-stroke);
-    --nav-underline-left: var(--space-sm);
-    --nav-underline-width: calc(100% - var(--space-lg));
-    --nav-transition-duration: var(--ui-motion);
-    --nav-transition-easing: var(--ui-ease);
-    --nav-loading-gradient: linear-gradient(
-      100deg,
-      var(--accent-shimmer-a) 0%,
-      var(--accent-shimmer-b) 22%,
-      var(--accent-shimmer-c) 50%,
-      var(--accent-a95) 78%,
-      var(--accent-shimmer-d) 100%
-    );
-  }
-
-  /* --- Base Layout --- */
   #main-nav {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
   }
 
   .nav-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    width: 100%;
-    height: var(--size-control);
+    align-items: center;
   }
 
   .nav-header img {
@@ -223,85 +193,55 @@ const pathname = Astro.url.pathname
   .nav-header-actions {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
+    gap: var(--space-12);
   }
 
-  .nav-header-contact {
+  .nav-header-contact,
+  .nav-link {
     display: inline-flex;
     align-items: center;
-    min-height: var(--size-control);
-    padding: 0 var(--space-sm);
-    color: var(--ui-color);
+    min-height: var(--size-tap-min);
+    padding: 0 var(--space-12);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
     text-decoration: none;
-    font-size: var(--text-md);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    border: var(--ui-stroke) solid transparent;
+  }
+
+  .nav-link::before {
+    content: "/";
+    color: var(--accent);
   }
 
   .nav-header-contact:hover,
-  .nav-header-contact:focus-visible {
-    color: var(--ui-primary-hover);
+  .nav-link:hover,
+  .nav-header-contact[aria-current="page"],
+  .nav-link[aria-current="page"] {
+    color: var(--accent);
   }
 
-  .nav-header-contact[aria-current="page"] {
-    color: var(--ui-active-nav-color);
-    font-weight: 700;
-  }
-
-  .nav-header-contact:focus-visible {
-    outline: var(--ui-stroke) solid var(--brand-accent);
-    outline-offset: var(--ring-offset);
-  }
-
-  /* --- Hamburger Menu Button --- */
   #menu-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: var(--size-control);
     height: var(--size-control);
-    color: var(--brand-accent);
+    justify-content: center;
     padding: 0;
-    flex-shrink: 0;
-    position: relative;
-    z-index: var(--z-sticky);
   }
 
-  /* --- Hamburger Icons --- */
-  #menu-toggle .icon-menu,
-  #menu-toggle .icon-close {
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
-    display: block;
-  }
-
-  #menu-toggle .icon-close {
+  #menu-toggle .icon-close,
+  #menu-toggle[aria-expanded="true"] .icon-menu {
     display: none;
-  }
-
-  #menu-toggle:hover .icon-menu,
-  #menu-toggle:hover .icon-close {
-    stroke: var(--ui-contrast-inverse);
   }
 
   #menu-toggle[aria-expanded="true"] .icon-close {
     display: block;
   }
 
-  #menu-toggle[aria-expanded="true"] .icon-menu {
-    display: none;
-  }
-
-  /* --- Mobile Menu List --- */
   #main-nav-list {
     list-style: none;
-    margin: var(--space-md) 0 0 0;
+    margin: var(--space-16) 0 0;
     padding: 0;
     display: none;
     flex-direction: column;
-    width: 100%;
-    align-items: stretch;
   }
 
   #main-nav-list.is-open {
@@ -316,223 +256,22 @@ const pathname = Astro.url.pathname
     display: none;
   }
 
-  /* ==========================================================================
-     MOBILE STYLES (default)
-     ========================================================================== */
-
-  /* --- Mobile Menu Items --- */
-  .nav-item {
-    margin-bottom: var(--space-xxs);
-    display: flex;
-    align-items: center;
-  }
-
-  /* --- Mobile Link Styles --- */
-  .nav-link {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-height: var(--size-control-sm);
-    padding: var(--space-sm) var(--space-md);
-    color: var(--ui-color);
-    text-decoration: none;
-    font-size: var(--text-md);
-    font-weight: 400;
-    line-height: var(--leading-tight);
-    border-left: var(--ui-stroke) solid transparent;
-    background:
-      linear-gradient(90deg, var(--ui-primary-glow), transparent) left center / 0 100% no-repeat,
-      transparent;
-    transition:
-      color var(--nav-transition-duration) var(--nav-transition-easing),
-      background-size var(--nav-transition-duration) var(--nav-transition-easing),
-      background-color var(--nav-transition-duration) var(--nav-transition-easing),
-      border-color var(--nav-transition-duration) var(--nav-transition-easing);
-  }
-
-  .nav-link:hover {
-    color: var(--ui-primary-hover);
-    background-size:
-      100% 100%,
-      auto;
-    background-color: var(--ui-primary-wash);
-    border-color: var(--ui-primary-border-soft);
-  }
-
-  .nav-link:focus-visible {
-    color: var(--ui-primary-hover);
-    background-size:
-      100% 100%,
-      auto;
-    background-color: var(--ui-primary-wash);
-    border-color: var(--accent-a80);
-    outline: var(--ring-width) solid var(--brand-accent);
-    outline-offset: var(--ring-offset);
-  }
-
-  .nav-link[aria-current="page"] {
-    color: var(--ui-active-nav-color);
-    font-weight: 700;
-    letter-spacing: var(--tracking-snug);
-    border-color: var(--brand-accent);
-    background-size:
-      100% 100%,
-      auto;
-    background-color: var(--ui-primary-wash);
-  }
-
-  .nav-link[aria-current="page"]:hover {
-    background-color: var(--accent-a12);
-  }
-
-  .nav-link.is-loading {
-    color: transparent;
-    background-image:
-      var(--nav-loading-gradient), linear-gradient(90deg, var(--ui-primary-glow), transparent);
-    background-size:
-      220% 100%,
-      100% 100%;
-    background-position:
-      180% 50%,
-      0 0;
-    background-clip: text, padding-box;
-    -webkit-background-clip: text, padding-box;
-    -webkit-text-fill-color: transparent;
-    animation: nav-link-loading var(--motion-loop) linear infinite;
-    border-color: var(--accent-a80);
-    background-color: var(--ui-primary-wash);
-  }
-
   @media (width >= 768px) {
-    /* --- Desktop Layout --- */
     #main-nav {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
     }
 
-    .nav-header {
-      justify-content: flex-start;
-    }
-
-    .nav-header-contact {
-      display: none;
-    }
-
+    .nav-header-contact,
     #menu-toggle {
       display: none;
     }
 
     #main-nav-list {
       display: flex;
-      flex-flow: row nowrap;
-      align-items: center;
-      justify-content: flex-end;
-      width: auto;
+      flex-direction: row;
       margin: 0;
-      white-space: nowrap;
-    }
-
-    /* --- Desktop Menu Items - Complete Override --- */
-    .nav-item {
-      margin: 0;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    /* --- Desktop Link Styles --- */
-    .nav-link {
-      display: inline-block;
-      padding: var(--nav-link-padding);
-      color: var(--ui-color);
-      text-decoration: none;
-      font-size: var(--text-md);
-      font-weight: 400;
-      position: relative;
-      transition:
-        color var(--ui-motion) var(--ui-ease),
-        background var(--ui-motion) var(--ui-ease),
-        transform var(--ui-motion) var(--ui-ease);
-      white-space: nowrap;
-      min-width: fit-content;
-      border-left: 0;
-      background:
-        linear-gradient(90deg, var(--ui-primary-glow), transparent) left bottom / 0 100% no-repeat,
-        transparent;
-    }
-
-    /* --- Desktop Underline Effect --- */
-    .nav-link::after {
-      content: "";
-      position: absolute;
-      left: var(--nav-underline-left);
-      bottom: var(--nav-underline-offset);
-      width: 0;
-      height: var(--nav-underline-height);
-      background: var(--brand-accent);
-      transition: width var(--motion-slow) var(--nav-transition-easing);
-    }
-
-    .nav-link:hover {
-      color: var(--ui-contrast-inverse);
-      background: var(--brand-accent);
-      transform: translateY(var(--press-shift));
-    }
-
-    .nav-link:hover::after {
-      display: none;
-    }
-
-    /* --- Desktop Active Page State --- */
-    .nav-link[aria-current="page"] {
-      color: var(--ui-active-nav-color);
-      background: transparent;
-      font-weight: 700;
-    }
-
-    .nav-link[aria-current="page"]::after {
-      width: var(--nav-underline-width);
-    }
-
-    .nav-link[aria-current="page"]:hover {
-      color: var(--ui-contrast-inverse);
-      background: var(--brand-accent);
-      transform: translateY(var(--press-shift));
-    }
-
-    .nav-link[aria-current="page"]:hover::after {
-      display: none;
-    }
-
-    .nav-link:focus-visible {
-      background: transparent;
-      color: var(--ui-active-nav-color);
-      border-color: transparent;
-    }
-
-    .nav-link.is-loading {
-      background-image: var(--nav-loading-gradient);
-      background-size: 220% 100%;
-      background-position: 180% 50%;
-      background-clip: text;
-      -webkit-background-clip: text;
-      animation: nav-link-loading var(--motion-loop) linear infinite;
-      border-color: transparent;
-      background-color: transparent;
-    }
-  }
-
-  @keyframes nav-link-loading {
-    from {
-      background-position:
-        180% 50%,
-        0 0;
-    }
-
-    to {
-      background-position:
-        -40% 50%,
-        0 0;
     }
   }
 </style>

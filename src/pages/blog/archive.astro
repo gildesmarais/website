@@ -36,7 +36,7 @@ const posts = await getArchivePosts()
 
     <footer>
       <p>
-        <a href="/blog" class="minimal-btn">
+        <a href="/blog" class="btn">
           ⇽ Back to Blog
         </a>
       </p>
@@ -71,9 +71,9 @@ const posts = await getArchivePosts()
   .archive-toolbar {
     display: flex;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--space-8);
     flex-wrap: nowrap;
-    margin: var(--space-sm) 0 var(--space-md);
+    margin: var(--space-12) 0 var(--space-16);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -90,7 +90,7 @@ const posts = await getArchivePosts()
   nav.language-filters {
     display: flex;
     align-items: center;
-    gap: var(--space-xxs);
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     border: 0;
@@ -105,37 +105,35 @@ const posts = await getArchivePosts()
     display: inline-flex;
     align-items: center;
     text-decoration: none;
-    line-height: var(--leading-tight);
-    font-size: var(--text-sm);
+    line-height: var(--leading-heading);
+    font-size: var(--text-small);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    padding: var(--space-xxs) var(--space-xs);
-    border: var(--ui-stroke-thin) solid var(--ui-muted-border-color);
-    color: var(--ui-muted-color);
+    padding: var(--space-4) var(--space-8);
+    border: var(--stroke) solid var(--line);
+    color: var(--muted);
     background: transparent;
   }
 
   .language-filters .filter-link::before {
     content: "[";
-    margin-right: var(--space-hair);
+    margin-right: var(--space-4);
   }
 
   .language-filters .filter-link::after {
     content: "]";
-    margin-left: var(--space-hair);
+    margin-left: var(--space-4);
   }
 
   .language-filters .filter-link:hover {
-    color: var(--ui-color);
-    border-color: var(--brand-accent);
+    color: var(--text);
+    border-color: var(--accent);
   }
 
   .language-filters .filter-link.active,
   .language-filters .filter-link:active {
-    color: var(--ui-contrast-inverse);
-    background: var(--brand-accent);
-    border-color: var(--brand-accent);
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
   }
 
   section > ul {
@@ -143,7 +141,7 @@ const posts = await getArchivePosts()
   }
 
   section > ul > li {
-    margin-bottom: var(--space-xs);
+    margin-bottom: var(--space-8);
   }
 
   section > ul > li:last-child {
@@ -153,7 +151,7 @@ const posts = await getArchivePosts()
   @media (pointer: coarse) {
     .language-filters .filter-link {
       min-height: var(--size-tap-min);
-      padding: var(--space-xs) var(--space-md);
+      padding: var(--space-8) var(--space-16);
     }
   }
 </style>

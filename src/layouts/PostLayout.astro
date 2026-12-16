@@ -42,7 +42,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
   language={language}
   jsonLd={[blogPostingLd]}
 >
-  <article data-corners>
+  <article>
     <div class="width">
       <header>
         <hgroup>
@@ -99,7 +99,7 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
   }
 
   article p + p {
-    margin-top: var(--space-lg); /* roomier long-form paragraph rhythm */
+    margin-top: var(--space-24); /* roomier long-form paragraph rhythm */
   }
 
   article h1,
@@ -108,24 +108,14 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
   article h4,
   article h5,
   article h6 {
-    margin-top: var(--region-space);
-    margin-bottom: var(--heading-space-bottom);
-    line-height: var(--leading-post);
-  }
-
-  article h2,
-  article h3,
-  article h4,
-  article h5,
-  article h6 {
-    border-inline-start: var(--accent-size) solid var(--brand-accent);
-    padding-inline-start: var(--ui-accent-padding);
-    border-radius: 0;
+    margin-top: var(--space-48);
+    margin-bottom: var(--space-16);
+    line-height: var(--leading-heading);
   }
 
   article h1 {
     margin-top: 0;
-    font-size: var(--text-display);
+    font-size: var(--text-h1);
   }
 
   article header time {
@@ -138,32 +128,31 @@ const footerLabel = keepReading.length > 0 ? "Keep reading and projects" : "Proj
   }
 
   :not(pre) > code {
-    background-color: var(--ui-background-color-tertiary);
-    border-radius: var(--ui-border-radius);
+    background-color: var(--surface-2);
     padding: var(--code-inline-pad);
   }
 
   .keep-reading {
-    margin-top: var(--region-space);
-    padding-top: var(--block-space);
-    border-top: var(--ui-stroke-thin) solid var(--ui-border-color);
+    margin-top: var(--space-48);
+    padding-top: var(--space-32);
+    border-top: var(--stroke) dashed var(--line);
   }
 
   .keep-reading-title {
-    margin-bottom: var(--space-sm);
+    margin-bottom: var(--space-12);
   }
 
   .keep-reading ul {
-    margin: 0 0 var(--space-md);
+    margin: 0 0 var(--space-16);
   }
 
   .keep-reading li + li {
-    margin-top: var(--space-xxs);
+    margin-top: var(--space-4);
   }
 
   /* Align with list text (and kicker), not with a separate marker column. */
   .keep-reading-projects {
     margin: 0;
-    padding-inline-start: var(--accent-rail);
+    padding-inline-start: 0;
   }
 </style>

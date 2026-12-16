@@ -64,7 +64,7 @@ const resumeHeadings = [
 
   <!-- Executive Summary -->
   <section aria-labelledby="executive-summary">
-    <h2 id="executive-summary" class="accent section-heading-sticky">
+    <h2 id="executive-summary" class="accent">
       Executive Summary
     </h2>
     {profile.summary.map((paragraph) => {
@@ -85,7 +85,7 @@ const resumeHeadings = [
 
   <!-- Work -->
   <section aria-labelledby="current">
-    <h2 id="current" class="accent section-heading-sticky">
+    <h2 id="current" class="accent">
       Current Work
     </h2>
 
@@ -138,7 +138,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="earlier">
-    <h2 id="earlier" class="accent section-heading-sticky">
+    <h2 id="earlier" class="accent">
       Earlier Work
     </h2>
     <p>
@@ -165,7 +165,7 @@ const resumeHeadings = [
 
   <!-- Capabilities -->
   <section aria-labelledby="capabilities">
-    <h2 id="capabilities" class="accent section-heading-sticky">
+    <h2 id="capabilities" class="accent">
       Capabilities
     </h2>
     <ol>
@@ -177,7 +177,7 @@ const resumeHeadings = [
 
   <!-- Skills -->
   <section aria-labelledby="skills">
-    <h2 id="skills" class="accent section-heading-sticky">
+    <h2 id="skills" class="accent">
       Skills Matrix
     </h2>
     <SkillsMatrix categories={skills} />
@@ -187,7 +187,7 @@ const resumeHeadings = [
 
   <!-- Education & Service -->
   <section aria-labelledby="education">
-    <h2 id="education" class="accent section-heading-sticky">
+    <h2 id="education" class="accent">
       Education
     </h2>
     {profile.education.map((edu) => (
@@ -207,7 +207,7 @@ const resumeHeadings = [
   </section>
 
   <section aria-labelledby="service">
-    <h2 id="service" class="accent section-heading-sticky">
+    <h2 id="service" class="accent">
       Service
     </h2>
     {profile.service.map((svc) => (
@@ -238,10 +238,10 @@ const resumeHeadings = [
 
   p:has(time) {
     letter-spacing: var(--tracking-snug);
-    color: var(--ui-muted-color);
+    color: var(--muted);
   }
 
   #current + section > h3 {
-    margin-bottom: var(--space-xxs);
+    margin-bottom: var(--space-4);
   }
 </style>

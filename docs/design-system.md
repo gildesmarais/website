@@ -1,0 +1,95 @@
+# Design System Manifest
+
+This document is the visual source of truth for the site. If you change the UI, read this first. A UI change that this file does not describe is wrong: update the file in the same change.
+
+`scripts/visual-guardrails.mjs` asserts the rules below against the source, and `scripts/check-layout.mjs` asserts them in a browser. Fix the page, not the check; a loosened check is a design change that needs a manifest edit.
+
+## Visual thesis
+
+Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept dotfiles repo: plain structure, path-like navigation, markdown markers as hierarchy, and orange only where you can act or where you are. Dark only.
+
+## Frame grammar
+
+- **Frame.** The header is in-flow, never sticky: the `[G]` mark with "Gil Desmarais" in Mono on the left, nav paths on the right (`/about`, `/resume`, `/blog`, `/projects`, `/contact`, with an accent `/`). Below 768px the nav folds into one Menu disclosure. Content runs in one 1120px column with a page gutter (16 / 24 / 48 at the 0 / 576 / 768 breakpoints). The footer is in-flow and pinned to the bottom edge on short pages: Contact, LinkedIn, GitHub and RSS on the left, the licence and Imprint & Privacy on the right, in Mono 13 under a dashed rule.
+- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The movie detail modal is its own route and may cover the page.
+- **Hierarchy.** Page h1 is Sans 700. The block cursor after an h1 appears on the home hero and nowhere else. Section h2s carry an accent `##` marker. Labels are Mono, sentence case, with an accent `#` marker; never tracked caps.
+- **Accent budget.** Orange is for links, the primary action outline, the current nav item, markers, the cursor, the focus ring and the progress bar. It never fills a surface behind text. `--on-accent` exists for the text selection only.
+- **Rules.** Dividers are 1px dashed `--line`. Control borders are solid `--ctl`.
+- **Lists.** Lists are real `<ul>` elements with an accent marker. No typed `- ` bullets.
+
+## Surfaces
+
+| Surface                      | Grammar                                                                                        |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns |
+| Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                         |
+| Projects                     | Index rows, then full sections                                                                 |
+| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 760px                                  |
+| Movies                       | Dense poster grid (2 columns on phones, 5 to 6 on desktop), 60 shown then "Show more"          |
+| Contact, About, Imprint, 404 | Page head plus prose                                                                           |
+
+Slices S3 to S6 restyle these onto the frame; until then a page may carry its old layout on the new tokens.
+
+## Non-negotiables
+
+- Every focus indicator is one ring: `outline: var(--ring)` with `outline-offset: var(--ring-offset)` (2px accent, 2px offset). No `outline: none`.
+- Targets are at least 24px everywhere and 44px for controls.
+- Text meets 4.5:1 and UI boundaries meet 3:1; `check-layout` runs axe and fails on serious or critical violations.
+- Values come from tokens only: one space scale, one type scale, radius 0. Stylelint rejects raw units and colours outside `01-tokens.css`.
+- Motion is colour and opacity at `--motion` (150ms) and is off under reduced motion. No transforms, shadows, blur, grain, vignette, shimmer or glow.
+- Fonts are Plex Sans 400, 400 italic, 700 and Plex Mono 400. Headings never fake bold italic or bold Mono.
+
+## Mono role
+
+Mono carries nav, labels, buttons, markers, dates, metadata and code. Sans carries headlines and prose.
+
+## Tokens
+
+All tokens live in `src/styles/partials/01-tokens.css`.
+
+| Token            | Value     | Role                                             | Contrast                        |
+| ---------------- | --------- | ------------------------------------------------ | ------------------------------- |
+| `--bg`           | `#0e0c0a` | canvas                                           | n/a                             |
+| `--surface`      | `#171310` | code, modal, input fill                          | n/a                             |
+| `--surface-2`    | `#241e1a` | inline code, poster placeholder                  | n/a                             |
+| `--text`         | `#f7f0eb` | body and headings                                | 17.3:1 on bg                    |
+| `--muted`        | `#b3a69c` | secondary text, labels, dates                    | 8.2:1 on bg, 6.9:1 on surface-2 |
+| `--ctl`          | `#72665e` | control borders only, never text                 | 3.5:1 on bg (UI 3:1)            |
+| `--line`         | `#2e2621` | dashed dividers, decorative                      | decorative                      |
+| `--accent`       | `#ff8800` | links, markers, primary outline, focus, progress | 8.2:1 on bg                     |
+| `--accent-hover` | `#ffa640` | hover                                            | 10.0:1 on bg                    |
+| `--on-accent`    | `#0e0c0a` | text on an accent fill (selection only)          | 8.2:1 on accent                 |
+
+`--scrim` is the modal backdrop, derived from `--bg`.
+
+**Type scale** (rem at a 100% root; the root grows to 112.5% at 1536): `--text-display` 64/1.05, `--text-h1` 52/1.05, `--text-h2` 24/1.2, `--text-lead` 18/1.55, `--text-body` 16/1.55 (prose 1.65), `--text-mono` 15, `--text-small` 13. h3 is lead size; h4 to h6 are body size. Letter-spacing uses `--tracking-*` only.
+
+**Space scale:** `--space-4`, `8`, `12`, `16`, `24`, `32`, `48`, `64`, `96`.
+
+**Shape and motion:** radius 0; `--stroke` 1px, `--stroke-strong` 2px; `--ring`, `--ring-offset`; `--motion` 150ms; `--transition-ui` is the one transition shorthand.
+
+**Breakpoints:** 576 / 768 / 1024 / 1280 / 1536, plus the movie-grid steps 1200 and 380. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
+
+**Component geometry** (`--size-*`, poster and modal sizes) is for fixed-size parts such as controls, posters and the skills matrix. It is not a second spacing scale.
+
+## Primitive API
+
+At most about 25 classes. A new class needs a manifest entry first.
+
+`layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
+
+A class lands with the slice that first uses it. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
+
+## Variant discipline
+
+- One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
+- State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.
+- Do not add dual-name shims, aliases or husk classes after a cutover. Delete the old name in the same change.
+
+## Do not introduce
+
+- ad hoc colours, or values off the scales
+- shadows, glows, blur, gradients behind text, grain, vignette, shimmer
+- tracked caps, uppercase labels
+- a second type family or extra font weights
+- fixed or sticky chrome other than the progress bar and back-to-top

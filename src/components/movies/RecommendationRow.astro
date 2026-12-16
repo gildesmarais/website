@@ -18,11 +18,7 @@ const detailHref = `/movies/${imdbId}`
 const imdbHref = `https://www.imdb.com/title/${imdbId}/`
 ---
 
-<article
-  class={`recommendation-row recommendation-row-${variant}`}
-  data-imdb-id={imdbId}
-  style={`--stagger: calc(${rank - 1} * var(--stagger-step))`}
->
+<article class={`recommendation-row recommendation-row-${variant}`} data-imdb-id={imdbId}>
   <div class="recommendation-row-link">
     <div class="recommendation-row-poster">
       <a href={detailHref} class="recommendation-row-detail-link" tabindex="-1" aria-hidden="true">
@@ -63,22 +59,22 @@ const imdbHref = `https://www.imdb.com/title/${imdbId}/`
   .recommendation-row-title a {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--brand-accent) 55%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
     text-underline-offset: var(--underline-offset);
   }
 
   .recommendation-row-title a:hover,
   .recommendation-row-title a:focus-visible {
-    text-decoration-color: var(--brand-accent);
+    text-decoration-color: var(--accent);
   }
 
   .recommendation-row-imdb {
     align-self: start;
-    font-size: var(--text-sm);
+    font-size: var(--text-small);
     font-weight: 700;
   }
 
   .recommendation-row-compact .recommendation-row-imdb {
-    font-size: var(--text-2xs);
+    font-size: var(--text-small);
   }
 </style>

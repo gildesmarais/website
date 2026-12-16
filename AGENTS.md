@@ -2,6 +2,8 @@
 
 Only what the tree and tooling cannot tell you.
 
+Visual source of truth: `docs/design-system.md`. A UI change it does not describe is wrong; update it in the same change.
+
 ## Sources of truth
 
 - `src/data/movies.json` is the runtime movie catalog. `ratings.csv` (repo root, untracked) is operator input: run `bin/migrate-ratings`, review `src/data/recommendations.json`, then restart `npm run dev` so the server cache reloads.
@@ -14,8 +16,8 @@ Only what the tree and tooling cannot tell you.
 
 ## Gates
 
-- Before committing: `make check` (build, `check:visual`, `check:dist`, `lint-xml`, `astro check`). `check:dist` and `check:visual` encode the content and layout rules; fix the page, not the script.
-- Before a PR: `make lintfix && make ready` (lint, Vitest, `make check`). CI runs the same surfaces; `lint-xml` needs `xmllint`.
+- Before committing: `make check` (build, `check:visual`, `check:dist`, `lint-xml`, `astro check`). `check:dist` encodes the content rules and `check:visual` the design manifest in `docs/design-system.md`; fix the page, not the script.
+- Before a PR: `make lintfix && make ready` (lint, Vitest, `make check`, then `check:layout`: Playwright and axe against `dist/client`; run `npx playwright install chromium` once). CI runs the same surfaces; `lint-xml` needs `xmllint`.
 
 ## Traps
 
