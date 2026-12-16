@@ -10,8 +10,7 @@ import { corePage, skillsDoctrineUrl } from "../data/site"
 import TableOfContents from "../components/TableOfContents.astro"
 import { externalRel } from "../utils/linkRel"
 import { getCollection } from "astro:content"
-import { formatMonth, formatRange } from "../data/resume"
-import type { ResumeProfile, ResumeRole } from "../data/resume"
+import { buildResume, formatMonth, formatRange, protectHyphens } from "../data/resume"
 
 const title = "Résumé"
 const robots = "index, noarchive, follow"
@@ -19,13 +18,7 @@ const robots = "index, noarchive, follow"
 const description = corePage("/resume").description
 
 const entries = await getCollection("resume")
-const profile = entries.map((e) => e.data).find((d): d is ResumeProfile => d.kind === "profile")!
-const roles = entries
-  .map((e) => e.data)
-  .filter((d): d is ResumeRole => d.kind === "role")
-  .sort((a, b) => a.order - b.order)
-const current = roles.find((r) => r.current)!
-const earlier = roles.filter((r) => !r.current)
+const { profile, current, earlier } = buildResume(Object.fromEntries(entries.map((e) => [e.id, e.data])))
 
 // Links for open-source projects are hand-written; the data carries names and notes only.
 const openSourceLinks: Record<string, string> = {
@@ -35,6 +28,9 @@ const openSourceLinks: Record<string, string> = {
 
 // The doctrine link stays on /resume: split the paragraph that names it.
 const doctrineLabel = "in the open"
+if (!profile.summary.some((p) => p.includes(doctrineLabel))) {
+  throw new Error(`resume: summary must contain "${doctrineLabel}" for the doctrine link`)
+}
 
 // Define headings for the TOC
 const resumeHeadings = [
@@ -78,16 +74,16 @@ const resumeHeadings = [
       Executive Summary
     </h2>
     {profile.summary.map((paragraph) => {
-      const [before, after] = paragraph.split(doctrineLabel)
-      return after === undefined ? (
+      const at = paragraph.indexOf(doctrineLabel)
+      return at === -1 ? (
         <p>{paragraph}</p>
       ) : (
         <p>
-          {before}
+          {paragraph.slice(0, at)}
           <a href={skillsDoctrineUrl} target="_blank" rel={externalRel("external")}>
             {doctrineLabel}
           </a>
-          {after}
+          {paragraph.slice(at + doctrineLabel.length)}
         </p>
       )
     })}
@@ -100,11 +96,11 @@ const resumeHeadings = [
     </h2>
 
     <section aria-labelledby="etl">
-      <h3 id="etl">{current.title}</h3>
+      <h3 id="etl">{protectHyphens(current.title)}</h3>
       <p>
         <time datetime={current.start}>{formatMonth(current.start)}</time>
         <span aria-hidden="true">–</span>
-        <time>Present</time> · {current.place}
+        <time>Present</time> · {protectHyphens(current.place)}
       </p>
       {current.summary && <p>{current.summary}</p>}
       <ul>
@@ -131,7 +127,8 @@ const resumeHeadings = [
       </p>
       {current.joined_as && current.promoted && (
         <p class="lead">
-          Joined as {current.joined_as}; promoted into this role in {formatMonth(current.promoted)}.
+          Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
+          {formatMonth(current.promoted)}.
         </p>
       )}
     </section>
@@ -148,7 +145,8 @@ const resumeHeadings = [
     <ul>
       {earlier.map((role) => (
         <li>
-          <strong>{role.title}</strong> ({formatRange(role.start, role.end!)}, {role.place})
+          <strong>{protectHyphens(role.title)}</strong> ({formatRange(role.start, role.end ?? "")},{" "}
+          {protectHyphens(role.place)})
           {role.summary && (
             <>
               <br />

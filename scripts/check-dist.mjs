@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, "..")
 const distClient = path.join(root, "dist", "client")
 const vercelConfigPath = path.join(root, ".vercel", "output", "config.json")
 const siteOrigin = "https://gil.desmarais.de"
+const skillsDoctrineUrl = "https://github.com/gildesmarais/dotfiles/tree/master/agents/skills#skills" // keep in sync with src/data/site.ts
 
 const errors = []
 
@@ -222,9 +223,9 @@ for (const target of narrativeTargets) {
 }
 
 // The résumé is a rendering of the career profile, which carries no employer or brand names.
-const resumeHtml = read("resume/index.html")
+const resumeHtml = read("resume/index.html") // fails the check when missing
 if (resumeHtml !== null) {
-  const resumeText = stripToText(resumeHtml).toLowerCase()
+  const resumeText = stripToText(resumeHtml)
   const bannedEmployers = [
     "Caspar",
     "Goreha",
@@ -238,8 +239,10 @@ if (resumeHtml !== null) {
     "Webedia",
   ]
   for (const name of bannedEmployers) {
-    if (resumeText.includes(name.toLowerCase())) fail(`employer/brand name "${name}" found in /resume/`)
+    if (new RegExp(`\\b${name}\\b`, "i").test(resumeText))
+      fail(`employer/brand name "${name}" found in /resume/`)
   }
+  if (!resumeHtml.includes(`href="${skillsDoctrineUrl}"`)) fail("/resume/ does not link the skills doctrine")
 }
 
 if (homeHtml) {

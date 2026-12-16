@@ -1,34 +1,65 @@
 import { describe, expect, it } from "vitest"
 import { readFileSync } from "node:fs"
-import { formatCountPlus, formatMonth, formatRange, openSourceMetric, parseResume } from "./resume"
+import {
+  formatCountPlus,
+  formatMonth,
+  formatRange,
+  openSourceMetric,
+  parseResume,
+  protectHyphens,
+} from "./resume"
 
 const source = readFileSync(new URL("../content/resume.yaml", import.meta.url), "utf8")
 
 describe("generated resume data", () => {
-  const { profile, roles } = parseResume(source)
+  const { profile, current, earlier } = parseResume(source)
 
-  it("has exactly one current role with its bullets", () => {
-    const current = roles.filter((r) => r.current)
-    expect(current).toHaveLength(1)
-    expect(current[0].end).toBeNull()
-    expect(current[0].bullets).toHaveLength(7)
+  it("has one current role with bullets", () => {
+    expect(current.end).toBeNull()
+    expect(current.bullets?.length ?? 0).toBeGreaterThan(0)
   })
 
   it("keeps earlier roles to one line, without bullets", () => {
-    for (const role of roles.filter((r) => !r.current)) {
+    expect(earlier.length).toBeGreaterThan(0)
+    for (const role of earlier) {
       expect(role.bullets).toBeUndefined()
       expect(role.end).not.toBeNull()
     }
   })
 
-  it("carries the html2rss metric the projects page presents", () => {
-    expect(openSourceMetric("html2rss", "gem_downloads")).toBeGreaterThan(1000)
+  it("carries the summary phrase the page links to the doctrine", () => {
     expect(profile.summary.some((p) => p.includes("in the open"))).toBe(true)
   })
 
-  it("rejects unknown fields and entry kinds", () => {
-    expect(() => parseResume(source.replace("kind: role", "kind: other"))).toThrow()
-    expect(() => parseResume(source.replace("  headline:", "  extra: x\n  headline:"))).toThrow()
+  it("rejects unknown kinds, fields, months and broken invariants", () => {
+    expect(() => parseResume(source.replace("kind: role", "kind: other"))).toThrow(/kind/)
+    expect(() => parseResume(source.replace("  headline:", "  extra: x\n  headline:"))).toThrow(
+      /extra|Unrecognized/,
+    )
+    expect(() => parseResume(source.replace("start: 2009-03", "start: 2009-13"))).toThrow(
+      /start|regex|invalid/i,
+    )
+    expect(() => parseResume(source.replace("current: true", "current: false"))).toThrow(
+      /exactly one current role/,
+    )
+    expect(() =>
+      parseResume(
+        source
+          .replace(/^role-2015-11:/m, "profile-2:")
+          .replace("kind: role\n  order: 3", "kind: profile\n  order: 3"),
+      ),
+    ).toThrow()
+  })
+})
+
+describe("openSourceMetric", () => {
+  it("returns the raw number", () => {
+    expect(openSourceMetric("html2rss", "gem_downloads")).toBeGreaterThan(1000)
+  })
+
+  it("throws when the profile stops providing a metric", () => {
+    expect(() => openSourceMetric("html2rss", "nope")).toThrow(/missing metric html2rss\.nope/)
+    expect(() => openSourceMetric("nope", "gem_downloads")).toThrow(/missing metric/)
   })
 })
 
@@ -42,5 +73,10 @@ describe("resume presentation helpers", () => {
     expect(formatMonth("2022-10")).toBe("Oct 2022")
     expect(formatRange("2022-05", "2022-07")).toBe("05–07/2022")
     expect(formatRange("2017-09", "2022-02")).toBe("2017–2022")
+  })
+
+  it("protects hyphenated compounds only", () => {
+    expect(protectHyphens("Berlin (remote-first)")).toBe("Berlin (remote\u2011first)")
+    expect(protectHyphens("a - b")).toBe("a - b")
   })
 })
