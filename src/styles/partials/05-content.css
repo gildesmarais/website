@@ -92,6 +92,11 @@ h2::before {
   color: var(--accent);
 }
 
+/* Visually hidden headings carry no marker: screen readers would announce it. */
+.sr-only::before {
+  content: none;
+}
+
 /* Label: Mono, sentence case, "#" marker. */
 .label {
   margin: 0 0 var(--space-12);

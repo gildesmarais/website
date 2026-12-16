@@ -192,7 +192,8 @@ const used = new Map()
 for (const { file, css } of cssSources) {
   for (const prelude of css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{/g)) {
     if (prelude[1].trim().startsWith("@")) continue
-    for (const m of prelude[1].matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+    const selector = prelude[1].replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"|'[^']*'/g, "")
+    for (const m of selector.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
       defined.add(m[1])
       used.set(m[1], file)
     }
