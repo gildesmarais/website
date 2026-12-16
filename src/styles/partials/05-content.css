@@ -130,3 +130,190 @@ pre.astro-code {
   background-color: var(--surface) !important;
   border: var(--stroke) solid var(--line);
 }
+
+/* Home hero: thesis h1 ending in the block cursor (the only cursor on the site), evidence subtitle, actions. */
+.hero {
+  padding-block: var(--space-48) var(--space-32);
+}
+
+.hero h1 {
+  max-width: 16ch;
+  margin: 0;
+  font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.hero h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.45ch;
+  height: 0.8lh;
+  margin-inline-start: 0.15ch;
+  background: var(--accent);
+  vertical-align: bottom;
+}
+
+.hero .lead {
+  margin-block: var(--space-24) 0;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+  margin-top: var(--space-32);
+}
+
+.label {
+  margin: 0 0 var(--space-12);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-size-adjust: var(--font-mono-adjust);
+  font-weight: 400;
+}
+
+.label::before {
+  content: "# ";
+  color: var(--accent);
+}
+
+/* Page head: h1, lead, then Mono meta. */
+.page-head {
+  margin-bottom: var(--space-32);
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: var(--text-h1);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+
+.page-head .lead {
+  margin: var(--space-16) 0 0;
+}
+
+.page-head small {
+  display: block;
+  margin: var(--space-12) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+/* Index rows: title link, Mono date, description. */
+.list-rows {
+  margin: 0;
+  padding: 0;
+  border-top: var(--stroke) dashed var(--line);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-24);
+  padding-block: var(--space-12);
+  border-bottom: var(--stroke) dashed var(--line);
+}
+
+.row[hidden] {
+  display: none;
+}
+
+.row > a {
+  overflow-wrap: anywhere;
+}
+
+.row > small {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+.row > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (width >= 576px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row > p {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Facts: Mono labels left, values in body text. Also carries the skills lines. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-8) var(--space-24);
+  margin: 0;
+  padding-block: var(--space-16);
+  border-block: var(--stroke) dashed var(--line);
+}
+
+.facts dt {
+  padding-top: var(--space-4);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+@media (width < 576px) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .facts dd {
+    margin-bottom: var(--space-12);
+  }
+}
+
+/* Role: dates in a left Mono column from 768, body on the right. */
+.role {
+  display: grid;
+  gap: var(--space-4) var(--space-32);
+  padding-block: var(--space-16);
+  border-bottom: var(--stroke) dashed var(--line);
+}
+
+.role-when {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-size-adjust: var(--font-mono-adjust);
+}
+
+.role h3 {
+  margin: 0;
+}
+
+.role ul {
+  margin-block: var(--space-8) 0;
+}
+
+@media (width >= 768px) {
+  .role {
+    grid-template-columns: var(--size-col-label) minmax(0, 1fr);
+  }
+
+  .role-when {
+    padding-top: var(--space-4);
+  }
+}

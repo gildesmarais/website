@@ -29,39 +29,31 @@ const title = "About"
       Over years of DJing and engineering, I've learned that good systems share the same foundation: clear
       pacing, simple tools, and a focus on the people using them.
     </p>
-    <dl class="interests">
-      <div>
-        <dt>Music</dt>
-        <dd>
-          Decades of electronic music and vinyl DJing. I still build tools for audio, like{" "}
-          <a href="https://gildesmarais.github.io/moodbar.rs/" target="_blank" rel={externalRel("external")}>
-            moodbar.rs
-          </a>{" "}
-          and write about <a href="/blog/managing-music">handling and organizing music</a>.
-        </dd>
-      </div>
-      <div>
-        <dt>Film</dt>
-        <dd>
-          I enjoy cinema and keep a list of <a href="/movies/recommendations">films I recommend</a>.
-        </dd>
-      </div>
-      <div>
-        <dt>Software</dt>
-        <dd>
-          I build open-source tools and web applications to solve everyday problems. You can explore them on
-          my <a href="/projects">projects page</a>.
-        </dd>
-      </div>
-      <div>
-        <dt>Movement</dt>
-        <dd>Cycling, yoga, and walking help me stay healthy, patient, and focused on sustainable effort.</dd>
-      </div>
+    <dl class="facts">
+      <dt>Music</dt>
+      <dd>
+        Decades of electronic music and vinyl DJing. I still build tools for audio, like{" "}
+        <a href="https://gildesmarais.github.io/moodbar.rs/" target="_blank" rel={externalRel("external")}>
+          moodbar.rs
+        </a>{" "}
+        and write about <a href="/blog/managing-music">handling and organizing music</a>.
+      </dd>
+      <dt>Film</dt>
+      <dd>
+        I enjoy cinema and keep a list of <a href="/movies/recommendations">films I recommend</a>.
+      </dd>
+      <dt>Software</dt>
+      <dd>
+        I build open-source tools and web applications to solve everyday problems. You can explore them on my{" "}
+        <a href="/projects">projects page</a>.
+      </dd>
+      <dt>Movement</dt>
+      <dd>Cycling, yoga, and walking help me stay healthy, patient, and focused on sustainable effort.</dd>
     </dl>
   </section>
 
   <section aria-labelledby="identity" class="width">
-    <p class="section-kicker">Background</p>
+    <p class="label">Background</p>
     <h2 id="identity" class="accent">
       How it started
     </h2>
@@ -197,32 +189,6 @@ const title = "About"
   .smiley {
     color: var(--accent);
     letter-spacing: var(--tracking-display);
-    transform: rotate(90deg);
-    display: inline-block;
-    margin-left: var(--space-4);
     user-select: none;
-  }
-
-  .interests {
-    display: grid;
-    gap: var(--space-16);
-    margin-top: var(--space-24);
-  }
-
-  .interests div {
-    display: grid;
-    gap: var(--space-4);
-    padding-top: var(--space-12);
-    border-top: var(--stroke) solid var(--line);
-  }
-
-  .interests dt {
-    font-weight: 700;
-    letter-spacing: var(--tracking-snug);
-  }
-
-  .interests dd {
-    margin: 0;
-    color: var(--muted);
   }
 </style>

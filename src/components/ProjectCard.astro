@@ -1,5 +1,4 @@
 ---
-import Highlights from "./Highlights.astro"
 import type { ProjectHighlight, ProjectLink, ProjectStatus } from "../data/projects"
 import { externalRel } from "../utils/linkRel"
 
@@ -10,64 +9,90 @@ export interface Props {
   description: string
   highlights?: readonly ProjectHighlight[]
   links?: readonly ProjectLink[]
+  published?: string
 }
 
-const { title, slug, status, description, highlights, links } = Astro.props
+const { title, slug, status, description, highlights, links, published } = Astro.props
 ---
 
-<article class="project-card">
-  <header>
-    <h2 class="accent" id={slug}>
-      {title}
-    </h2>
-    <p class="project-status">Status: {status}</p>
-    <p class="lead">{description}</p>
-  </header>
+<article class="project">
+  <h2 class="accent" id={slug}>
+    {title}
+  </h2>
+  <p class="micro">{status}</p>
+  <p class="lead">{description}</p>
 
   <slot />
 
+  {published && (
+    <p>
+      <span class="micro">published: </span>
+      {published}
+    </p>
+  )}
+
   {highlights && (
-    <>
-      <h3 class="section-kicker">Highlights</h3>
-      <Highlights highlights={highlights} />
-    </>
+    <ul>
+      {highlights.map(({ term, definition, href, external }) => (
+        <li>
+          <strong>
+            {href ? (
+              <a
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? externalRel("external") : undefined}
+              >
+                {term}
+              </a>
+            ) : (
+              term
+            )}
+          </strong>
+          : {definition}
+        </li>
+      ))}
+    </ul>
   )}
 
   {links && (
-    <>
-      <h3 class="section-kicker">Links</h3>
-      <ul>
-        {links.map(({ text, url, external }) => (
-          <li>
-            <a
-              href={url}
-              target={external ? "_blank" : undefined}
-              rel={external ? externalRel("external nofollow") : undefined}
-            >
-              {text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
+    <p class="project-links">
+      {links.map(({ text, url, external }) => (
+        <a
+          href={url}
+          target={external ? "_blank" : undefined}
+          rel={external ? externalRel("external nofollow") : undefined}
+        >
+          {text}
+        </a>
+      ))}
+    </p>
   )}
 </article>
 
 <style>
-  .project-card {
-    padding-block: var(--space-16);
+  .project {
+    padding-block: var(--space-24);
     border-bottom: var(--stroke) dashed var(--line);
   }
 
-  .project-card .project-status {
-    font-family: var(--font-mono);
-    font-size-adjust: var(--font-mono-adjust);
-    font-size: var(--text-small);
-    opacity: 0.7;
-    margin-top: var(--space-4);
+  .project h2 {
+    margin-block: 0 var(--space-4);
   }
 
-  .project-card :global(p) {
+  .project :global(p),
+  .project ul {
     max-width: var(--lead-width);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-16);
+  }
+
+  .project-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-target-min);
   }
 </style>

@@ -28,7 +28,7 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 | Movies                       | Dense poster grid (2 columns on phones, 5 to 6 on desktop), 60 shown then "Show more"          |
 | Contact, About, Imprint, 404 | Page head plus prose                                                                           |
 
-Slices S3 to S6 restyle these onto the frame; until then a page may carry its old layout on the new tokens.
+Slices S4 to S6 restyle the remaining surfaces onto the frame; until then a page may carry its old layout on the new tokens.
 
 ## Non-negotiables
 
@@ -70,15 +70,15 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 **Breakpoints:** 576 / 768 / 1024 / 1280 / 1536, plus the movie-grid steps 1200 and 380. Max-width queries use `<` so they never overlap a `>=`. Media queries stay literal.
 
-**Component geometry** (`--size-*`, poster and modal sizes) is for fixed-size parts such as controls, posters and the skills matrix. It is not a second spacing scale.
+**Component geometry** (`--size-*`, poster and modal sizes) is for fixed-size parts such as controls, posters and the label column (`--size-col-label`) of résumé roles and the project index. It is not a second spacing scale.
 
 ## Primitive API
 
 At most about 25 classes. A new class needs a manifest entry first.
 
-`layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
+`layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `role-when`, `hero-actions`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
 
-A class lands with the slice that first uses it. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
+A class lands with the slice that first uses it. S3 landed `hero` (home only, with the cursor), `facts` (also the résumé skills lines and the About interests), `role`, `role-when` and `hero-actions`; `Hero.astro` renders the shared `page-head`. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
 
 ## Variant discipline
 

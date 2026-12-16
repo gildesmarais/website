@@ -109,10 +109,7 @@
   --size-movie-min: 200px;
   --size-movie-md: 220px;
   --size-movie-lg: 240px;
-  --size-matrix-label: 200px;
-  --size-matrix-cell: 140px;
-  --size-matrix-cell-sm: 120px;
-  --size-matrix-row: 60px;
+  --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */
   --size-modal-max: 50rem; /* 800px movie detail modal */
   --modal-max-height: 90vh;
   --modal-max-height-mobile: 92dvh;
