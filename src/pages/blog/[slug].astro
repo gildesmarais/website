@@ -29,6 +29,6 @@ const keepReading = (await getShowcasePosts())
   language={post.data.language}
   keepReading={keepReading}
 >
-  {post.data.toc && <TableOfContents headings={headings} />}
+  {post.data.toc && <TableOfContents slot="rail" headings={headings} />}
   <Content />
 </PostLayout>

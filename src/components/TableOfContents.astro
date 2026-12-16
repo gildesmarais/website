@@ -8,7 +8,7 @@ interface Props {
   title?: string
 }
 
-const { headings, title = "Table of Contents" } = Astro.props
+const { headings, title = "Contents" } = Astro.props
 
 // Filter out h1 headings and only show h2-h6
 const filteredHeadings = headings.filter((heading) => heading.depth > 1)
@@ -18,10 +18,10 @@ if (filteredHeadings.length === 0) return null
 ---
 
 <nav class="toc" aria-label="Table of contents">
-  <p class="toc-title section-kicker accent">{title}</p>
-  <ul class="toc-list rail-list">
+  <p class="label">{title}</p>
+  <ul>
     {filteredHeadings.map((heading) => (
-      <li class={`toc-item toc-depth-${heading.depth}`}>
+      <li data-depth={heading.depth}>
         <a href={`#${heading.slug}`}>{heading.text}</a>
       </li>
     ))}
@@ -30,99 +30,51 @@ if (filteredHeadings.length === 0) return null
 
 <style>
   .toc {
-    margin: var(--space-48) 0 var(--space-32) 0;
-    padding: 0;
+    padding-inline-start: var(--space-16);
+    border-inline-start: var(--stroke) dashed var(--ctl);
   }
 
-  /* Match .accent title text (bar width + pad): marker + link as one inline unit. */
-  .toc-list {
-    letter-spacing: var(--tracking-snug);
-    line-height: var(--leading-heading);
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-4);
-  }
-
-  .toc-list li {
-    padding: 0;
+  .toc .label {
     font-size: var(--text-small);
   }
 
-  .toc-list a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-target-min);
-    text-decoration: none;
-    transition: color var(--motion);
+  .toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .toc-list a:hover {
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-target-min);
+    padding-block: var(--space-4);
+    color: var(--text);
+    font-size: var(--text-mono);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .toc a:hover {
     color: var(--accent);
     text-decoration: underline;
-    text-decoration-thickness: var(--stroke-strong);
     text-underline-offset: var(--underline-offset);
   }
 
-  /* Indent based on heading depth */
-  .toc-depth-2 {
-    margin-inline-start: 0;
+  .toc li[data-depth="3"] {
+    padding-inline-start: var(--space-12);
   }
 
-  .toc-depth-3 {
-    margin-inline-start: var(--space-24);
+  .toc li[data-depth="4"],
+  .toc li[data-depth="5"],
+  .toc li[data-depth="6"] {
+    padding-inline-start: var(--space-24);
   }
 
-  .toc-depth-4 {
-    margin-inline-start: calc(var(--space-24) * 2);
-  }
-
-  .toc-depth-5 {
-    margin-inline-start: calc(var(--space-24) * 3);
-  }
-
-  .toc-depth-6 {
-    margin-inline-start: calc(var(--space-24) * 4);
-  }
-
-  /* Tap targets only where needed — always-on min-height over-spaced the list. */
   @media (pointer: coarse) {
-    .toc-list {
-      gap: 0;
-    }
-
-    .toc-list a {
-      display: inline-flex;
-      align-items: center;
-      min-height: var(--size-tap-min);
-      padding-block: var(--space-4);
-    }
-  }
-
-  @media (width < 768px) {
-    .toc-title {
-      font-size: var(--text-small);
-    }
-
-    .toc-list a {
-      font-size: var(--text-body);
-    }
-
-    .toc-depth-3 {
-      margin-inline-start: var(--space-16);
-    }
-
-    .toc-depth-4 {
-      margin-inline-start: calc(var(--space-16) * 2);
-    }
-
-    .toc-depth-5 {
-      margin-inline-start: calc(var(--space-16) * 3);
-    }
-
-    .toc-depth-6 {
-      margin-inline-start: calc(var(--space-16) * 4);
+    .toc a {
+      min-block-size: var(--size-tap-min);
     }
   }
 </style>

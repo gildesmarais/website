@@ -17,6 +17,42 @@
   }
 }
 
+/* Content column plus a side rail from 768; below that the rail is inline above the content. */
+.layout-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layout-rail > aside {
+  margin-bottom: var(--space-32);
+}
+
+.layout-rail > aside:empty {
+  display: none;
+}
+
+@media (width >= 768px) {
+  .layout-rail {
+    grid-template-columns: minmax(0, var(--measure)) minmax(0, var(--size-rail));
+    column-gap: var(--space-48);
+  }
+
+  .layout-rail > * {
+    grid-column: 1;
+  }
+
+  .layout-rail > aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: var(--space-16);
+    align-self: start;
+    max-height: calc(var(--viewport-full) - var(--space-32));
+    margin-bottom: 0;
+    overflow-y: auto;
+  }
+}
+
 .site-header {
   padding-block: var(--space-16);
 }

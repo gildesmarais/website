@@ -11,7 +11,7 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 ## Frame grammar
 
 - **Frame.** The header is in-flow, never sticky: the `[G]` mark with "Gil Desmarais" in Mono on the left, nav paths on the right (`/about`, `/resume`, `/blog`, `/projects`, `/contact`, with an accent `/`). Below 768px the nav folds into one Menu disclosure. Content runs in one 1120px column with a page gutter (16 / 24 / 48 at the 0 / 576 / 768 breakpoints). The footer is in-flow and pinned to the bottom edge on short pages: Contact, LinkedIn, GitHub and RSS on the left, the licence and Imprint & Privacy on the right, in Mono 13 under a dashed rule.
-- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The movie detail modal is its own route and may cover the page.
+- **No fixed chrome.** Nothing is `position: fixed` over content except the 2px progress bar and back-to-top. The one `position: sticky` is the post's side TOC rail (`layout-rail`), from 768px. The movie detail modal is its own route and may cover the page.
 - **Hierarchy.** Page h1 is Sans 700. The block cursor after an h1 appears on the home hero and nowhere else. Section h2s carry an accent `##` marker. Labels are Mono, sentence case, with an accent `#` marker; never tracked caps.
 - **Accent budget.** Orange is for links, the primary action outline, the current nav item, markers, the cursor, the focus ring and the progress bar. It never fills a surface behind text. `--on-accent` exists for the text selection only.
 - **Rules.** Dividers are 1px dashed `--line`. Control borders are solid `--ctl`.
@@ -24,7 +24,7 @@ Terminal-honest, warm, quiet, one ember accent. The site reads like a well-kept 
 | Home                         | Thesis h1 with the cursor, evidence subtitle, `$ Résumé` primary, Contact secondary, 3 columns |
 | Résumé                       | Facts list, roles with dates in a left column, skills as grouped lines                         |
 | Projects                     | Index rows, then full sections                                                                 |
-| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 760px                                  |
+| Blog index, archive, post    | Selected picks, archive list, post with a side TOC from 768px                                  |
 | Movies                       | Dense poster grid (2 columns on phones, 5 to 6 on desktop), 60 shown then "Show more"          |
 | Contact, About, Imprint, 404 | Page head plus prose                                                                           |
 
@@ -76,7 +76,7 @@ All tokens live in `src/styles/partials/01-tokens.css`.
 
 At most about 25 classes. A new class needs a manifest entry first.
 
-`layout-page`, `layout-stack`, `layout-measure`, `layout-rail`, `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `toc`, `poster-grid`, `poster`, `chip`, `input`, `prose`, `code`, `progress`.
+`layout-page`, `layout-stack`, `layout-measure`, `layout-rail` (content column plus a sticky side rail from 768px; inline above the content below it), `site-header`, `site-nav`, `site-footer`, `page-head`, `hero`, `marker`, `label`, `btn`, `btn--primary`, `list-rows`, `row`, `facts`, `role`, `toc` (post contents: dashed left rule, one heading per row, 24px targets), `poster-grid`, `poster`, `chip`, `input`, `prose` (long-form reading: 68ch measure, 1.65 leading, `##` h2 marker, 1px `--line` bordered images, Mono 13 muted captions), `code`, `progress`.
 
 A class lands with the slice that first uses it. Today the base styles also keep the page-level classes of the pages not yet restyled (`lead`, `micro`, `section-kicker`, `accent`, `width`, movie and modal classes); each goes when its slice restyles the page.
 
@@ -85,6 +85,10 @@ A class lands with the slice that first uses it. Today the base styles also keep
 - One modifier per axis, written `block--modifier`. A variant that only one page uses stays in that page's component.
 - State uses ARIA first: `aria-current`, `aria-pressed`, `aria-expanded`. A class state (`.active`) is allowed only where no ARIA attribute fits.
 - Do not add dual-name shims, aliases or husk classes after a cutover. Delete the old name in the same change.
+
+## Syntax colours
+
+Code blocks keep the Shiki theme `github-dark-high-contrast` as the one syntax exception to the palette: its token colours are not manifest tokens, but they clear 4.5:1 on `--surface`. Shiki runs with `defaultColor: false` and one dark theme, so every token carries `--shiki-dark` and `05-content.css` applies it; the block fill is `--surface` and there are no inline-style overrides. Token weight and italic are flattened because Mono has one face.
 
 ## Do not introduce
 
@@ -96,4 +100,4 @@ A class lands with the slice that first uses it. Today the base styles also keep
 
 ## Open
 
-Pending decisions for S6 and the clean pass: the imprint `.human-only` anti-scrape texture, the remaining `transform` uses (skip link, progress bar, scroll-driven reveals), and the Shiki syntax colours.
+Pending decisions for S6 and the clean pass: the imprint `.human-only` anti-scrape texture and the remaining `transform` uses (skip link, progress bar, scroll-driven reveals).
