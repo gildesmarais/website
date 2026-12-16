@@ -1,48 +1,27 @@
 ---
 title: "Iterating the Website"
-description: "A quiet rebuild of my personal site: migrating from Jekyll to Astro, improving UX, accessibility, and long-term maintainability."
+description: "I moved this site from Jekyll to Astro in October 2025 and kept the feed, the old posts and the analytics."
 date: 2025-10-12
 showcaseOrder: 3
-tags: ["astro", "jekyll", "web development", "portfolio", "accessibility", "progressive enhancement"]
+tags: ["astro", "jekyll", "website"]
 ---
 
-This isn’t just a relaunch — it’s an iteration. Each cycle refines the foundation: simpler content, leaner structure, more flexibility for what’s next. Small step, meaningful impact.
+I moved this website from Jekyll to Astro. The rewrite landed in October 2025.
 
-## Leaving Jekyll Behind
+## Why I left Jekyll
 
-Jekyll served me well, but I’d outgrown it. Simple tweaks meant hunting through templates or writing custom Liquid helpers. Plugins added friction, and the toolchain felt dated in modern workflows. It’s still a solid static site generator, but for a lightweight, living portfolio it became too rigid and slow. I wanted less ceremony, more flow.
+Small changes meant digging through templates or writing another Liquid helper. The site had grown seven Jekyll plugins, from the feed and sitemap to a lazy-loading one, plus a Gemfile that needed Ruby and a Sass compiler to build anything. Every layout tweak cost more than it should have.
 
-## Why Astro
+## What Astro gave me
 
-Astro gave me that flow. Modern, component-based, and static-first — with room for interactivity when needed. Components can be written once and reused without friction. Combined with semantic HTML and Pico.css, it’s a clean, future-proof base that stays out of the way while supporting growth.
+Pages are components now. I write a piece of markup once and reuse it, in TypeScript instead of Liquid. The blog posts live in a content collection, and the build is a plain `npm` run.
 
-## Refining Content and UX
+## What stayed
 
-This iteration wasn’t only technical. I reworked structure and copy to read cleaner and serve visitors better:
+- The RSS feed, with redirects from the old URLs (`/rss.xml` and `/posts/...`).
+- The archive of older posts.
+- [Goatcounter](https://www.goatcounter.com/) for analytics: no cookies, no tracking.
 
-- A focused [Résumé](/resume) page for professional context and recent [projects](/projects).
-- A more personal [About](/about) page as the main entry point for personal stuff.
-- Simplified pages for clarity.
-- Blog highlights up front.
-- Tuned headings and layout for better scan-ability.
+I also reworked the page structure and copy while I was at it. That part was less about Astro and more about finally cleaning up.
 
-## Extras That Matter
-
-Quiet improvements that add polish and principle:
-
-- RSS feed preserved with redirects.
-- Long-term archive for older posts.
-- Better contrast and keyboard navigation.
-- Privacy-friendly analytics via Goatcounter — no cookies, no tracking.
-
-## Skills in Motion
-
-This rebuild doubled as a small-scale systems project: planning the migration, designing a component architecture, automating build previews, and enforcing performance budgets. Astro’s flexibility let me lean on TypeScript, tests, and documentation-driven workflows — the same habits I apply in platform and enablement work.
-
-This site isn’t just a portfolio — it’s a living example of progressive, maintainable web design.
-
-## Closing
-
-If you’re curious, revisit [a post from seven years ago](/blog/recent-changes-on-my-website/) about earlier changes. The progress since then reflects the same mindset: deliberate, iterative, built to last.
-
-If you value thoughtful front-end architecture, progressive enhancement, or pragmatic delivery — [let’s talk](/contact).
+Curious how the site looked before? [This post](/blog/recent-changes-on-my-website/) describes the switch to Jekyll.
