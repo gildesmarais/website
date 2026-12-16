@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import { professionalSocials } from "../data/socials"
 import { corePage } from "../data/site"
 import legal from "../data/legal.json"
@@ -19,12 +19,12 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
 ---
 
 <BaseLayout title={title} description={corePage("/contact").description}>
-  <Hero
+  <PageHead
     title={title}
     description="A short note works best: what you’re building, who’s involved, and where I could help."
   />
 
-  <aside id="devtools" class="accent" aria-label="Developer note">
+  <aside id="devtools" aria-label="Developer note">
     <strong>Hey, fellow builder.</strong>
     <p>
       If you unearthed this via DevTools: 👋 I care about reliable platforms and tidy interfaces, and I build
@@ -44,10 +44,10 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
     <p class="micro">I use your details only to reply. No lists, no marketing.</p>
 
     <div class="contact-actions" data-email={emailEncoded} data-mailto={mailtoEncoded}>
-      <button type="button" class="btn" data-action="launch-email">
+      <button type="button" class="btn btn--primary" data-action="launch-email">
         Email Gil
       </button>
-      <button type="button" class="secondary" data-action="copy-email">
+      <button type="button" class="btn" data-action="copy-email">
         Copy address
       </button>
       <p id="email-feedback" class="micro" role="status" aria-live="polite"></p>
@@ -64,13 +64,15 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
     </h2>
     <p class="lead">Social channels are checked monthly. For urgent needs, email wins.</p>
 
-    {professionalSocials.map((l) => (
-      <p>
-        <a href={l.url} target="_blank" rel={externalRel(l.rel)}>
-          {l.name}
-        </a>
-      </p>
-    ))}
+    <ul class="list-rows">
+      {professionalSocials.map((l) => (
+        <li class="row">
+          <a href={l.url} target="_blank" rel={externalRel(l.rel)}>
+            {l.name}
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 </BaseLayout>
 
@@ -146,11 +148,6 @@ const mailtoEncoded = Buffer.from(mailtoTemplate).toString("base64")
     align-items: center;
     gap: var(--space-8);
     margin-block: var(--space-16) var(--space-24);
-  }
-
-  .contact-actions .secondary {
-    background: transparent;
-    border: var(--stroke) solid var(--line);
   }
 
   #email-feedback {

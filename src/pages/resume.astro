@@ -1,10 +1,8 @@
 ---
 export const prerender = true
 
-import SkillsMatrix from "../components/SkillsMatrix.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
-import Highlights from "../components/Highlights.astro"
+import PageHead from "../components/PageHead.astro"
 import { skills } from "../data/skills"
 import { corePage, skillsDoctrineUrl } from "../data/site"
 import TableOfContents from "../components/TableOfContents.astro"
@@ -33,7 +31,7 @@ const resumeHeadings = [
   { depth: 2, slug: "earlier", text: "Earlier Work" },
 
   { depth: 2, slug: "capabilities", text: "Capabilities" },
-  { depth: 2, slug: "skills", text: "Skills Matrix" },
+  { depth: 2, slug: "skills", text: "Skills" },
 
   { depth: 2, slug: "education", text: "Education" },
   { depth: 2, slug: "service", text: "Service" },
@@ -41,28 +39,23 @@ const resumeHeadings = [
 ---
 
 <BaseLayout title="Résumé — Software Engineer in Berlin" description={description} robots={robots}>
-  <Hero title={title} description={profile.headline} />
+  <PageHead title={title} description={profile.headline} />
 
-  <Highlights
-    highlights={[
-      {
-        term: "Impact",
-        definition: "Identity, access, and video platforms; 33% faster CI; ISO 27001 audit",
-      },
-      { term: "Location", definition: `${profile.location} (${profile.work_mode})` },
-      { term: "Focus", definition: profile.focus.join(" · ") },
-      {
-        term: "Languages",
-        definition: profile.languages.map((l) => `${l.language} (${l.level})`).join(" · "),
-      },
-      { term: "Open To", definition: profile.open_to },
-    ]}
-  />
+  <dl class="facts">
+    <dt>open to</dt>
+    <dd>{profile.open_to}</dd>
+    <dt>location</dt>
+    <dd>
+      {profile.location} ({profile.work_mode})
+    </dd>
+    <dt>focus</dt>
+    <dd>{profile.focus.join(" · ")}</dd>
+    <dt>languages</dt>
+    <dd>{profile.languages.map((l) => `${l.language} (${l.level})`).join(" · ")}</dd>
+  </dl>
 
-  <!-- Table of Contents - Mobile-friendly for recruiters -->
   <TableOfContents headings={resumeHeadings} />
 
-  <!-- Executive Summary -->
   <section aria-labelledby="executive-summary">
     <h2 id="executive-summary" class="accent">
       Executive Summary
@@ -83,58 +76,60 @@ const resumeHeadings = [
     })}
   </section>
 
-  <!-- Work -->
   <section aria-labelledby="current">
     <h2 id="current" class="accent">
       Current Work
     </h2>
-
-    <section aria-labelledby="etl">
-      <h3 id="etl">{protectHyphens(current.title)}</h3>
-      <p>
+    <div class="role">
+      <p class="role-when">
         <time datetime={current.start}>{formatMonth(current.start)}</time>
         <span aria-hidden="true">–</span>
-        <time>Present</time> · {protectHyphens(current.place)}
+        <time>Present</time>
+        <br />
+        {protectHyphens(current.place)}
       </p>
-      {current.summary && <p>{current.summary}</p>}
-      <ul>
-        {(current.bullets ?? []).map((bullet) => (
-          <li>{bullet}</li>
-        ))}
-      </ul>
-      <p>
-        Outside work I ship{" "}
-        {profile.open_source.map((project, i) => (
-          <>
-            {i > 0 && (i === profile.open_source.length - 1 ? " and " : ", ")}
-            {project.links?.[0] ? (
-              <a href={project.links[0].url} target="_blank" rel={externalRel("external")}>
-                {project.name}
-              </a>
-            ) : (
-              project.name
-            )}{" "}
-            ({project.note}
-            {project.links?.slice(1).map((link) => (
-              <>
-                {"; "}
-                <a href={link.url} target="_blank" rel={externalRel("external")}>
-                  {link.label}
+      <div>
+        <h3>{protectHyphens(current.title)}</h3>
+        {current.summary && <p>{current.summary}</p>}
+        <ul>
+          {(current.bullets ?? []).map((bullet) => (
+            <li>{bullet}</li>
+          ))}
+        </ul>
+        {current.joined_as && current.promoted && (
+          <p class="micro">
+            Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
+            {formatMonth(current.promoted)}.
+          </p>
+        )}
+        <p>
+          Outside work I ship{" "}
+          {profile.open_source.map((project, i) => (
+            <>
+              {i > 0 && (i === profile.open_source.length - 1 ? " and " : ", ")}
+              {project.links?.[0] ? (
+                <a href={project.links[0].url} target="_blank" rel={externalRel("external")}>
+                  {project.name}
                 </a>
-              </>
-            ))}
-            )
-          </>
-        ))}
-        . See my <a href="/projects">Projects</a> page.
-      </p>
-      {current.joined_as && current.promoted && (
-        <p class="lead">
-          Joined as {protectHyphens(current.joined_as)}; promoted into this role in{" "}
-          {formatMonth(current.promoted)}.
+              ) : (
+                project.name
+              )}{" "}
+              ({project.note}
+              {project.links?.slice(1).map((link) => (
+                <>
+                  {"; "}
+                  <a href={link.url} target="_blank" rel={externalRel("external")}>
+                    {link.label}
+                  </a>
+                </>
+              ))}
+              )
+            </>
+          ))}
+          . See my <a href="/projects">Projects</a> page.
         </p>
-      )}
-    </section>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="earlier">
@@ -145,47 +140,46 @@ const resumeHeadings = [
       Before this role, I spent a decade building and modernizing full-stack systems across publishing, civic,
       and energy domains.
     </p>
-    <ul>
-      {earlier.map((role) => (
-        <li>
-          <strong>{protectHyphens(role.title)}</strong> ({formatRange(role.start, role.end ?? "")},{" "}
-          {protectHyphens(role.place)})
-          {role.summary && (
-            <>
-              <br />
-              {role.summary}
-            </>
-          )}
-        </li>
-      ))}
-    </ul>
+    {earlier.map((role) => (
+      <div class="role">
+        <p class="role-when">
+          {formatRange(role.start, role.end ?? "")}
+          <br />
+          {protectHyphens(role.place)}
+        </p>
+        <div>
+          <h3>{protectHyphens(role.title)}</h3>
+          {role.summary && <p>{role.summary}</p>}
+        </div>
+      </div>
+    ))}
   </section>
 
-  <hr />
-
-  <!-- Capabilities -->
   <section aria-labelledby="capabilities">
     <h2 id="capabilities" class="accent">
       Capabilities
     </h2>
-    <ol>
+    <ul>
       {profile.capabilities.map((capability) => (
         <li>{capability}</li>
       ))}
-    </ol>
+    </ul>
   </section>
 
-  <!-- Skills -->
   <section aria-labelledby="skills">
     <h2 id="skills" class="accent">
-      Skills Matrix
+      Skills
     </h2>
-    <SkillsMatrix categories={skills} />
+    <dl class="facts">
+      {skills.map(({ label, skills: items }) => (
+        <>
+          <dt>{label}</dt>
+          <dd>{items.join(" · ")}</dd>
+        </>
+      ))}
+    </dl>
   </section>
 
-  <hr />
-
-  <!-- Education & Service -->
   <section aria-labelledby="education">
     <h2 id="education" class="accent">
       Education
@@ -211,16 +205,20 @@ const resumeHeadings = [
       Service
     </h2>
     {profile.service.map((svc) => (
-      <p>
-        <strong>{svc.organisation}</strong> ({formatRange(svc.start, svc.end)}) — {svc.summary}
-        {svc.bullets.map((b) => (
-          <> {b}</>
-        ))}
-      </p>
+      <>
+        <p>
+          <strong>{svc.organisation}</strong> ({formatRange(svc.start, svc.end)}) — {svc.summary}
+        </p>
+        {svc.bullets.length > 0 && (
+          <ul>
+            {svc.bullets.map((b) => (
+              <li>{b}</li>
+            ))}
+          </ul>
+        )}
+      </>
     ))}
   </section>
-
-  <hr />
 
   <section>
     <p>
@@ -231,17 +229,37 @@ const resumeHeadings = [
 
 <style>
   section > p,
-  section > ul,
-  section > ol {
+  section > ul {
     max-width: var(--lead-width);
   }
 
-  p:has(time) {
-    letter-spacing: var(--tracking-snug);
-    color: var(--muted);
+  /* Sticky section headings (hiring doctrine); the section scopes how long each one stays. */
+  h2.accent {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-raised);
+    margin-top: 0;
+    padding-block: var(--space-8);
+    background: var(--bg);
+    border-bottom: var(--stroke) dashed var(--line);
   }
 
-  #current + section > h3 {
-    margin-bottom: var(--space-4);
+  /* A focused link must not hide under a sticky h2: its height plus one space step. */
+  :global(html) {
+    scroll-padding-top: calc(var(--text-h2) * var(--leading-heading) + var(--space-8) * 2 + var(--space-16));
+  }
+
+  :global(.toc) {
+    margin-block: var(--space-24) var(--space-32);
+  }
+
+  .role h3 {
+    font-size: var(--text-lead);
+  }
+
+  @media print {
+    h2.accent {
+      position: static;
+    }
   }
 </style>

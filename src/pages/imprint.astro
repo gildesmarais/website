@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 import legal from "../data/legal.json"
 
 const language = "de"
@@ -25,7 +25,7 @@ function rot18(str: string): string {
 ---
 
 <BaseLayout language={language} title={title} description={description}>
-  <Hero title={title} />
+  <PageHead title={title} />
 
   <div class="width">
     <p>

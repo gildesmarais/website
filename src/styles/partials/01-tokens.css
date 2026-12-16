@@ -100,10 +100,7 @@
   --size-poster-rec-sm: 5rem; /* compact recommendation row poster (80px) */
   --size-poster-rec: 7.5rem; /* poster beside the detail facts on phones, featured row poster (120px) */
   --size-poster-rec-lg: 10rem; /* detail poster at 576 and up, featured row poster at 768 (160px) */
-  --size-matrix-label: 200px;
-  --size-matrix-cell: 140px;
-  --size-matrix-cell-sm: 120px;
-  --size-matrix-row: 60px;
+  --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */
   --size-modal-max: 50rem; /* 800px movie detail modal */
   --modal-max-height: 90vh;
   --modal-max-height-mobile: 92dvh;

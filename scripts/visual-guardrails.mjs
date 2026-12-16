@@ -102,7 +102,6 @@ for (const { file, css } of cssSources) {
 const TRANSFORM_PROP = /(?<![-\w])(transform|rotate|translate|scale)\s*:\s*([^;}]+)/g
 const progressRules = [/#scroll-progress\s*{[^}]*}/g, /@keyframes grow-progress\s*{(?:[^{}]*{[^}]*})*[^}]*}/g]
 const progressOnly = /^(transform):\s*(scaleX\((0|1)\)|none)$/
-const aboutRotate = /^transform:\s*rotate\(90deg\)$/
 for (const { file, css: raw } of cssSources) {
   const css = raw.replace(/\/\*[\s\S]*?\*\//g, "")
   let rest = css
@@ -119,7 +118,6 @@ for (const { file, css: raw } of cssSources) {
   }
   for (const m of rest.matchAll(TRANSFORM_PROP)) {
     const decl = `${m[1]}: ${m[2].trim()}`
-    if (file === "src/pages/about.astro" && aboutRotate.test(decl)) continue
     fail(`${file}: "${decl}" is outside the allowed exceptions`)
   }
 }

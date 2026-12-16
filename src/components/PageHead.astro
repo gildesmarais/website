@@ -1,0 +1,15 @@
+---
+// The shared page head (`page-head`) for every page but the home hero (markup in index.astro).
+export interface Props {
+  title: string
+  description?: string
+}
+
+const { title, description } = Astro.props
+---
+
+<header class="page-head">
+  <h1 set:html={title} />
+  {description && <p class="lead">{description}</p>}
+  <slot />
+</header>

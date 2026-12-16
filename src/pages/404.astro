@@ -2,7 +2,7 @@
 export const prerender = true
 
 import BaseLayout from "../layouts/BaseLayout.astro"
-import Hero from "../components/Hero.astro"
+import PageHead from "../components/PageHead.astro"
 
 const title = "Page not found"
 ---
@@ -12,7 +12,7 @@ const title = "Page not found"
   title={title}
   description="That page is not here. Head home, browse the blog, or get in touch."
 >
-  <Hero title={title} description="That URL does not match anything on this site." />
+  <PageHead title={title} description="That URL does not match anything on this site." />
 
   <div class="width">
     <p>Where to next:</p>

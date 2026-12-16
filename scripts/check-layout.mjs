@@ -160,8 +160,7 @@ try {
           const nav = [...document.querySelectorAll("header :is(a[href], button)")]
             .filter(visible)
             .map((_, i) => ({ scope: "header :is(a[href], button)", index: i }))
-          // TODO(S3): the home hero gains a `$ Résumé` .btn--primary; until then fall back to the first main link.
-          const primary = document.querySelector("main .btn--primary") ? "main .btn--primary" : "main a[href]"
+          const primary = "main .btn--primary"
           return { nav, primary }
         })
         const ring = async (locator, label) => {
