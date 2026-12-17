@@ -338,7 +338,8 @@ function assertCardPng(label, pathname) {
   }
   // Second net behind the generator's font check: a card of tofu boxes is about 1 KB, real cards 15 KB+.
   const size = fs.statSync(file).size
-  if (size < MIN_CARD_BYTES) fail(`${label}: ${pathname} is ${size} bytes, under ${MIN_CARD_BYTES}: fonts likely not loaded`)
+  if (size < MIN_CARD_BYTES)
+    fail(`${label}: ${pathname} is ${size} bytes, under ${MIN_CARD_BYTES}: fonts likely not loaded`)
 }
 
 for (const target of previewTargets) {

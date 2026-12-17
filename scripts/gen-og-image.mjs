@@ -76,7 +76,9 @@ const PLEX_REF = [
 for (const [family, weight, expected] of PLEX_REF) {
   const got = await width("Gil Desmarais", family, weight, 100)
   if (Math.abs(got - expected) > expected * 0.03)
-    throw new Error(`OG fonts not loaded: IBM Plex ${family} ${weight} measures ${got}px, expected about ${expected}px`)
+    throw new Error(
+      `OG fonts not loaded: IBM Plex ${family} ${weight} measures ${got}px, expected about ${expected}px`,
+    )
 }
 // Break points inside one over-wide word, mirroring the <wbr> points in PostLayout: after _ :: / - .
 const BREAKS = /(?<=_|::|\/|-|\.)/
