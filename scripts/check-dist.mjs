@@ -326,6 +326,7 @@ for (const d of postDirs) {
 }
 if (postCount === 0) fail("no built blog post contains BlogPosting JSON-LD")
 
+const MIN_CARD_BYTES = 6 * 1024
 // A card file must exist in dist and be a 1200x630 PNG (IHDR: width and height at bytes 16 and 20).
 function assertCardPng(label, pathname) {
   const file = path.join(distClient, pathname)
@@ -335,6 +336,9 @@ function assertCardPng(label, pathname) {
   if (head.readUInt32BE(16) !== 1200 || head.readUInt32BE(20) !== 630) {
     fail(`${label}: ${pathname} must be 1200x630, is ${head.readUInt32BE(16)}x${head.readUInt32BE(20)}`)
   }
+  // Second net behind the generator's font check: a card of tofu boxes is about 1 KB, real cards 15 KB+.
+  const size = fs.statSync(file).size
+  if (size < MIN_CARD_BYTES) fail(`${label}: ${pathname} is ${size} bytes, under ${MIN_CARD_BYTES}: fonts likely not loaded`)
 }
 
 for (const target of previewTargets) {

@@ -3,10 +3,11 @@
 //   node scripts/gen-og-image.mjs --stdin   reads {name: spec} JSON, prints {name: base64 PNG} JSON
 // The Astro endpoint src/pages/og/[name].png.ts uses --stdin so the cards are built with the site and never
 // committed. Specs come from src/data/ogCards.ts; this file owns only layout.
-// Text renders in IBM Plex Sans 400/700 and Mono 400 from @fontsource on any host: librsvg finds fonts via
-// fontconfig, so the script points fontconfig at a private directory holding only the
-// fontsource WOFFs (FreeType reads WOFF natively), never at the host's system fonts. A fresh process matters:
-// fontconfig reads that setting once, when libvips loads.
+// Text renders in IBM Plex Sans 400/700 and Mono 400 from TrueType files on any host: librsvg finds fonts via
+// fontconfig, so the script points fontconfig at a private directory holding only those TTFs, never at the
+// host's system fonts. TTF, not WOFF: the FreeType inside sharp's prebuilt libvips does not load WOFF, which
+// rendered every glyph as tofu on Linux; PANGOCAIRO_BACKEND=fc keeps macOS off system fonts. A fresh process matters: fontconfig reads that setting once, when
+// libvips loads. Fonts that fail to load throw "OG fonts not loaded" before any card renders.
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -14,12 +15,12 @@ import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const fontDir = mkdtempSync(join(tmpdir(), "og-fonts-"))
-for (const [family, file] of [
-  ["ibm-plex-sans", "ibm-plex-sans-latin-400-normal.woff"],
-  ["ibm-plex-sans", "ibm-plex-sans-latin-700-normal.woff"],
-  ["ibm-plex-mono", "ibm-plex-mono-latin-400-normal.woff"],
+for (const [pkg, file] of [
+  ["ibm-plex-sans", "400Regular/IBMPlexSans_400Regular.ttf"],
+  ["ibm-plex-sans", "700Bold/IBMPlexSans_700Bold.ttf"],
+  ["ibm-plex-mono", "400Regular/IBMPlexMono_400Regular.ttf"],
 ]) {
-  copyFileSync(join(root, "node_modules/@fontsource", family, "files", file), join(fontDir, file))
+  copyFileSync(join(root, "node_modules/@expo-google-fonts", pkg, file), join(fontDir, file.split("/")[1]))
 }
 writeFileSync(
   join(fontDir, "fonts.conf"),
@@ -28,6 +29,8 @@ writeFileSync(
 <fontconfig><dir>${fontDir}</dir><cachedir>${join(fontDir, "cache")}</cachedir></fontconfig>`,
 )
 process.env.FONTCONFIG_FILE = join(fontDir, "fonts.conf")
+// On macOS pango defaults to CoreText, which ignores fontconfig and picks up ~/Library/Fonts.
+process.env.PANGOCAIRO_BACKEND = "fc"
 const { default: sharp } = await import("sharp")
 
 // Ember palette from src/styles/partials/01-tokens.css.
@@ -62,6 +65,18 @@ async function measure(text, family, weight, size) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="${size * 2}"><text x="10" y="${size * 1.4}" font-family="IBM Plex ${family}" font-weight="${weight}" font-size="${size}" fill="#fff">${esc(text)}</text></svg>`
   const { info } = await sharp(Buffer.from(svg)).trim({ threshold: 5 }).toBuffer({ resolveWithObject: true })
   return info.width
+}
+// Fail closed: a face that did not load renders tofu or a fallback with a different width. Expected widths
+// of "Gil Desmarais" at 100px, measured from the real Plex files; +-3% tolerates rasterisation only.
+const PLEX_REF = [
+  ["Sans", 400, 610],
+  ["Sans", 700, 644],
+  ["Mono", 400, 768],
+]
+for (const [family, weight, expected] of PLEX_REF) {
+  const got = await width("Gil Desmarais", family, weight, 100)
+  if (Math.abs(got - expected) > expected * 0.03)
+    throw new Error(`OG fonts not loaded: IBM Plex ${family} ${weight} measures ${got}px, expected about ${expected}px`)
 }
 // Break points inside one over-wide word, mirroring the <wbr> points in PostLayout: after _ :: / - .
 const BREAKS = /(?<=_|::|\/|-|\.)/
