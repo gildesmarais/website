@@ -131,6 +131,34 @@ try {
       )
       if (shownHidden.length > 0) fail(route, width, `[hidden] element rendered: ${shownHidden.join(", ")}`)
 
+      // 1c. The brand link is named exactly by the site name (no mark glyph, no duplicated text).
+      const brand = page.locator(".site-header").getByRole("link", { name: "Gil Desmarais", exact: true })
+      if ((await brand.count()) !== 1) fail(route, width, `brand link name is not exactly "Gil Desmarais"`)
+      else if (route === "/") console.log(`a11y ${width}px: link name "Gil Desmarais" (exact, one match)`)
+
+      // 1d. Header brand: the wordmark bracket shows at every width, no [G lockup, and the link is a full tap target.
+      const brandShape = await page.evaluate(() => {
+        const vis = (sel) => {
+          const el = document.querySelector(`.site-header ${sel}`)
+          return !!el && el.getClientRects().length > 0
+        }
+        const link = document.querySelector(".site-header .site-nav-brand")
+        const tap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.75
+        return {
+          bracket: vis("[data-bracket]"),
+          lockup: !!document.querySelector(".site-header .site-nav-brand [data-mark]"),
+          tall: link.getBoundingClientRect().height >= tap - 0.5, // sub-pixel line rounding
+        }
+      })
+      if (!brandShape.bracket || brandShape.lockup)
+        fail(
+          route,
+          width,
+          `brand ${brandShape.bracket ? "shows" : "lacks"} the bracket, [G lockup ${brandShape.lockup ? "present" : "absent"}`,
+        )
+      else if (route === "/") console.log(`brand ${width}px: bracket wordmark shown, no [G lockup`)
+      if (!brandShape.tall) fail(route, width, "brand link is shorter than --size-tap-min")
+
       // 2. Nothing fixed over content beyond the allowed set.
       const fixed = await page.evaluate(
         ({ allowed, modal }) =>

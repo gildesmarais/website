@@ -1,8 +1,21 @@
 ---
-import { Image } from "astro:assets"
-import logo from "../assets/images/logo-borderless.svg"
+import mark from "../assets/images/mark-borderless.svg?raw"
 import { site } from "../data/site"
 import { isActivePath } from "../utils/navigation"
+
+// The bracket outline and its bounds come from the mark file (also the OG card's source); nothing about its geometry is repeated here.
+const bracketTag = mark.match(/<path\b[^>]*\bid="bracket"[^>]*>/)?.[0]
+const bracket = bracketTag?.match(/\bd="([^"]+)"/)?.[1]
+if (!bracket) throw new Error("mark-borderless.svg: #bracket path not found")
+const nums = (bracket.match(/-?\d*\.?\d+/g) ?? []).map(Number)
+const xs = nums.filter((_, i) => i % 2 === 0)
+const ys = nums.filter((_, i) => i % 2 === 1)
+const bracketBox = [
+  Math.min(...xs),
+  Math.min(...ys),
+  Math.max(...xs) - Math.min(...xs),
+  Math.max(...ys) - Math.min(...ys),
+].join(" ")
 
 const items = [
   { href: "/about", label: "About" },
@@ -16,8 +29,10 @@ const pathname = Astro.url.pathname
 
 <nav class="site-nav" aria-label="Main navigation">
   <a class="site-nav-brand" href="/" rel="me">
-    <Image src={logo} alt="" loading="eager" />
-    <span>{site.name}</span>
+    <svg data-bracket aria-hidden="true" viewBox={bracketBox}>
+      <path d={bracket}></path>
+    </svg>
+    <span data-name>{site.name}</span>
   </a>
   <button type="button" class="site-nav-toggle" aria-expanded="false" aria-controls="site-nav-list">
     Menu
@@ -72,17 +87,37 @@ const pathname = Astro.url.pathname
     font-size: var(--text-mono);
   }
 
+  /* Wordmark "[Gil Desmarais": the mark's bracket as an inline SVG (top on the cap height, bottom on the baseline)
+     plus the name as live text. The [G lockup is for icons only. */
   .site-nav-brand {
     display: flex;
-    align-items: center;
-    gap: var(--space-8);
+    align-items: baseline;
+    gap: 0; /* the G's own side bearing already leaves more than brand.md's 0.2 stem */
+    padding-block: var(--space-8);
+    padding-block: calc(
+      (var(--size-tap-min) - 1lh) / 2
+    ); /* 44px tap height, text centred (text-box trim measured worse) */
+
     color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+    font-weight: 700;
     text-decoration: none;
   }
 
-  .site-nav-brand img {
-    width: var(--size-control);
-    height: var(--size-control);
+  /* Small-size optical cut, like the favicon hinting: the outline alone is under 1.5 CSS px thick at phone
+     size and fades at 1x, so an accent stroke (screen px, not scaled with the viewBox) keeps both arms near 2px. */
+  .site-nav-brand [data-bracket] {
+    height: var(--text-body); /* fallback without cap support */
+    height: 1cap; /* cap height of the inherited font */
+    overflow: visible;
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 0.06cap;
+  }
+
+  .site-nav-brand [data-bracket] path {
+    vector-effect: non-scaling-stroke;
   }
 
   .site-nav-toggle {
@@ -136,6 +171,16 @@ const pathname = Astro.url.pathname
 
   .site-nav-list a[aria-current="page"] {
     color: var(--accent);
+  }
+
+  @media (width >= 1024px) {
+    .site-nav-brand {
+      font-size: var(--text-h2);
+    }
+
+    .site-nav-brand [data-bracket] {
+      stroke-width: 0.04cap;
+    }
   }
 
   @media (width >= 768px) {
