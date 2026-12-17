@@ -4,6 +4,8 @@ Only what the tree and tooling cannot tell you.
 
 Visual source of truth: `docs/design-system.md`. A UI change it does not describe is wrong; update it in the same change.
 
+SEO and sharing source of truth: `docs/seo.md` (indexing, titles and descriptions, link text, structured data, share cards, and the new-post and post-release workflows). A change that touches page metadata, the content schema or the card generator follows it; update it in the same change.
+
 ## Sources of truth
 
 - `src/data/movies.json` is the runtime movie catalog. `ratings.csv` (repo root, untracked) is operator input: run `bin/migrate-ratings`, review `src/data/recommendations.json`, then restart `npm run dev` so the server cache reloads.
@@ -22,11 +24,7 @@ Visual source of truth: `docs/design-system.md`. A UI change it does not describ
 
 ## Inbound and sharing
 
-Doctrine: `../.agents/product.md`, section "Inbound".
-
-- New post: its OG card generates and the title fits in 3 lines; the description works as share text; it links onward to another post or `/resume`.
-- New landing page (linked from the CV, LinkedIn or GitHub): its own card in `src/pages/og/[name].png.ts`, plus a title and description for that reader.
-- After a release that changes `/`, `/resume`, `/projects` or a shared post: re-scrape it in LinkedIn's Post Inspector.
+Doctrine: `../.agents/product.md`, section "Inbound". Workflows for a new post, a new landing page and the post-release LinkedIn re-scrape: `docs/seo.md`.
 
 - Astro `compressHTML` drops whitespace between text and `<a>` across a line break. Keep the space on the tag's line or use `{" "}`.
 - Component and page CSS take values from `src/styles/partials/01-tokens.css` (Stylelint enforces colors and tracking). Breakpoints are the scale documented there, which Stylelint does not check; max-width queries use `<`.
