@@ -1,6 +1,8 @@
 export type PosterOk = { poster: string; title: string }
+/** A known title with no usable poster: a normal answer, not an error. */
+export type PosterNone = { poster: null; title: string }
 export type PosterErr = { error: string }
-export type PosterResponse = PosterOk | PosterErr
+export type PosterResponse = PosterOk | PosterNone | PosterErr
 
 export type OmdbPosterPayload = {
   Response?: string
@@ -16,6 +18,7 @@ export function isImdbId(value: string): boolean {
 
 /**
  * Maps an OMDb JSON payload to a typed poster response.
+ * A known title without a poster maps to PosterNone (served as 200).
  * Returns null when the payload is unusable (missing/empty fields).
  * Caller treats null and PosterErr as not-found (404).
  */
@@ -27,7 +30,7 @@ export function mapOmdbToPoster(data: OmdbPosterPayload): PosterResponse | null 
         title: data.Title || "",
       }
     }
-    return { error: "No poster found" }
+    return { poster: null, title: data.Title || "" }
   }
 
   if (data.Error) {
@@ -38,7 +41,11 @@ export function mapOmdbToPoster(data: OmdbPosterPayload): PosterResponse | null 
 }
 
 export function isPosterOk(data: PosterResponse): data is PosterOk {
-  return "poster" in data
+  return "poster" in data && typeof data.poster === "string"
+}
+
+export function isPosterNone(data: PosterResponse): data is PosterNone {
+  return "poster" in data && data.poster === null
 }
 
 /** Only host the OMDb poster URLs live on; mirrored in astro.config `imagesConfig.remotePatterns`. */

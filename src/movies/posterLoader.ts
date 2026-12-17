@@ -1,4 +1,4 @@
-import { isPosterOk, pickPosterWidth, posterImageUrl, type PosterResponse } from "./poster"
+import { isPosterNone, isPosterOk, pickPosterWidth, posterImageUrl, type PosterResponse } from "./poster"
 
 const inFlight = new Map<string, Promise<void>>()
 
@@ -44,7 +44,11 @@ async function fetchPoster(imdbId: string): Promise<void> {
       }
       return
     }
-    const reason = !isPosterOk(data) ? data.error : "Unusable poster URL"
+    if (response.ok && isPosterNone(data)) {
+      for (const img of targets()) applyMissing(img)
+      return
+    }
+    const reason = "error" in data ? data.error : "Unusable poster URL"
     console.warn(`No poster found for IMDb ID: ${imdbId}. Reason: ${reason}`)
     for (const img of targets()) applyMissing(img)
   } catch (error) {
