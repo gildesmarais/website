@@ -3,10 +3,11 @@
 //   node scripts/gen-og-image.mjs --stdin   reads {name: spec} JSON, prints {name: base64 PNG} JSON
 // The Astro endpoint src/pages/og/[name].png.ts uses --stdin so the cards are built with the site and never
 // committed. Specs come from src/data/ogCards.ts; this file owns only layout.
-// Text renders in IBM Plex Sans 400/700 and Mono 400 from @fontsource on any host: librsvg finds fonts via
-// fontconfig, so the script points fontconfig at a private directory holding only the
-// fontsource WOFFs (FreeType reads WOFF natively), never at the host's system fonts. A fresh process matters:
-// fontconfig reads that setting once, when libvips loads.
+// Text renders in IBM Plex Sans 400/700 and Mono 400 from TrueType files on any host: librsvg finds fonts via
+// fontconfig, so the script points fontconfig at a private directory holding only those TTFs, never at the
+// host's system fonts. TTF, not WOFF: the FreeType inside sharp's prebuilt libvips does not load WOFF, which
+// rendered every glyph as tofu on Linux; PANGOCAIRO_BACKEND=fc keeps macOS off system fonts. A fresh process matters: fontconfig reads that setting once, when
+// libvips loads. Fonts that fail to load throw "OG fonts not loaded" before any card renders.
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -14,12 +15,12 @@ import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const fontDir = mkdtempSync(join(tmpdir(), "og-fonts-"))
-for (const [family, file] of [
-  ["ibm-plex-sans", "ibm-plex-sans-latin-400-normal.woff"],
-  ["ibm-plex-sans", "ibm-plex-sans-latin-700-normal.woff"],
-  ["ibm-plex-mono", "ibm-plex-mono-latin-400-normal.woff"],
+for (const [pkg, file] of [
+  ["ibm-plex-sans", "400Regular/IBMPlexSans_400Regular.ttf"],
+  ["ibm-plex-sans", "700Bold/IBMPlexSans_700Bold.ttf"],
+  ["ibm-plex-mono", "400Regular/IBMPlexMono_400Regular.ttf"],
 ]) {
-  copyFileSync(join(root, "node_modules/@fontsource", family, "files", file), join(fontDir, file))
+  copyFileSync(join(root, "node_modules/@expo-google-fonts", pkg, file), join(fontDir, file.split("/")[1]))
 }
 writeFileSync(
   join(fontDir, "fonts.conf"),
@@ -28,6 +29,8 @@ writeFileSync(
 <fontconfig><dir>${fontDir}</dir><cachedir>${join(fontDir, "cache")}</cachedir></fontconfig>`,
 )
 process.env.FONTCONFIG_FILE = join(fontDir, "fonts.conf")
+// On macOS pango defaults to CoreText, which ignores fontconfig and picks up ~/Library/Fonts.
+process.env.PANGOCAIRO_BACKEND = "fc"
 const { default: sharp } = await import("sharp")
 
 // Ember palette from src/styles/partials/01-tokens.css.
@@ -52,22 +55,64 @@ const frame = (body) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><style>${style}</style><rect width="1200" height="630" fill="${c.bg}"/>${body}</svg>`
 
 // Width of a text run, measured by rendering it and trimming (librsvg has no text-metrics API).
+const widths = new Map()
 async function width(text, family, weight, size) {
+  const key = `${family}|${weight}|${size}|${text}`
+  if (!widths.has(key)) widths.set(key, await measure(text, family, weight, size))
+  return widths.get(key)
+}
+async function measure(text, family, weight, size) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="${size * 2}"><text x="10" y="${size * 1.4}" font-family="IBM Plex ${family}" font-weight="${weight}" font-size="${size}" fill="#fff">${esc(text)}</text></svg>`
   const { info } = await sharp(Buffer.from(svg)).trim({ threshold: 5 }).toBuffer({ resolveWithObject: true })
   return info.width
 }
-async function wrap(text, family, weight, size, max) {
+// Fail closed: a face that did not load renders tofu or a fallback with a different width. Expected widths
+// of "Gil Desmarais" at 100px, measured from the real Plex files; +-3% tolerates rasterisation only.
+const PLEX_REF = [
+  ["Sans", 400, 610],
+  ["Sans", 700, 644],
+  ["Mono", 400, 768],
+]
+for (const [family, weight, expected] of PLEX_REF) {
+  const got = await width("Gil Desmarais", family, weight, 100)
+  if (Math.abs(got - expected) > expected * 0.03)
+    throw new Error(
+      `OG fonts not loaded: IBM Plex ${family} ${weight} measures ${got}px, expected about ${expected}px`,
+    )
+}
+// Break points inside one over-wide word, mirroring the <wbr> points in PostLayout: after _ :: / - .
+const BREAKS = /(?<=_|::|\/|-|\.)/
+// Greedy wrap on spaces. A word wider than max is broken at BREAKS and packed across lines; a piece that
+// still does not fit throws, naming `what`, so a card never renders past the right edge.
+async function wrap(text, family, weight, size, max, what = "text") {
+  const tokens = []
+  for (const word of text.split(" ")) {
+    if ((await width(word, family, weight, size)) <= max) tokens.push({ t: word, glue: " " })
+    else word.split(BREAKS).forEach((t, i) => tokens.push({ t, glue: i ? "" : " " }))
+  }
   const out = []
   let line = ""
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word
+  for (const { t, glue } of tokens) {
+    const next = line ? `${line}${glue}${t}` : t
     if (line && (await width(next, family, weight, size)) > max) {
       out.push(line)
-      line = word
+      line = t
     } else line = next
   }
-  return [...out, line]
+  out.push(line)
+  for (const l of out) {
+    if ((await width(l, family, weight, size)) > max)
+      throw new Error(
+        `OG card ${what}: "${l}" is wider than ${max}px at ${size}px and has no break point (_ :: / - .) that fits. Shorten it.`,
+      )
+  }
+  return out
+}
+// Fail closed for fixed copy: every line must fit the card width.
+async function assertFits(arr, family, weight, size, max, what) {
+  for (const l of arr)
+    if ((await width(l, family, weight, size)) > max)
+      throw new Error(`OG card ${what}: "${l}" is wider than ${max}px at ${size}px. Shorten it.`)
 }
 const lines = (arr, x, y, lh, attrs) =>
   arr.map((t, i) => `<text x="${x}" y="${y + i * lh}" ${attrs}>${esc(t)}</text>`).join("")
@@ -91,53 +136,81 @@ const button = (x, y, label) => {
   }
 }
 
+const MAX_TITLE_LINES = 3
+const TITLE_LAST_BASELINE = 480 // the rule sits at y=500
+// Shrink the title from 80px to 52px until it fits MAX_TITLE_LINES; throw if it still does not.
+async function postLayout({ title, name = title }) {
+  const what = `for post "${name}"`
+  const fail = (why) =>
+    new Error(
+      `OG card ${what}: title ${why}. Set \`ogTitle\` in the post frontmatter to a shorter card title.`,
+    )
+  let size = 80
+  let t
+  for (;;) {
+    let err
+    try {
+      t = await wrap(title, "Sans", 700, size, R - X, what)
+    } catch (e) {
+      err = e
+    }
+    if (!err && t.length <= MAX_TITLE_LINES) break
+    if (size <= 52) {
+      if (err)
+        throw fail(
+          err.message
+            .replace(/^OG card [^:]*: /, "")
+            .replace(/ Shorten it\.$/, "")
+            .replace(/\.$/, ""),
+        )
+      break
+    }
+    size -= 4
+  }
+  if (t.length > MAX_TITLE_LINES)
+    throw fail(`needs ${t.length} lines at the minimum ${size}px, the card allows ${MAX_TITLE_LINES}`)
+  const lh = Math.round(size * 1.15)
+  const last = 200 + size + (t.length - 1) * lh
+  if (last > TITLE_LAST_BASELINE) throw fail(`runs to y=${last}, past the limit ${TITLE_LAST_BASELINE}`)
+  const widths = await Promise.all(t.map((l) => width(l, "Sans", 700, size)))
+  return { t, size, lh, last, widths }
+}
+
 const cards = {
   async home() {
     const h1 = ["I build and run systems that", "move business numbers."]
     const size = 76
+    const sub = ["html2rss MCP, dotfiles agent skills, and", "published Rust, Swift, and WASM."]
+    await assertFits(h1, "Sans", 700, size, R - X, "home headline")
+    await assertFits(sub, "Sans", 400, 34, R - X, "home subtitle")
     const last = await width(h1[1], "Sans", 700, size)
     const btn = button(X, 470, "Résumé")
     return (
       wordmark() +
       lines(h1, X, 236, 88, `class="sans b" font-size="${size}" fill="${c.text}"`) +
       `<rect x="${X + last + 12}" y="${236 + 88 - 66}" width="36" height="70" fill="${c.accent}"/>` +
-      lines(
-        ["html2rss MCP, dotfiles agent skills, and", "published Rust, Swift, and WASM."],
-        X,
-        388,
-        42,
-        `class="sans r" font-size="34" fill="${c.muted}"`,
-      ) +
+      lines(sub, X, 388, 42, `class="sans r" font-size="34" fill="${c.muted}"`) +
       btn.svg +
       `<text class="mono" x="${X + btn.w + 36}" y="${470 + 49}" font-size="34" fill="${c.muted}">gil.desmarais.de/resume</text>`
     )
   },
 
-  async post({ title, date }) {
-    let size = 80
-    let t = await wrap(title, "Sans", 700, size, R - X)
-    while (t.length > 3 && size > 52) {
-      size -= 4
-      t = await wrap(title, "Sans", 700, size, R - X)
-    }
+  async post(spec) {
+    const { t, size, lh, last } = await postLayout(spec)
     return (
       wordmark("Blog") +
-      lines(
-        t,
-        X,
-        200 + size,
-        Math.round(size * 1.15),
-        `class="sans b" font-size="${size}" fill="${c.text}"`,
-      ) +
+      lines(t, X, 200 + size, lh, `class="sans b" font-size="${size}" fill="${c.text}"`) +
       rule(500) +
       `<text class="mono" x="${X}" y="${BOTTOM}" font-size="38" fill="${c.accent}">Read on gil.desmarais.de →</text>` +
-      `<text class="mono" x="${R}" y="${BOTTOM}" font-size="32" fill="${c.muted}" text-anchor="end">${esc(date)}</text>`
+      `<text class="mono" x="${R}" y="${BOTTOM}" font-size="32" fill="${c.muted}" text-anchor="end">${esc(spec.date)}</text>`
     )
   },
 
   // headline, facts: [[label, detail]] (3), availability
   async resume({ headline, facts, availability }) {
-    const role = await wrap(headline, "Sans", 400, 34, R - X)
+    const role = await wrap(headline, "Sans", 400, 34, R - X, "résumé headline")
+    if (role.length > 2)
+      throw new Error(`OG card résumé headline: ${role.length} lines, the card holds 2. Shorten it.`)
     const colW = (R - X) / 3
     const row = facts
       .map(([n, d], i) => {
@@ -187,7 +260,16 @@ try {
   if (process.argv[2] === "--stdin") {
     const specs = JSON.parse(readFileSync(0, "utf8"))
     const out = {}
-    for (const [name, spec] of Object.entries(specs)) out[name] = (await render(spec)).toString("base64")
+    // --layout prints post title layouts (lines, size, measured widths, last baseline) instead of PNGs.
+    const layoutOnly = process.argv[3] === "--layout"
+    for (const [name, spec] of Object.entries(specs)) {
+      if (layoutOnly) {
+        if (spec.kind === "post") {
+          const { t, size, last, widths } = await postLayout({ ...spec, name })
+          out[name] = { lines: t, size, last, widths, max: R - X }
+        }
+      } else out[name] = (await render({ ...spec, name })).toString("base64")
+    }
     process.stdout.write(JSON.stringify(out))
   } else {
     writeFileSync(join(root, "public/og-default.png"), await render({ kind: "home" }))

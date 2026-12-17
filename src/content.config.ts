@@ -6,6 +6,8 @@ const blog = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/blog" }),
   schema: z.object({
     title: z.string(),
+    // Shorter title for the OG card, when the real one does not fit three lines.
+    ogTitle: z.string().optional(),
     date: z.date(),
     updated: z.date().optional(),
     language: z.string().default("en"),
