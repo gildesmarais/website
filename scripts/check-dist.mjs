@@ -93,7 +93,7 @@ if (feed) {
   if (!/^<rss\b/i.test(withoutDecl.trimStart())) {
     fail("feed.xml root element is not <rss>")
   }
-  // Browsers are removing XSLT: the feed is styled by CSS, and its links are XHTML-namespaced.
+  // Browsers are removing XSLT: the feed is styled by CSS, and its links are XHTML elements with a default namespace.
   const sheet = feed.match(/<\?xml-stylesheet\s+([^?]*)\?>/i)?.[1] ?? ""
   const href = sheet.match(/href="([^"]+)"/)?.[1]
   if (!href || !/type="text\/css"/.test(sheet)) {
@@ -105,18 +105,28 @@ if (feed) {
   ) {
     fail(`${href} lacks @namespace h`)
   }
-  if (!feed.includes('<channel><h:p class="about">')) fail("feed.xml channel explainer is missing")
+  if (!feed.includes('<channel><p xmlns="http://www.w3.org/1999/xhtml" class="about">'))
+    fail("feed.xml channel explainer is missing")
   const itemCount = (feed.match(/<item>/g) ?? []).length
-  const postLinks = [...feed.matchAll(/<h:a href="(\/blog\/[^"]+)"/g)].map((m) => m[1])
+  const postLinks = [
+    ...feed.matchAll(/<a xmlns="http:\/\/www\.w3\.org\/1999\/xhtml" href="(\/blog\/[^"]+)"/g),
+  ].map((m) => m[1])
   if (postLinks.length !== itemCount)
     fail(`feed.xml has ${itemCount} items but ${postLinks.length} "Read the post" links`)
   for (const href of postLinks) {
     if (!fs.existsSync(path.join(distClient, href, "index.html")))
       fail(`feed.xml links to ${href}, which is not in dist`)
   }
-  if (/<h:/.test(feed) && !/<rss\b[^>]*\sxmlns:h="http:\/\/www\.w3\.org\/1999\/xhtml"/.test(feed)) {
-    fail("feed.xml uses <h:…> without declaring xmlns:h on <rss>")
-  }
+  if (!/<rss\b[^>]*\sxmlns:atom="http:\/\/www\.w3\.org\/2005\/Atom"/.test(feed))
+    fail("feed.xml does not declare xmlns:atom on <rss>")
+  if (
+    !feed.includes(
+      '<atom:link href="https://gil.desmarais.de/feed.xml" rel="self" type="application/rss+xml"/>',
+    )
+  )
+    fail("feed.xml lacks the atom:link rel=self to its own URL")
+  if (/<h:/.test(feed))
+    fail("feed.xml uses a prefixed XHTML namespace; declare it as a default namespace on the element")
 }
 
 const listDist = (dir) =>
@@ -340,6 +350,25 @@ function assertCardPng(label, pathname) {
   const size = fs.statSync(file).size
   if (size < MIN_CARD_BYTES)
     fail(`${label}: ${pathname} is ${size} bytes, under ${MIN_CARD_BYTES}: fonts likely not loaded`)
+}
+
+// Feed items carry the post card as a reader thumbnail; the channel carries a logo.
+if (feed) {
+  if (!/<rss\b[^>]*\sxmlns:media="http:\/\/search\.yahoo\.com\/mrss\/"/.test(feed))
+    fail("feed.xml does not declare xmlns:media on <rss>")
+  if (
+    !/<channel>.*<image><url>https:\/\/[^<]+\.png<\/url><title>[^<]+<\/title><link>https:\/\/[^<]+<\/link>/.test(
+      feed,
+    )
+  )
+    fail("feed.xml channel lacks an <image> with url, title and link")
+  for (const item of feed.split("<item>").slice(1)) {
+    const url = item.match(
+      /<media:content url="https:\/\/[^/"]+(\/og\/[^"]+\.png)" medium="image" type="image\/png" width="1200" height="630"\/>/,
+    )?.[1]
+    if (!url) fail("feed.xml item lacks a 1200x630 media:content card")
+    else assertCardPng("feed.xml media:content", url)
+  }
 }
 
 for (const target of previewTargets) {
