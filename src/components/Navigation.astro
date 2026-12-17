@@ -3,7 +3,7 @@ import mark from "../assets/images/mark-borderless.svg?raw"
 import { site } from "../data/site"
 import { isActivePath } from "../utils/navigation"
 
-// The bracket outline and its bounds come from the mark; nothing about its geometry is repeated here.
+// The bracket outline and its bounds come from the mark file (also the OG card's source); nothing about its geometry is repeated here.
 const bracketTag = mark.match(/<path\b[^>]*\bid="bracket"[^>]*>/)?.[0]
 const bracket = bracketTag?.match(/\bd="([^"]+)"/)?.[1]
 if (!bracket) throw new Error("mark-borderless.svg: #bracket path not found")
@@ -29,7 +29,6 @@ const pathname = Astro.url.pathname
 
 <nav class="site-nav" aria-label="Main navigation">
   <a class="site-nav-brand" href="/" rel="me">
-    <span data-mark aria-hidden="true" set:html={mark} />
     <svg data-bracket aria-hidden="true" viewBox={bracketBox}>
       <path d={bracket}></path>
     </svg>
@@ -88,25 +87,37 @@ const pathname = Astro.url.pathname
     font-size: var(--text-mono);
   }
 
+  /* Wordmark "[Gil Desmarais": the mark's bracket as an inline SVG (top on the cap height, bottom on the baseline)
+     plus the name as live text. The [G lockup is for icons only. */
   .site-nav-brand {
     display: flex;
-    align-items: center;
-    gap: var(--space-8);
+    align-items: baseline;
+    gap: 0; /* the G's own side bearing already leaves more than brand.md's 0.2 stem */
+    padding-block: var(--space-8);
+    padding-block: calc(
+      (var(--size-tap-min) - 1lh) / 2
+    ); /* 44px tap height, text centred (text-box trim measured worse) */
+
     color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+    font-weight: 700;
     text-decoration: none;
   }
 
-  .site-nav-brand :global([data-mark] svg) {
-    width: var(--size-control);
-    height: var(--size-control);
-  }
-
-  /* Wordmark (large screens only): the mark's bracket as an inline SVG, top at cap height, bottom on the baseline. */
+  /* Small-size optical cut, like the favicon hinting: the outline alone is under 1.5 CSS px thick at phone
+     size and fades at 1x, so an accent stroke (screen px, not scaled with the viewBox) keeps both arms near 2px. */
   .site-nav-brand [data-bracket] {
-    display: none;
     height: var(--text-body); /* fallback without cap support */
     height: 1cap; /* cap height of the inherited font */
+    overflow: visible;
     fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 0.06cap;
+  }
+
+  .site-nav-brand [data-bracket] path {
+    vector-effect: non-scaling-stroke;
   }
 
   .site-nav-toggle {
@@ -164,30 +175,11 @@ const pathname = Astro.url.pathname
 
   @media (width >= 1024px) {
     .site-nav-brand {
-      align-items: baseline;
-      gap: 0; /* the G's own side bearing already leaves more than brand.md's 0.2 stem */
-      padding-block: var(--space-8);
-      padding-block: calc((var(--size-tap-min) - 1lh) / 2); /* 44px tap height, text centred */
-      font-family: var(--font-sans);
       font-size: var(--text-h2);
-      font-weight: 700;
     }
 
-    .site-nav-brand [data-mark] {
-      display: none;
-    }
-
-    /* Small-size optical cut, like the favicon hinting: a 1.5px outline stroke would fall under 1 CSS px and
-       fade at 1x, so the accent stroke (screen px, not scaled with the viewBox) keeps both arms near 2px. */
     .site-nav-brand [data-bracket] {
-      display: block;
-      overflow: visible;
-      stroke: var(--accent);
       stroke-width: 0.04cap;
-    }
-
-    .site-nav-brand [data-bracket] path {
-      vector-effect: non-scaling-stroke;
     }
   }
 
