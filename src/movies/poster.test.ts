@@ -25,14 +25,14 @@ describe("mapOmdbToPoster", () => {
     })
   })
 
-  it("returns PosterErr when Response is True but Poster is N/A", () => {
+  it("returns PosterNone when Response is True but Poster is N/A", () => {
     expect(
       mapOmdbToPoster({
         Response: "True",
         Poster: "N/A",
         Title: "No Art",
       }),
-    ).toEqual({ error: "No poster found" })
+    ).toEqual({ poster: null, title: "No Art" })
   })
 
   it("returns PosterErr with OMDb Error message", () => {
