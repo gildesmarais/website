@@ -1,5 +1,6 @@
 ---
 import PostLayout from "../../layouts/PostLayout.astro"
+import ProseImages from "../../components/ProseImages.astro"
 import TableOfContents from "../../components/TableOfContents.astro"
 import { getCollection, render } from "astro:content"
 import { ogCardPath } from "../../data/site"
@@ -33,5 +34,7 @@ const keepReading = (await getShowcasePosts())
   keepReading={keepReading}
 >
   {post.data.toc && <TableOfContents slot="rail" headings={headings} language={post.data.language} />}
-  <Content />
+  <ProseImages>
+    <Content />
+  </ProseImages>
 </PostLayout>

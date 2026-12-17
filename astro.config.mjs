@@ -95,6 +95,8 @@ export default defineConfig({
       entrypoint: "astro/assets/services/sharp",
       config: {
         loading: "lazy",
+        // Post screenshots are already lossy WebP; sharp's default (80, effort 4) re-encodes them larger than the source.
+        webp: { quality: 70, effort: 6 },
       },
     },
   },

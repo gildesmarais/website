@@ -1,4 +1,5 @@
 /* Ember palette and Plex as literal values: this document stands alone. Mirrors docs/design-system.md. */
+/* The prefix is CSS-only; the feed declares XHTML as a default namespace on its elements. */
 @namespace h url(http://www.w3.org/1999/xhtml);
 @font-face {
   font-family: "IBM Plex Sans";

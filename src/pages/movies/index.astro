@@ -41,12 +41,13 @@ const firstPage = movies.slice(0, MOVIE_PAGE_SIZE)
   <section aria-label="Rated films">
     <MovieFilters total={movies.length} shown={firstPage.length} />
     <ul class="poster-grid" id="movieGrid">
-      {firstPage.map((movie) => (
+      {firstPage.map((movie, index) => (
         <MovieCard
           imdbId={movie.const}
           title={movie.title}
           year={movie.year}
           yourRating={movie.your_rating}
+          priority={index === 0}
         />
       ))}
     </ul>

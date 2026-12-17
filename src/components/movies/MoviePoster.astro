@@ -1,9 +1,11 @@
 ---
 interface Props {
   imdbId: string
+  /** The page's first poster is its LCP image: load it eagerly with high priority. */
+  priority?: boolean
 }
 
-const { imdbId } = Astro.props
+const { imdbId, priority = false } = Astro.props
 ---
 
 <div class="poster">
@@ -12,7 +14,8 @@ const { imdbId } = Astro.props
     src="/poster-loading.svg"
     aria-hidden="true"
     alt=""
-    loading="lazy"
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
     style={`view-transition-name: movie-poster-${imdbId}`}
   />
 </div>

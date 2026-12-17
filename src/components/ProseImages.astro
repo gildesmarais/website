@@ -1,0 +1,20 @@
+---
+// Markdown images are emitted by Astro's constrained layout with `sizes` that assume the full
+// viewport, so browsers pick the widest candidate for a column that is only ~68ch wide
+// (`--measure` in 01-tokens.css). Declare the real column, and load the first image early:
+// it is the likeliest LCP element and sits below the lazy-loading default.
+const PROSE_SIZES = "(min-width: 700px) 660px, 100vw"
+
+const html = await Astro.slots.render("default")
+let first = true
+const tuned = html.replace(/<img\b[^>]*\sdata-astro-image=[^>]*>/g, (tag) => {
+  let next = tag.replace(/\ssizes="[^"]*"/, ` sizes="${PROSE_SIZES}"`)
+  if (first) {
+    first = false
+    next = next.replace(/\sloading="lazy"/, ' loading="eager" fetchpriority="high"')
+  }
+  return next
+})
+---
+
+<Fragment set:html={tuned} />
