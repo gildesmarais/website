@@ -154,6 +154,14 @@ On desktop, I work with my smart playlists and the <q>Column Browser</q> in the 
 
 To play music on my stereo I launch [Cantata](https://github.com/cdrummond/cantata) to control MPD, which is connected to it via HDMI. It plays the files from my NAS. I `scp` the exported playlists (with corrected file URLs) to MPD's `playlists` folder.
 
+### DJ set preparation
+
+When creating a DJ set, I keep a playlist of _A tracks_ as a track pool. Traktor reads my iTunes library, and I usually pick tracks from that pool and go with it.
+
+Some mixes need more preparation. Then I create a plain old playlist in iTunes first and use that in [Traktor Pro 3](https://www.native-instruments.com/en/products/traktor/dj-software/traktor-pro-3/).
+
+![A laptop with a DJ software playing the song 'The End'](../../assets/images/posts/2020-04-05-traktor-the-end.webp)
+
 [^1]: A term coined in 2003 for the social web and user-generated content sites, etc.
 
 [^2]: [freedb](https://www.freedb.org/) is a GNU GPL licensed track database.
@@ -163,11 +171,3 @@ To play music on my stereo I launch [Cantata](https://github.com/cdrummond/canta
 [^4]: And more, like BPM. It can also set cue points to use with DJ standard software.
 
 [^5]: [A naming convention for CSS.](https://en.bem.info/methodology/naming-convention/)
-
-### DJ set preparation
-
-When creating a DJ set, I keep a playlist of _A tracks_ as a track pool. Traktor reads my iTunes library, and I usually pick tracks from that pool and go with it.
-
-Some mixes need more preparation. Then I create a plain old playlist in iTunes first and use that in [Traktor Pro 3](https://www.native-instruments.com/en/products/traktor/dj-software/traktor-pro-3/).
-
-![A laptop with a DJ software playing the song 'The End'](../../assets/images/posts/2020-04-05-traktor-the-end.webp)
