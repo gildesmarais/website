@@ -41,7 +41,11 @@ Beyond the terminal, two scripts in `scripts/` handle the system itself:
 - `macos-defaults`: a `defaults write` script based on [Mathias Bynens' `.macos`](https://github.com/mathiasbynens/dotfiles). By default it is a dry run: it lists each setting that differs from its current value and writes nothing. `--apply` writes only those. It covers Finder (hidden files, extensions, path bar), a fast key repeat, an auto-hiding Dock, a screenshot folder, and tap to click with three-finger drag. At the end it names the apps to restart and prints the manual steps that cannot be scripted. It never prompts. I run it on a new machine.
 - `macos-cache-clean`: frees disk space by clearing caches that rebuild on demand: Homebrew, Xcode DerivedData, npm, pnpm, uv, cargo, Docker build cache, and the caches of editors, browsers and chat apps. It deletes nothing without `--apply`; the dry run prints a size per item. It skips a cache while a running process holds it, so an open Xcode or an `npx`-launched tool keeps working. `--deep` adds the slow-to-restore ones, such as old simulator runtimes, Gradle, Hugging Face models and Time Machine local snapshots. `--only xcode|pkg|apps|system` limits it to one group. It never touches documents, keychains, Mail or iOS backups; backups show up as a hint only.
 
-![A terminal recording of macos-cache-clean in a dry run, listing cache sizes per group](../../assets/images/posts/2026-12-16-how-i-work-3-cache-clean.webp)
+<video controls preload="none" playsinline width="1378" height="822" poster="/media/2026-12-16-how-i-work-3-cache-clean.webp" aria-label="A terminal recording of macos-cache-clean in a dry run, listing cache sizes per group">
+  <source src="/media/2026-12-16-how-i-work-3-cache-clean.webm" type="video/webm" />
+  <source src="/media/2026-12-16-how-i-work-3-cache-clean.mp4" type="video/mp4" />
+  <a href="/media/2026-12-16-how-i-work-3-cache-clean.mp4">Download the terminal recording (MP4)</a>
+</video>
 
 ## Coding agents
 

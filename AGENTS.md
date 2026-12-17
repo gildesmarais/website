@@ -30,3 +30,4 @@ Doctrine: `../.agents/product.md`, section "Inbound". Workflows for a new post, 
 - Component and page CSS take values from `src/styles/partials/01-tokens.css` (Stylelint enforces colors and tracking). Breakpoints are the scale documented there, which Stylelint does not check; max-width queries use `<`.
 - Poster placeholders (`public/poster-*.svg`) are `<img>`-loaded, so fonts and `<text>` are unreliable: draw geometry only (no text) on the palette tokens (`#241e1a`, `#2e2621`, `#72665e`, `#ff8800`).
 - `bin/` is operator CLIs; `scripts/` is build and CI helpers.
+- Terminal recordings (asciinema `.cast`) ship as video, never as animated images: `bin/cast-to-video <file.cast> <name> <description>` writes `public/media/<name>.{webm,mp4,webp}` and prints the `<video>` markup for the post (controls, no autoplay, the final frame as poster).
