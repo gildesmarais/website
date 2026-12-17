@@ -131,6 +131,11 @@ try {
       )
       if (shownHidden.length > 0) fail(route, width, `[hidden] element rendered: ${shownHidden.join(", ")}`)
 
+      // 1c. The brand link is named exactly by the site name (no mark glyph, no duplicated text).
+      const brand = page.locator(".site-header").getByRole("link", { name: "Gil Desmarais", exact: true })
+      if ((await brand.count()) !== 1) fail(route, width, `brand link name is not exactly "Gil Desmarais"`)
+      else if (route === "/") console.log(`a11y ${width}px: link name "Gil Desmarais" (exact, one match)`)
+
       // 2. Nothing fixed over content beyond the allowed set.
       const fixed = await page.evaluate(
         ({ allowed, modal }) =>
