@@ -1,7 +1,7 @@
 ---
 title: Why I taped the keys on my keyboard
 date: 2020-03-27
-description: "Observations while becoming better at typing blindly."
+description: "I taped white labels over my keyboard keys to learn typing without looking. Two years on: how often I still peeked, and the keys I left untaped."
 toc: false
 tags:
   - keyboard

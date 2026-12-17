@@ -1,7 +1,7 @@
 ---
 title: Long Island Club Tea ‒ Cocktail mit Club-Mate
 date: 2013-02-24
-description: Eine Abwandlung des IBA-Rezepts eines Cocktailklassikers.
+description: "Mein Long Island Club Tea ersetzt die Cola des Long Island Iced Tea durch Club-Mate und nimmt weniger Zuckersirup. Mit Zutaten, Mengen und Glas."
 language: de
 tags:
   - food

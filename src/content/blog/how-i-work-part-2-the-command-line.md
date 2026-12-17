@@ -1,7 +1,7 @@
 ---
 title: "How I work, part 2: the command line"
 date: 2020-09-11
-description: "The 'How I work' post series documents how I work. This part is about working productively on the command line."
+description: "Part 2 of How I work: my zsh setup, version and package managers, and the standard command-line tools I use, with dotfiles managed by rcm and git."
 showcaseOrder: 2
 tags:
   - macos

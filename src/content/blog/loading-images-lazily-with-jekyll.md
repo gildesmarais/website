@@ -1,7 +1,7 @@
 ---
 title: Loading images lazily with Jekyll (natively & automatically)
 date: 2020-05-03
-description: My plugin improves your Jekyll website's performance.
+description: "Browsers lazy-load images natively with the loading attribute. My jekyll-loading-lazy gem adds it to every img and iframe, with zero configuration."
 listed: false
 toc: false
 tags:

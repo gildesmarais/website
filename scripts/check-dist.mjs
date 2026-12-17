@@ -395,6 +395,25 @@ for (const abs of htmlFiles(distClient).filter((f) => path.basename(f) === "inde
   if (canonical !== expected) fail(`${route}: canonical is ${canonical}, expected ${expected}`)
   const ogUrl = html.match(/<meta property="og:url" content="([^"]*)"/)?.[1]
   if (ogUrl !== canonical) fail(`${route}: og:url ${ogUrl} must equal the canonical ${canonical}`)
+
+  // Search snippets: description of 120-160 characters (code points), og:description repeats it, title up to 60.
+  const decode = (text) =>
+    text
+      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+      .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&")
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "")
+  const descriptionLength = [...description].length
+  if (descriptionLength < 120 || descriptionLength > 160)
+    fail(`${route}: meta description is ${descriptionLength} characters, expected 120-160`)
+  const ogDescription = decode(html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? "")
+  if (ogDescription !== description) fail(`${route}: og:description must equal the meta description`)
+  const pageTitle = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? "")
+  if ([...pageTitle].length > 60)
+    fail(`${route}: <title> is ${[...pageTitle].length} characters, expected at most 60`)
 }
 
 // Lighthouse's generic link texts (plus German equivalents); the allowlist is empty on purpose.

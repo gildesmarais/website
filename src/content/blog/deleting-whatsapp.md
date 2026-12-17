@@ -1,7 +1,7 @@
 ---
 title: Deleting Whatsapp (finally)
 date: 2020-04-20
-description: Bye bye, Whatsapp.
+description: "I deleted Whatsapp from my phone. It is owned by Facebook, and in my opinion privacy was always an afterthought there. Contacts get my website URL instead."
 listed: false
 toc: false
 tags:

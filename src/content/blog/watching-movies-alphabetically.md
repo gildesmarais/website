@@ -1,7 +1,7 @@
 ---
 title: Watching movies alphabetically
 date: 2021-10-24
-description: How our alphabetical movie nights evolved over four rounds.
+description: "We watched movies alphabetically. Over four rounds the rules changed: Q and X became optional, the numbers 0 to 9 joined, then other films filled the gaps."
 showcaseOrder: 4
 tags:
   - movie

@@ -1,7 +1,8 @@
 ---
 title: Fixing NET::ERR_CERT_INVALID errors on macOS Mojave with Let's Encrypt certificates
+metaTitle: "Fixing NET::ERR_CERT_INVALID on macOS Mojave"
 date: 2020-04-01
-description: I was plagued by certificates errors and this is how I fixed it.
+description: "Safari refused some HTTPS sites on macOS Mojave with NET::ERR_CERT_INVALID. The fix: import the Let's Encrypt X3 cross-signed certificate into Keychain Access."
 listed: false
 tags:
   - macos

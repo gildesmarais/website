@@ -6,7 +6,7 @@ import { getShowcasePosts, showcaseLead } from "../../content/blog"
 const posts = await getShowcasePosts()
 const leadCount = showcaseLead(posts.length)
 const title = "Blog"
-const description = `${leadCount} hand-picked posts. Subscribe via RSS feed.`
+const description = `${leadCount} hand-picked posts: how I work, essays on systems and ethics, and movie nights. The archive lists the rest; subscribe via RSS.`
 ---
 
 <BaseLayout title={title} description={description}>

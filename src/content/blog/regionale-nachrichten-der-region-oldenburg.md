@@ -1,7 +1,7 @@
 ---
 title: "Regionale Nachrichtenquellen aus der Region Oldenburg"
 date: 2012-08-09
-description: Eine lange Liste mit Links zu Webseiten.
+description: "Linkliste regionaler Nachrichtenquellen aus Oldenburg: Polizei und Feuerwehr, Hörfunk, Blogs und Hochschulen, meist mit der Adresse des RSS-Feeds."
 language: de
 tags:
   - oldenburg
