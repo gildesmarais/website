@@ -352,6 +352,25 @@ function assertCardPng(label, pathname) {
     fail(`${label}: ${pathname} is ${size} bytes, under ${MIN_CARD_BYTES}: fonts likely not loaded`)
 }
 
+// Feed items carry the post card as a reader thumbnail; the channel carries a logo.
+if (feed) {
+  if (!/<rss\b[^>]*\sxmlns:media="http:\/\/search\.yahoo\.com\/mrss\/"/.test(feed))
+    fail("feed.xml does not declare xmlns:media on <rss>")
+  if (
+    !/<channel>.*<image><url>https:\/\/[^<]+\.png<\/url><title>[^<]+<\/title><link>https:\/\/[^<]+<\/link>/.test(
+      feed,
+    )
+  )
+    fail("feed.xml channel lacks an <image> with url, title and link")
+  for (const item of feed.split("<item>").slice(1)) {
+    const url = item.match(
+      /<media:content url="https:\/\/[^/"]+(\/og\/[^"]+\.png)" medium="image" type="image\/png" width="1200" height="630"\/>/,
+    )?.[1]
+    if (!url) fail("feed.xml item lacks a 1200x630 media:content card")
+    else assertCardPng("feed.xml media:content", url)
+  }
+}
+
 for (const target of previewTargets) {
   const html = read(target.file)
   if (!html) continue
