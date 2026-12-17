@@ -195,7 +195,7 @@ h2::before {
   line-height: var(--leading-heading);
 }
 
-.prose img {
+.prose :is(img, video) {
   display: block;
   max-width: 100%;
   height: auto;
