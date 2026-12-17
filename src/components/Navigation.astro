@@ -169,7 +169,7 @@ const pathname = Astro.url.pathname
       padding-block: var(--space-8);
       padding-block: calc((var(--size-tap-min) - 1lh) / 2); /* 44px tap height, text centred */
       font-family: var(--font-sans);
-      font-size: var(--text-lead);
+      font-size: var(--text-h2);
       font-weight: 700;
     }
 
@@ -177,8 +177,17 @@ const pathname = Astro.url.pathname
       display: none;
     }
 
+    /* Small-size optical cut, like the favicon hinting: a 1.5px outline stroke would fall under 1 CSS px and
+       fade at 1x, so the accent stroke (screen px, not scaled with the viewBox) keeps both arms near 2px. */
     .site-nav-brand [data-bracket] {
       display: block;
+      overflow: visible;
+      stroke: var(--accent);
+      stroke-width: 0.04cap;
+    }
+
+    .site-nav-brand [data-bracket] path {
+      vector-effect: non-scaling-stroke;
     }
   }
 
