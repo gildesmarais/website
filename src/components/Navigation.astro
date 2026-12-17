@@ -3,7 +3,19 @@ import mark from "../assets/images/mark-borderless.svg?raw"
 import { site } from "../data/site"
 import { isActivePath } from "../utils/navigation"
 
-const bracket = mark.match(/id="bracket" d="([^"]+)"/)![1]
+// The bracket outline and its bounds come from the mark; nothing about its geometry is repeated here.
+const bracketTag = mark.match(/<path\b[^>]*\bid="bracket"[^>]*>/)?.[0]
+const bracket = bracketTag?.match(/\bd="([^"]+)"/)?.[1]
+if (!bracket) throw new Error("mark-borderless.svg: #bracket path not found")
+const nums = (bracket.match(/-?\d*\.?\d+/g) ?? []).map(Number)
+const xs = nums.filter((_, i) => i % 2 === 0)
+const ys = nums.filter((_, i) => i % 2 === 1)
+const bracketBox = [
+  Math.min(...xs),
+  Math.min(...ys),
+  Math.max(...xs) - Math.min(...xs),
+  Math.max(...ys) - Math.min(...ys),
+].join(" ")
 
 const items = [
   { href: "/about", label: "About" },
@@ -18,7 +30,7 @@ const pathname = Astro.url.pathname
 <nav class="site-nav" aria-label="Main navigation">
   <a class="site-nav-brand" href="/" rel="me">
     <span data-mark aria-hidden="true" set:html={mark} />
-    <svg data-bracket aria-hidden="true" viewBox="-16.784 -47.282 16.992 49.064">
+    <svg data-bracket aria-hidden="true" viewBox={bracketBox}>
       <path d={bracket}></path>
     </svg>
     <span data-name>{site.name}</span>
@@ -153,7 +165,8 @@ const pathname = Astro.url.pathname
   @media (width >= 1024px) {
     .site-nav-brand {
       align-items: baseline;
-      gap: 0;
+      gap: 0; /* the G's own side bearing already leaves more than brand.md's 0.2 stem */
+      padding-block: var(--space-8);
       padding-block: calc((var(--size-tap-min) - 1lh) / 2); /* 44px tap height, text centred */
       font-family: var(--font-sans);
       font-size: var(--text-lead);

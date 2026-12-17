@@ -136,6 +136,31 @@ try {
       if ((await brand.count()) !== 1) fail(route, width, `brand link name is not exactly "Gil Desmarais"`)
       else if (route === "/") console.log(`a11y ${width}px: link name "Gil Desmarais" (exact, one match)`)
 
+      // 1d. Header brand: wordmark bracket from 1024px, the [G mark below; the link is a full tap target.
+      const brandShape = await page.evaluate(() => {
+        const vis = (sel) => {
+          const el = document.querySelector(`.site-header ${sel}`)
+          return !!el && el.getClientRects().length > 0
+        }
+        const link = document.querySelector(".site-header .site-nav-brand")
+        const tap = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.75
+        return {
+          bracket: vis("[data-bracket]"),
+          mark: vis("[data-mark]"),
+          tall: link.getBoundingClientRect().height >= tap - 0.5, // sub-pixel line rounding
+        }
+      })
+      const wide = width >= 1024
+      if (brandShape.bracket !== wide || brandShape.mark === wide)
+        fail(
+          route,
+          width,
+          `brand shows ${brandShape.bracket ? "bracket" : "no bracket"} and ${brandShape.mark ? "mark" : "no mark"}`,
+        )
+      else if (route === "/")
+        console.log(`brand ${width}px: ${wide ? "bracket wordmark" : "[G mark"} shown, other hidden`)
+      if (!brandShape.tall) fail(route, width, "brand link is shorter than --size-tap-min")
+
       // 2. Nothing fixed over content beyond the allowed set.
       const fixed = await page.evaluate(
         ({ allowed, modal }) =>
