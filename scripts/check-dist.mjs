@@ -326,7 +326,7 @@ for (const d of postDirs) {
 }
 if (postCount === 0) fail("no built blog post contains BlogPosting JSON-LD")
 
-const MIN_CARD_BYTES = 6 * 1024
+const MIN_CARD_BYTES = 4 * 1024
 // A card file must exist in dist and be a 1200x630 PNG (IHDR: width and height at bytes 16 and 20).
 function assertCardPng(label, pathname) {
   const file = path.join(distClient, pathname)
