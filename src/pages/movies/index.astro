@@ -12,7 +12,8 @@ if (!Array.isArray(movies) || movies.length === 0) {
 }
 
 const title = "Movies"
-const description = "Personal movie ratings and recommendations. Explore films worth watching."
+const description =
+  "Personal movie ratings from an alphabetical watching project. Filter and sort the catalog, or jump to ranked recommendations with short notes."
 
 const catalog = movies.map(toCatalogEntry)
 const recommendationIds = [...recommendationsSet]

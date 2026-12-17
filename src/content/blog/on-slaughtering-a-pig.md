@@ -1,7 +1,7 @@
 ---
 title: On slaughtering a pig
 date: 2020-04-11
-description: A firsthand look at an animal becoming a product—and the ethics, labor, and responsibility hidden by packaged meat.
+description: "I witnessed a home slaughtering of a pig in winter 2020: the killing, the two halves and the butchering, and what the day made me think about meat."
 showcaseOrder: 5
 tags:
   - food

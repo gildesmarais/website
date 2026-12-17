@@ -1,7 +1,7 @@
 ---
 title: "Rails 5.1 RC1 with Webpack and React"
 date: 2017-04-11
-description: Early adopting Rails 5.1 RC1 to take advantage of the new webpacker gem.
+description: "Notes from setting up Rails 5.1 RC1 with the webpacker gem and React: the Gemfile change, rails webpacker:install and the hello_react example."
 tags:
   - programming
   - ruby

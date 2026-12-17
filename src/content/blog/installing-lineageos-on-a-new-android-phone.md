@@ -1,7 +1,7 @@
 ---
 title: Installing LineageOS on a new phone
 date: 2020-05-12
-description: Pal was once again very kind and kept clicking through the updates.
+description: "I installed LineageOS on a Motorola G6 Plus. First came hours of Android updates, and Pal the toy alligator did the tapping of OK, Reboot and Update."
 toc: false
 listed: false
 tags:

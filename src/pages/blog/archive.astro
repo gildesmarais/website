@@ -4,7 +4,8 @@ import BlogPostRow from "../../components/BlogPostRow.astro"
 import { getArchivePosts } from "../../content/blog"
 
 const title = "Blog archive"
-const description = "Chronological archive of all published blog posts."
+const description =
+  "Every published post in chronological order, from 2008 Ubuntu how-tos to current notes on dotfiles and the command line. Subscribe via RSS."
 const posts = await getArchivePosts()
 ---
 

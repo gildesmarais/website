@@ -1,7 +1,7 @@
 ---
 title: The impossible RollerCoaster Tycoon 2 maze
 date: 2020-08-06
-description: Someone who's using the Internet uploaded a video.
+description: "A video shows a maze in RollerCoaster Tycoon 2 that park visitors cannot leave. It is simple to build; ten minutes explain why the visitor logic fails."
 toc: false
 listed: false
 tags:

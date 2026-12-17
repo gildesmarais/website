@@ -1,7 +1,7 @@
 ---
 title: "Recent changes on my website"
 date: 2017-04-10
-description: A post about switching to Jekyll and throwing code away by using modern technologies.
+description: "In 2017 I moved my website from Grunt tasks to Jekyll: why I did it, what I threw away, such as old CSS and sprites.png, and which colors stayed."
 listed: false
 tags:
   - programming

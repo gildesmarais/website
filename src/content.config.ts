@@ -15,6 +15,7 @@ const blog = defineCollection({
     showcaseOrder: z.number().int().positive().optional(),
     listed: z.boolean().default(true),
     description: z.string().optional(),
+    metaTitle: z.string().optional(),
     toc: z.boolean().default(true),
   }),
 })

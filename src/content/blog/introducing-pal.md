@@ -1,7 +1,7 @@
 ---
 title: Meet Pal
 date: 2020-04-16
-description: A small ritual for clearer thinking — and an alligator with a purpose.
+description: "Pal is a toy alligator and my debugging partner. Explaining a problem aloud, as in rubber duck debugging, exposes fuzzy assumptions and missing links."
 tags:
   - programming
 ---
