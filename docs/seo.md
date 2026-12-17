@@ -32,6 +32,8 @@ Targets: Lighthouse SEO 100 on every indexable page; a share preview on LinkedIn
 - 1200×630 PNG, absolute https `og:image` with width, height and alt; `twitter:card` is `summary_large_image` and `twitter:image` equals `og:image`. **gate**
 - Landing pages get their own card, generated at build by `src/pages/og/[name].png.ts` from `src/data/ogCards.ts`: every post, `/resume`, `/projects`. Every other page uses the committed `public/og-default.png` (regenerate with `node scripts/gen-og-image.mjs`). **gate**: each landing page points at its own existing 1200×630 card.
 - Card copy comes from site data, never hand-typed numbers: résumé proofs must appear in `src/content/resume.yaml` (Vitest), project proofs come from `src/data/projects.ts`.
+- Post frontmatter `ogTitle` sets a card-only title. A title that cannot fit 3 lines, or has an unbreakable over-wide word, fails the build and names the post.
+- Cards render only with the private IBM Plex TTFs from `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-mono`, never host fonts. A startup width check in `scripts/gen-og-image.mjs` fails the build with "OG fonts not loaded" if they do not load, and `check-dist` enforces a minimum card size. **gate**
 - Cards carry a call to action (`Read on gil.desmarais.de →`, `Read the résumé →`, a `$ open …` path) and keep everything 80px inside the edges, since LinkedIn crops. Design rules: `docs/design-system.md`, "OG cards".
 
 ## Workflows
