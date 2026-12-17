@@ -40,9 +40,9 @@ const X = 80
 const R = 1120
 const BOTTOM = 566 // last text baseline
 
-const logo = readFileSync(join(root, "src/assets/images/logo-borderless.svg"), "utf8").match(
-  /<svg[^>]*>([\s\S]*)<\/svg>/,
-)[1]
+const logo = readFileSync(join(root, "src/assets/images/mark-borderless.svg"), "utf8")
+  .match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]
+  .replace("currentColor", c.text)
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const NBSP = " " // plain text runs keep it
@@ -119,9 +119,9 @@ const lines = (arr, x, y, lh, attrs) =>
 const rule = (y) =>
   `<line x1="${X}" y1="${y}" x2="${R}" y2="${y}" stroke="${c.line}" stroke-width="2" stroke-dasharray="8 8"/>`
 
-// Site wordmark: the [G] mark plus the name in Mono, as in the nav; optional "# Label" on the right.
+// Site wordmark: the [G mark plus the name in Mono, as in the nav; optional "# Label" on the right.
 const wordmark = (label) =>
-  `<g transform="translate(${X} 56) scale(0.25)">${logo}</g>` +
+  `<g transform="translate(${X} 56) scale(${64 / 60}) translate(-20 -20)">${logo}</g>` +
   `<text class="mono" x="${X + 84}" y="${56 + 43}" font-size="32" fill="${c.text}">Gil Desmarais</text>` +
   (label
     ? `<text class="mono" x="${R}" y="${56 + 43}" font-size="32" fill="${c.muted}" text-anchor="end">${marker(32, label)}</text>`

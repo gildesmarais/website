@@ -1,6 +1,5 @@
 ---
-import { Image } from "astro:assets"
-import logo from "../assets/images/logo-borderless.svg"
+import mark from "../assets/images/mark-borderless.svg?raw"
 import { site } from "../data/site"
 import { isActivePath } from "../utils/navigation"
 
@@ -16,7 +15,7 @@ const pathname = Astro.url.pathname
 
 <nav class="site-nav" aria-label="Main navigation">
   <a class="site-nav-brand" href="/" rel="me">
-    <Image src={logo} alt="" loading="eager" />
+    <span aria-hidden="true" set:html={mark} />
     <span>{site.name}</span>
   </a>
   <button type="button" class="site-nav-toggle" aria-expanded="false" aria-controls="site-nav-list">
@@ -80,7 +79,7 @@ const pathname = Astro.url.pathname
     text-decoration: none;
   }
 
-  .site-nav-brand img {
+  .site-nav-brand :global(svg) {
     width: var(--size-control);
     height: var(--size-control);
   }
