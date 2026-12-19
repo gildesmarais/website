@@ -104,7 +104,7 @@ const description = "Recordings of DJ sets."
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-12) var(--space-16);
+    gap: 0 var(--space-16);
     margin-bottom: var(--space-12);
   }
 
@@ -241,13 +241,109 @@ const description = "Recordings of DJ sets."
     }
   }
 
+  /* Quiet genre toggles: text only, no box; the 44px target stays as invisible padding. */
   #mixes-genres {
-    margin-bottom: var(--space-24);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+    margin: 0 calc(var(--space-8) * -1) var(--space-24);
+    padding: 0;
+    border: 0;
+  }
+
+  #mixes-genres button {
+    padding: 0 var(--space-8);
+    border-color: transparent;
+    font-size: var(--text-small);
+    color: var(--muted);
+    text-underline-offset: var(--space-4);
+    text-decoration-thickness: var(--stroke-strong);
+  }
+
+  #mixes-genres button:hover {
+    border-color: transparent;
+    color: var(--accent-hover);
+  }
+
+  #mixes-genres button[aria-pressed="true"] {
+    border-color: transparent;
+    color: var(--accent);
+    text-decoration-line: underline;
+  }
+
+  /* Quiet player controls: Play is the one accent word, Copy is muted underlined text; both keep the 44px target. */
+  #mixes-player [data-controls] button {
+    margin-left: calc(var(--space-8) * -1);
+    padding: 0 var(--space-8);
+    border-color: transparent;
+    font-size: var(--text-small);
+  }
+
+  #mixes-player [data-controls] [data-play] {
+    font-size: var(--text-mono);
+    color: var(--accent);
+  }
+
+  #mixes-player [data-controls] [data-copy] {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: var(--space-4);
+    text-decoration-thickness: var(--stroke);
+  }
+
+  #mixes-player [data-controls] button:hover {
+    border-color: transparent;
+    color: var(--accent-hover);
+  }
+
+  /* Moodbar strips: decorative, stretched to the row. The playing row hides its strip. */
+  #mixes .row > img {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: var(--strip, var(--space-8));
+    margin-top: var(--space-4);
+    object-fit: fill;
+    opacity: 0.9;
+  }
+
+  #mixes-list {
+    --strip: var(--space-8);
+  }
+
+  #mixes-list .row {
+    padding-block: var(--space-12) var(--space-8);
+  }
+
+  /* Start here: larger entries with a full-width bar. */
+  #mixes-start-list .row {
+    gap: var(--space-8) var(--space-24);
+    padding-block: var(--space-16);
+  }
+
+  #mixes-start-list .row > a {
+    font-size: var(--text-lead);
+    font-weight: 700;
+    text-decoration-thickness: var(--stroke);
+  }
+
+  #mixes-start-list .row > p {
+    color: var(--text);
+  }
+
+  #mixes-start-list .row > img {
+    --strip: calc(var(--space-32) + var(--space-8));
+  }
+
+  #mixes .row:has(> #mixes-player) > img {
+    display: none;
   }
 
   /* The shared bar puts a small child on its own line (the movie count); here it is the group label beside the chips. */
   #mixes-genres > small {
     width: auto;
+    padding-left: var(--space-8);
+    margin-right: var(--space-8);
   }
 
   #mixes-genres[hidden],
@@ -258,7 +354,7 @@ const description = "Recordings of DJ sets."
   }
 
   #mixes-start {
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--space-32);
   }
 
   #mixes-start-list > li > #mixes-player,

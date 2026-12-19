@@ -249,6 +249,16 @@ export function initMixes(): void {
       note.textContent = mix.note
       row.append(note)
     }
+    // A decorative strip of the mix's energy; the playing row hides it, since the seek bar is the same picture.
+    if (mix.moodbar) {
+      const strip = document.createElement("img")
+      strip.alt = ""
+      strip.width = 1200
+      strip.height = 96
+      strip.loading = "lazy"
+      strip.src = fileUrl(mix.moodbar)
+      row.append(strip)
+    }
     if (mix.slug === current?.slug) row.append(player)
     return row
   }

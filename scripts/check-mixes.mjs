@@ -262,6 +262,23 @@ async function checkStartHere() {
     "a note is text, never markup",
   )
   check((await page.locator('li[data-slug="gamma-bare"] p').count()) === 0, "no note, no line")
+  // Every row with a moodbar carries a decorative strip; a row without one carries none; no download link.
+  const strips = await page
+    .locator("#mixes li[data-slug]")
+    .evaluateAll((rows) =>
+      rows.map((row) => [row.dataset.slug, [...row.querySelectorAll(":scope > img")].map((i) => i.alt)]),
+    )
+  const withBar = new Set(["alpha-night", "beta-hour", "broken-one"])
+  check(
+    strips.every(([slug, alts]) => (withBar.has(slug) || alts.length <= 1) && alts.every((a) => a === "")),
+    "strips are decorative (alt empty)",
+  )
+  check(
+    [...withBar].every((slug) => strips.find(([s]) => s === slug)?.[1].length === 1) &&
+      strips.find(([s]) => s === "gamma-bare")?.[1].length === 0,
+    "rows with a moodbar have one strip, rows without have none",
+  )
+  check((await page.locator("#mixes a[download]").count()) === 0, "no download link")
   await context.close()
 }
 
@@ -322,6 +339,19 @@ async function checkFilter() {
     (await page.locator('li[data-slug="beta-hour"] #mixes-player').count()) === 1 &&
       (await page.locator("#mixes-count").textContent()) === "4 of 7 recordings, techno",
     "the playing row stays when filtered out",
+  )
+  // Strips: the playing row hides its moodbar strip, the others keep one.
+  check(
+    await page
+      .locator('li[data-slug="beta-hour"] > img')
+      .evaluate((el) => getComputedStyle(el).display === "none"),
+    "the playing row hides its strip",
+  )
+  check(
+    (await page
+      .locator('#mixes li:not(:has(#mixes-player))[data-slug="alpha-night"] > img[alt=""]')
+      .count()) === 1,
+    "a non-playing row keeps its strip",
   )
   await context.close()
 
