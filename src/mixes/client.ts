@@ -67,6 +67,7 @@ export function initMixes(): void {
   let dragging = false
   let current: Mix | null = null
   let pendingSeek: number | null = null
+  let pendingFraction: number | null = null
   let copiedTimer = 0
 
   const announce = (text: string) => {
@@ -180,7 +181,11 @@ export function initMixes(): void {
     announce(`Loading: ${mix.title}`)
   }
 
-  function select(mix: Mix, options: { play: boolean; seconds?: number }, onBlocked?: () => void) {
+  function select(
+    mix: Mix,
+    options: { play: boolean; seconds?: number; fraction?: number },
+    onBlocked?: () => void,
+  ) {
     const same = current?.slug === mix.slug
     if (!same) {
       audio.pause()
@@ -192,11 +197,20 @@ export function initMixes(): void {
       if (mix.moodbar) image.src = fileUrl(mix.moodbar)
       else image.removeAttribute("src")
       pendingSeek = null
+      pendingFraction = null
       load(mix)
     }
     if (options.seconds !== undefined) {
       pendingSeek = options.seconds
       if (audio.readyState >= 1) audio.currentTime = options.seconds
+    }
+    if (options.fraction !== undefined) {
+      // A strip click: the share of the strip is a share of the duration, which may only be known after metadata.
+      const total = duration()
+      if (total > 0) {
+        pendingSeek = options.fraction * total
+        if (audio.readyState >= 1) audio.currentTime = pendingSeek
+      } else pendingFraction = options.fraction
     }
     render()
     renderState()
@@ -256,6 +270,7 @@ export function initMixes(): void {
       strip.width = 1200
       strip.height = 96
       strip.loading = "lazy"
+      strip.addEventListener("error", () => strip.remove())
       strip.src = fileUrl(mix.moodbar)
       row.append(strip)
     }
@@ -351,7 +366,20 @@ export function initMixes(): void {
   })
 
   const onRowClick = (event: MouseEvent) => {
-    const link = (event.target as Element).closest("a")
+    const target = event.target as Element
+    // The strip is decorative for assistive tech (keyboard users have the row link), but a click on it
+    // opens the row's mix at the clicked share of its width and plays.
+    if (target instanceof HTMLImageElement && event.button === 0) {
+      const slug = target.closest<HTMLElement>("li[data-slug]")?.dataset.slug
+      const mix = mixes.find((m) => m.slug === slug)
+      const rect = target.getBoundingClientRect()
+      if (!mix || rect.width <= 0) return
+      const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+      select(mix, { play: true, fraction })
+      replaceUrl(buildHash(mix.slug, audio.currentTime))
+      return
+    }
+    const link = target.closest("a")
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     const slug = parseHash(new URL(link.href).hash)?.slug
     const mix = mixes.find((m) => m.slug === slug)
@@ -425,6 +453,8 @@ export function initMixes(): void {
     seek.addEventListener(type, () => {
       dragging = false
       writeHash()
+      // A click or drag on the bar plays from there once the pointer is released; the keyboard never auto-plays.
+      if (type === "pointerup" && audio.paused) toggle()
     })
   // Player keys work wherever focus is while a mix is open, so the Play button or a row link needs no detour
   // to the slider. Fields, the genre chips and any modified key keep their own behaviour, and a key is only
@@ -462,6 +492,10 @@ export function initMixes(): void {
   })
 
   audio.addEventListener("loadedmetadata", () => {
+    if (pendingFraction !== null && Number.isFinite(audio.duration)) {
+      pendingSeek = pendingFraction * audio.duration
+      pendingFraction = null
+    }
     if (pendingSeek !== null) {
       audio.currentTime = pendingSeek
       pendingSeek = null

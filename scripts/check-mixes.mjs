@@ -268,7 +268,7 @@ async function checkStartHere() {
     .evaluateAll((rows) =>
       rows.map((row) => [row.dataset.slug, [...row.querySelectorAll(":scope > img")].map((i) => i.alt)]),
     )
-  const withBar = new Set(["alpha-night", "beta-hour", "broken-one"])
+  const withBar = new Set(["alpha-night"])
   check(
     strips.every(([slug, alts]) => (withBar.has(slug) || alts.length <= 1) && alts.every((a) => a === "")),
     "strips are decorative (alt empty)",
@@ -276,7 +276,7 @@ async function checkStartHere() {
   check(
     [...withBar].every((slug) => strips.find(([s]) => s === slug)?.[1].length === 1) &&
       strips.find(([s]) => s === "gamma-bare")?.[1].length === 0,
-    "rows with a moodbar have one strip, rows without have none",
+    "rows with a moodbar have one strip, rows without have none (a strip whose file 404s is dropped)",
   )
   check((await page.locator("#mixes a[download]").count()) === 0, "no download link")
   await context.close()
@@ -417,6 +417,47 @@ async function checkFilter() {
     }
     await context.close()
   }
+}
+
+async function checkClickToPlay() {
+  const { context, page } = await open(1280)
+  await page.locator("#mixes-list li").first().waitFor()
+  const audio = (prop) => page.evaluate((name) => document.getElementById("mixes-audio")[name], prop)
+  // A click on a row's strip opens that mix, plays, and lands at the clicked share of the duration.
+  const strip = page.locator('li[data-slug="alpha-night"] > img')
+  const box = await strip.boundingBox()
+  await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2)
+  await page.waitForFunction(() => document.getElementById("mixes-audio").readyState >= 1)
+  check((await current(page)) === "alpha-night", "a strip click opens that mix")
+  check((await audio("paused")) === false, "a strip click starts playback")
+  check(
+    Math.abs((await audio("currentTime")) - SECONDS * 0.25) <= 3,
+    "a strip click seeks to the clicked share",
+  )
+  check(
+    (await strip.evaluate((el) => getComputedStyle(el).cursor)) === "pointer",
+    "the strip shows a pointer cursor",
+  )
+
+  // A click on the paused player's bar plays from there; the keyboard only seeks.
+  await page.evaluate(() => document.getElementById("mixes-audio").pause())
+  const seek = page.locator("#mixes-player [data-seek] input")
+  const bar = await seek.boundingBox()
+  await page.mouse.click(bar.x + bar.width * 0.6, bar.y + bar.height / 2)
+  await page.waitForFunction(() => !document.getElementById("mixes-audio").paused)
+  check(
+    Math.abs((await audio("currentTime")) - SECONDS * 0.6) <= 3,
+    "a bar click plays from the clicked share",
+  )
+  await page.evaluate(() => document.getElementById("mixes-audio").pause())
+  const before = await audio("currentTime")
+  await seek.focus()
+  await page.keyboard.press("ArrowRight")
+  check(
+    (await audio("paused")) === true && Math.abs((await audio("currentTime")) - before - 5) <= 1,
+    "a key seek on the paused slider does not play",
+  )
+  await context.close()
 }
 
 async function checkSeeking() {
@@ -797,6 +838,7 @@ try {
     await context.close()
   }
 
+  await checkClickToPlay()
   await checkSeeking()
   await checkSeekKeys()
   await checkStartHere()
