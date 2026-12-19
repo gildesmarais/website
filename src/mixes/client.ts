@@ -64,6 +64,7 @@ export function initMixes(): void {
   let mixes: Mix[] = []
   let genre: string | null = null
   let advanced = false
+  let dragging = false
   let current: Mix | null = null
   let pendingSeek: number | null = null
   let copiedTimer = 0
@@ -101,7 +102,7 @@ export function initMixes(): void {
     if (genre) params.set("genre", genre)
     else params.delete("genre")
     const query = params.toString()
-    history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`)
+    replaceUrl(`${location.pathname}${query ? `?${query}` : ""}${location.hash}`)
   }
 
   function setVolume(percent: number) {
@@ -148,16 +149,27 @@ export function initMixes(): void {
     copyBtn.textContent = `Copy link at ${formatClock(audio.currentTime)}`
   }
 
-  function writeHash() {
-    if (current) history.replaceState(null, "", buildHash(current.slug, audio.currentTime))
+  // Safari throws SecurityError after about 100 replaceState calls in 30 s, so an unchanged hash is never
+  // rewritten and a failure is harmless: the address bar just lags.
+  function replaceUrl(url: string) {
+    if (url.startsWith("#") && location.hash === url) return
+    try {
+      history.replaceState(null, "", url)
+    } catch {
+      // Rate-limited by the browser.
+    }
   }
 
-  function seekTo(seconds: number) {
+  function writeHash() {
+    if (current) replaceUrl(buildHash(current.slug, audio.currentTime))
+  }
+
+  function seekTo(seconds: number, write = true) {
     const total = duration()
     audio.currentTime = Math.min(Math.max(0, seconds), total > 0 ? total : seconds)
     render()
     renderState()
-    writeHash()
+    if (write) writeHash()
   }
 
   function load(mix: Mix) {
@@ -168,7 +180,7 @@ export function initMixes(): void {
     announce(`Loading: ${mix.title}`)
   }
 
-  function select(mix: Mix, options: { play: boolean; seconds?: number }) {
+  function select(mix: Mix, options: { play: boolean; seconds?: number }, onBlocked?: () => void) {
     const same = current?.slug === mix.slug
     if (!same) {
       audio.pause()
@@ -188,7 +200,12 @@ export function initMixes(): void {
     }
     render()
     renderState()
-    if (options.play) void audio.play().catch(() => renderState())
+    if (options.play)
+      void audio.play().catch((error: unknown) => {
+        // Autoplay refused; an AbortError only means a newer load took over.
+        if (error instanceof DOMException && error.name === "NotAllowedError") onBlocked?.()
+        renderState()
+      })
     rowOf(mix.slug)?.scrollIntoView({ block: "nearest" })
   }
 
@@ -332,7 +349,7 @@ export function initMixes(): void {
     event.preventDefault()
     if (current?.slug === mix.slug) toggle()
     else select(mix, { play: true, seconds: 0 })
-    history.replaceState(null, "", buildHash(mix.slug))
+    replaceUrl(buildHash(mix.slug))
   }
   startList.addEventListener("click", onRowClick)
   list.addEventListener("click", onRowClick)
@@ -378,18 +395,27 @@ export function initMixes(): void {
     const rect = seek.getBoundingClientRect()
     const total = duration()
     if (rect.width > 0 && total > 0)
-      seekTo(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) * total)
+      seekTo(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) * total, false)
   }
   seek.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return
     event.preventDefault()
     seek.focus()
+    dragging = true
     seek.setPointerCapture(event.pointerId)
     seekFromPointer(event)
   })
   seek.addEventListener("pointermove", (event) => {
     if (seek.hasPointerCapture(event.pointerId)) seekFromPointer(event)
   })
+  // Pointer and keyboard handle their own events and cancel the native change, so this input event only
+  // comes from assistive tech (swipe-adjust, voice control), which sets the value without either.
+  seek.addEventListener("input", () => seekTo(Number(seek.value)))
+  for (const type of ["pointerup", "pointercancel"] as const)
+    seek.addEventListener(type, () => {
+      dragging = false
+      writeHash()
+    })
   seek.addEventListener("keydown", (event) => {
     const keys: Record<string, () => void> = {
       " ": toggle,
@@ -442,13 +468,15 @@ export function initMixes(): void {
     const next = nextMix()
     if (!next) return
     advanced = true
-    select(next, { play: true, seconds: 0 })
-    history.replaceState(null, "", buildHash(next.slug))
+    select(next, { play: true, seconds: 0 }, () => {
+      advanced = false
+    })
+    replaceUrl(buildHash(next.slug))
   }
   audio.addEventListener("ended", playNext)
   audio.addEventListener("seeked", () => {
     renderState()
-    writeHash()
+    if (!dragging) writeHash()
   })
   audio.addEventListener("error", () => {
     errorEl.hidden = false

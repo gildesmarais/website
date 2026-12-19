@@ -389,6 +389,56 @@ async function checkFilter() {
   }
 }
 
+async function checkSeeking() {
+  const { context, page } = await open(1280, "#alpha-night")
+  const seek = page.locator("#mixes-player [data-seek] input")
+  await seek.waitFor()
+  await page.waitForFunction(() => document.getElementById("mixes-audio").readyState >= 1)
+  const at = () => page.evaluate(() => document.getElementById("mixes-audio").currentTime)
+  // Count native input events and history writes from here on.
+  await page.evaluate(() => {
+    window.__inputs = 0
+    window.__writes = 0
+    document
+      .querySelector("#mixes-player [data-seek] input")
+      .addEventListener("input", () => window.__inputs++)
+    const replace = history.replaceState.bind(history)
+    history.replaceState = (...args) => {
+      window.__writes++
+      return replace(...args)
+    }
+  })
+
+  // Assistive tech (swipe-adjust, voice control) sets the value with no key or pointer event.
+  await seek.fill("30")
+  check(
+    Math.abs((await at()) - 30) <= 1,
+    `a value set without key or pointer seeks the audio (got ${await at()})`,
+  )
+
+  // Pointer and keyboard cancel the native change: no input event, so nothing seeks twice.
+  await page.evaluate(() => (window.__inputs = 0))
+  const box = await page.locator("#mixes-player [data-seek]").boundingBox()
+  await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2)
+  await seek.focus()
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("PageDown")
+  check((await page.evaluate(() => window.__inputs)) === 0, "pointer and keyboard fire no native input event")
+
+  // A drag seeks along the way, lands where it ends, and writes the hash once.
+  await page.evaluate(() => (window.__writes = 0))
+  const y = box.y + box.height / 2
+  await page.mouse.move(box.x + box.width * 0.2, y)
+  await page.mouse.down()
+  for (const share of [0.3, 0.5, 0.7, 0.8]) await page.mouse.move(box.x + box.width * share, y, { steps: 4 })
+  await page.mouse.up()
+  const end = await at()
+  check(Math.abs(end - SECONDS * 0.8) <= 3, `a drag lands where it ends (got ${end})`)
+  check((await page.evaluate(() => window.__writes)) <= 2, "a drag does not write the URL on every move")
+  check((await page.evaluate(() => location.hash)).startsWith("#alpha-night@"), "the hash follows the drag")
+  await context.close()
+}
+
 async function checkVolume() {
   const { context, page } = await open(1280, "#alpha-night")
   const slider = page.locator("#mixes-player [data-volume] input")
@@ -437,11 +487,27 @@ async function checkContinuousPlay() {
     )
   }
   check((await page.evaluate(() => location.hash)) === "#beta-hour", "the next mix takes the hash")
-  check(
-    (await page.locator("#mixes-live").textContent()) === "Playing next: Beta Hour",
-    "playing next is announced",
+  await page.waitForFunction(
+    () => document.getElementById("mixes-live").textContent === "Playing next: Beta Hour",
   )
   await context.close()
+
+  // Changing the filter during playback changes what comes next.
+  {
+    const { context, page } = await open(1280)
+    await page.locator("#mixes-list li").first().waitFor()
+    await page.locator("#mixes-start-list a", { hasText: "Zeta Late" }).click()
+    await page.waitForFunction(
+      () => document.querySelector("#mixes-player [data-play]")?.textContent === "Pause",
+    )
+    await page.locator("#mixes-genres button", { hasText: /^deep house$/ }).click()
+    await ended(page)
+    await page.waitForFunction(
+      () =>
+        document.querySelector('#mixes a[aria-current="true"]')?.closest("li")?.dataset.slug === "beta-hour",
+    )
+    await context.close()
+  }
 
   // The order is the visible one: filtered, and the last mix has no successor.
   {
@@ -596,6 +662,7 @@ try {
     await context.close()
   }
 
+  await checkSeeking()
   await checkStartHere()
   await checkFilter()
   await checkVolume()
