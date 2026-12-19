@@ -6,6 +6,12 @@
  *   title     display title
  *   date      YYYY-MM-DD
  *   tags      subset of "vinyl" | "digital" | "jam" (may be empty)
+ *   genres    optional array of short lowercase names, e.g. ["techno"], ["deep house"], ["drum & bass"];
+ *             anything else drops the field, not the entry
+ *   featured  optional, `true` or an integer >= 1 (rank, 1 first); anything else drops the field, not the entry.
+ *             The page shows at most 3 in "Start here", ranks first (`true` after numbers), ties newest first
+ *   note      optional one-line plain text, trimmed, 1-140 characters, no line breaks; shown under the title;
+ *             anything else drops the field, not the entry
  *   moodbar   optional SVG file name (ember-coloured waveform, 1200x96 viewBox)
  *   duration  optional seconds
  * The host must send Access-Control-Allow-Origin for the site origin on index.json; audio and SVG need no CORS.
@@ -22,6 +28,11 @@ export interface Mix {
   title: string
   date: string
   tags: MixTag[]
+  genres?: string[]
+  /** Rank in "Start here": 1 first; `true` ranks after every number. */
+  featured?: true | number
+  /** One line of plain text, 1-140 characters. */
+  note?: string
   moodbar?: string
   /** Seconds, written by bin/mixes-moodbar. */
   duration?: number
@@ -30,6 +41,34 @@ export interface Mix {
 const KIND_WORDS: Record<MixTag, string> = { vinyl: "vinyl set", digital: "digital set", jam: "jam session" }
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0
+
+const GENRE = /^[a-z0-9][a-z0-9 &+'-]{0,31}$/
+
+const readGenres = (value: unknown): string[] | undefined =>
+  Array.isArray(value) && value.length > 0 && value.every((g) => typeof g === "string" && GENRE.test(g))
+    ? value
+    : undefined
+
+const NOTE_MAX = 140
+export const START_HERE_MAX = 3
+
+const readFeatured = (value: unknown): true | number | undefined =>
+  value === true || (typeof value === "number" && Number.isInteger(value) && value >= 1) ? value : undefined
+
+const readNote = (value: unknown): string | undefined => {
+  if (typeof value !== "string") return undefined
+  const note = value.trim()
+  return note.length > 0 && note.length <= NOTE_MAX && !/[\r\n\u2028\u2029]/.test(note) ? note : undefined
+}
+
+/** The "Start here" picks among `mixes`: featured only, rank order (`true` last), ties keep the given (newest first) order, at most three. */
+export function startHere(mixes: Mix[]): Mix[] {
+  const rank = (mix: Mix) => (mix.featured === true ? Infinity : (mix.featured ?? NaN))
+  return mixes
+    .filter((mix) => mix.featured !== undefined)
+    .sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1))
+    .slice(0, START_HERE_MAX)
+}
 
 /**
  * The one reader of index.json (schema above). Entries without a slug, file, title or
@@ -57,6 +96,9 @@ export function parseIndex(data: unknown): Mix[] {
       title,
       date,
       tags: Array.isArray(entry.tags) ? TAGS.filter((tag) => (entry.tags as unknown[]).includes(tag)) : [],
+      genres: readGenres(entry.genres),
+      featured: readFeatured(entry.featured),
+      note: readNote(entry.note),
       moodbar: isText(moodbar) ? moodbar : undefined,
       duration: typeof duration === "number" && duration > 0 ? duration : undefined,
     })

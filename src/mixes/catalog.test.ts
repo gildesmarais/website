@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { buildHash, fileUrl, formatClock, kindLabel, parseHash, parseIndex, spokenTime } from "./catalog"
+import {
+  buildHash,
+  fileUrl,
+  formatClock,
+  kindLabel,
+  parseHash,
+  parseIndex,
+  spokenTime,
+  startHere,
+} from "./catalog"
 
 const entry = (over: Record<string, unknown> = {}) => ({
   slug: "alpha-night",
@@ -40,8 +49,60 @@ describe("parseIndex", () => {
     expect(parseIndex([entry({ tags: undefined })])[0].tags).toEqual([])
   })
 
+  it("keeps valid genres and drops the field, not the entry, when they are invalid", () => {
+    expect(parseIndex([entry({ genres: ["deep house", "drum & bass"] })])[0].genres).toEqual([
+      "deep house",
+      "drum & bass",
+    ])
+    for (const genres of [undefined, [], "techno", ["Techno"], ["techno", 3], [""], ["x".repeat(40)]]) {
+      const mixes = parseIndex([entry({ genres })])
+      expect(mixes).toHaveLength(1)
+      expect(mixes[0].genres).toBeUndefined()
+    }
+  })
+
+  it("keeps featured as true or an integer rank >= 1 and drops anything else, not the entry", () => {
+    for (const featured of [true, 1, 7]) expect(parseIndex([entry({ featured })])[0].featured).toBe(featured)
+    for (const featured of [false, 0, -1, 1.5, "1", null, undefined, Number.NaN]) {
+      const mixes = parseIndex([entry({ featured })])
+      expect(mixes).toHaveLength(1)
+      expect(mixes[0].featured).toBeUndefined()
+    }
+  })
+
+  it("trims notes and drops the field, not the entry, when a note is empty, long, multi-line or not text", () => {
+    expect(parseIndex([entry({ note: "  Start with this one.  " })])[0].note).toBe("Start with this one.")
+    expect(parseIndex([entry({ note: "x".repeat(140) })])[0].note).toHaveLength(140)
+    for (const note of [undefined, "", "   ", "x".repeat(141), "two\nlines", "two\r\nlines", 5, ["a"]]) {
+      const mixes = parseIndex([entry({ note })])
+      expect(mixes).toHaveLength(1)
+      expect(mixes[0].note).toBeUndefined()
+    }
+  })
+
   it("rejects a document that is not an array", () => {
     expect(() => parseIndex({ mixes: [] })).toThrow()
+  })
+})
+
+describe("startHere", () => {
+  const pick = (over: Record<string, unknown>) => entry({ title: String(over.slug), ...over })
+
+  it("takes featured mixes only, by rank with true last, ties newest first, at most three", () => {
+    const mixes = parseIndex([
+      pick({ slug: "plain", date: "2024-09-01" }),
+      pick({ slug: "flag-new", date: "2024-08-01", featured: true }),
+      pick({ slug: "two", date: "2020-01-01", featured: 2 }),
+      pick({ slug: "one", date: "2019-01-01", featured: 1 }),
+      pick({ slug: "two-newer", date: "2021-01-01", featured: 2 }),
+    ])
+    expect(startHere(mixes).map((m) => m.slug)).toEqual(["one", "two-newer", "two"])
+    expect(startHere(mixes.filter((m) => m.slug !== "one")).map((m) => m.slug)).toEqual([
+      "two-newer",
+      "two",
+      "flag-new",
+    ])
+    expect(startHere(mixes.filter((m) => m.featured === undefined))).toEqual([])
   })
 })
 
