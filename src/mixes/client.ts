@@ -416,7 +416,16 @@ export function initMixes(): void {
       dragging = false
       writeHash()
     })
-  seek.addEventListener("keydown", (event) => {
+  // Player keys work wherever focus is while a mix is open, so the Play button or a row link needs no detour
+  // to the slider. Fields, the genre chips and any modified key keep their own behaviour, and a key is only
+  // cancelled when handled, so the page still scrolls with no mix open. Space on a button is left to its click.
+  document.addEventListener("keydown", (event) => {
+    if (!current || event.defaultPrevented) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest("input, textarea, select, [contenteditable], #mixes-genres") && target !== seek)
+      return
+    if (event.key === " " && target?.closest("button")) return
     const keys: Record<string, () => void> = {
       " ": toggle,
       ArrowLeft: () => seekTo(audio.currentTime - SEEK_STEP),
@@ -429,7 +438,7 @@ export function initMixes(): void {
       End: () => seekTo(duration()),
     }
     const action = keys[event.key]
-    if (!action || event.altKey || event.ctrlKey || event.metaKey) return
+    if (!action) return
     event.preventDefault()
     action()
   })

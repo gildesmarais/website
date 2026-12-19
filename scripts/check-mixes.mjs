@@ -477,7 +477,71 @@ async function checkSeekKeys() {
     after - before >= 59 && after - before <= 62,
     `PageUp while playing seeks +60 s (${before} -> ${after})`,
   )
+  // Page-wide: the same keys from the Play button, a row link and (almost) anywhere.
+  await page.keyboard.press("Home")
+  await page.keyboard.press("Space")
+  // The pause event is queued after paused flips; the button label follows it.
+  await page.waitForFunction(() => document.querySelector("#mixes-player [data-play]").textContent === "Play")
+  await page.locator("#mixes-player [data-play]").focus()
+  await press("Home", 0, "Home from the Play button")
+  await press("PageUp", 60, "PageUp from the Play button seeks +60 s")
+  await press("ArrowRight", 65, "ArrowRight from the Play button seeks +5 s")
+  await page.locator('li[data-slug="alpha-night"] > a').focus()
+  await press("PageDown", 5, "PageDown from the row link seeks -60 s")
+  await page.locator("#mixes-player [data-copy]").focus()
+  await press("ArrowUp", 10, "ArrowUp from the Copy button seeks +5 s")
+
+  // Space on the Play button is the button's own click: exactly one toggle.
+  await page.locator("#mixes-player [data-play]").focus()
+  await page.evaluate(() => {
+    window.__toggles = 0
+    const audio = document.getElementById("mixes-audio")
+    audio.addEventListener("play", () => window.__toggles++)
+    audio.addEventListener("pause", () => window.__toggles++)
+  })
+  await page.keyboard.press("Space")
+  await page.waitForFunction(() => !document.getElementById("mixes-audio").paused)
+  await page.waitForTimeout(150)
+  check((await page.evaluate(() => window.__toggles)) === 1, "Space on the Play button toggles once")
+
+  // The volume slider and the genre chips keep their keys.
+  const volume = page.locator("#mixes-player [data-volume] input")
+  await volume.fill("50")
+  await volume.focus()
+  const t = await at()
+  await page.keyboard.press("ArrowLeft")
+  check(
+    (await volume.inputValue()) === "45" && Math.abs((await at()) - t) < 2,
+    "ArrowLeft on the volume slider changes the volume, not the time",
+  )
+  const chipTime = await at()
+  await page.locator("#mixes-genres button").first().focus()
+  await page.keyboard.press("PageUp")
+  check(Math.abs((await at()) - chipTime) < 2, "keys on a genre chip do not seek")
   await context.close()
+
+  // No mix open: the keys belong to the page. Nothing is cancelled and nothing seeks.
+  {
+    const { context, page } = await open(1280)
+    await page.locator("#mixes-list li").first().waitFor()
+    await page.evaluate(() => {
+      window.__cancelled = []
+      document.addEventListener("keydown", (e) => window.__cancelled.push(e.defaultPrevented), {
+        once: false,
+      })
+    })
+    await page.setViewportSize({ width: 1280, height: 300 })
+    await page.keyboard.press("PageDown")
+    await page.keyboard.press("ArrowDown")
+    await page.waitForFunction(() => scrollY > 0).catch(() => {})
+    check(
+      (await page.evaluate(() => window.__cancelled.every((c) => c === false))) &&
+        (await page.evaluate(() => scrollY)) > 0 &&
+        !(await page.locator("#mixes-player").isVisible()),
+      "with no mix open the keys scroll the page and nothing is cancelled",
+    )
+    await context.close()
+  }
 }
 
 async function checkVolume() {
