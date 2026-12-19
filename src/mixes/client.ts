@@ -165,7 +165,9 @@ export function initMixes(): void {
         time.textContent = mix.date
         meta.append(time)
         const kind = kindLabel(mix.tags)
-        const bits = [kind, mix.duration ? formatClock(mix.duration) : ""].filter(Boolean)
+        const bits = [kind, mix.genres?.join(", "), mix.duration ? formatClock(mix.duration) : ""].filter(
+          Boolean,
+        )
         if (bits.length > 0) meta.append(` · ${bits.join(" · ")}`)
         row.append(link, meta)
         return row
@@ -240,7 +242,24 @@ export function initMixes(): void {
     copiedTimer = window.setTimeout(renderState, 2000)
   })
 
-  seek.addEventListener("input", () => seekTo(Number(seek.value)))
+  // Native range inputs map x to value with the thumb width inset, so a click lands off the drawn playhead.
+  // The bar computes the share from its own rect instead; the input stays for keyboard and ARIA.
+  const seekFromPointer = (event: PointerEvent) => {
+    const rect = seek.getBoundingClientRect()
+    const total = duration()
+    if (rect.width > 0 && total > 0)
+      seekTo(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) * total)
+  }
+  seek.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return
+    event.preventDefault()
+    seek.focus()
+    seek.setPointerCapture(event.pointerId)
+    seekFromPointer(event)
+  })
+  seek.addEventListener("pointermove", (event) => {
+    if (seek.hasPointerCapture(event.pointerId)) seekFromPointer(event)
+  })
   seek.addEventListener("keydown", (event) => {
     const keys: Record<string, () => void> = {
       " ": toggle,

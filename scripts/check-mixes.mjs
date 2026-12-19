@@ -20,6 +20,7 @@ const INDEX = [
     title: "Alpha Night",
     date: "2024-03-01",
     tags: ["vinyl", "jam"],
+    genres: ["techno"],
     moodbar: "alpha night.moodbar.svg",
     duration: SECONDS,
   },
@@ -29,6 +30,7 @@ const INDEX = [
     title: "Beta Hour",
     date: "2023-01-10",
     tags: ["digital"],
+    genres: ["deep house", "drum & bass"],
     moodbar: "beta hour.moodbar.svg",
   },
   {
@@ -177,10 +179,18 @@ try {
     check((await rows.count()) === 4, "four rows render")
     check((await rows.first().innerText()).startsWith("Alpha Night"), "newest first")
     check(
-      /2024-03-01 · vinyl set, jam session · 2:00/.test(await rows.nth(0).innerText()),
+      /2024-03-01 · vinyl set, jam session · techno · 2:00/.test(await rows.nth(0).innerText()),
       "row meta with duration",
     )
     check(!/·\s*\d+:\d\d/.test(await rows.nth(1).innerText()), "no duration shown when index.json has none")
+    check(
+      /2023-01-10 · digital set · deep house, drum & bass$/.test(await rows.nth(1).innerText()),
+      "genres sit between kind and duration, joined with commas",
+    )
+    check(
+      (await rows.nth(2).innerText()).replace(/\s+/g, " ").endsWith("2022-06-02 · 1:35"),
+      "no genres shown when index.json has none",
+    )
     check(!(await page.locator("#mixes-player").isVisible()), "no player before a selection")
 
     // Click selects, plays, and moves the player into the row.
@@ -236,6 +246,25 @@ try {
     await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2)
     const mid = await time(page)
     check(Math.abs(mid - SECONDS / 2) <= 3, `click seeks to the middle (got ${mid})`)
+    // Clicks land where the cursor is: seek position and playhead, not the native thumb-inset mapping.
+    for (const share of [0.1, 0.5, 0.9]) {
+      const x = box.x + box.width * share
+      await page.mouse.click(x, box.y + box.height / 2)
+      const at = await page.evaluate(() => {
+        const bar = document.querySelector("#mixes-player [data-seek]")
+        const head = bar.querySelector("[data-head]").getBoundingClientRect()
+        const [m, s] = bar.parentElement.querySelector("[data-time]").textContent.split(" / ")[0].split(":")
+        return { head: head.left + head.width / 2, clock: Number(m) * 60 + Number(s) }
+      })
+      check(
+        Math.abs(at.clock - SECONDS * share) <= SECONDS * 0.01,
+        `click at ${share * 100}% seeks there (got ${at.clock}s)`,
+      )
+      check(
+        Math.abs(at.head - x) <= 2,
+        `playhead under the cursor at ${share * 100}% (off by ${Math.abs(at.head - x).toFixed(1)}px)`,
+      )
+    }
     check((await page.evaluate(() => location.hash)).startsWith("#beta-hour@"), "hash follows the seek")
 
     // A recording that fails to load shows its own error.

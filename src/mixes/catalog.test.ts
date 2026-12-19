@@ -40,6 +40,18 @@ describe("parseIndex", () => {
     expect(parseIndex([entry({ tags: undefined })])[0].tags).toEqual([])
   })
 
+  it("keeps valid genres and drops the field, not the entry, when they are invalid", () => {
+    expect(parseIndex([entry({ genres: ["deep house", "drum & bass"] })])[0].genres).toEqual([
+      "deep house",
+      "drum & bass",
+    ])
+    for (const genres of [undefined, [], "techno", ["Techno"], ["techno", 3], [""], ["x".repeat(40)]]) {
+      const mixes = parseIndex([entry({ genres })])
+      expect(mixes).toHaveLength(1)
+      expect(mixes[0].genres).toBeUndefined()
+    }
+  })
+
   it("rejects a document that is not an array", () => {
     expect(() => parseIndex({ mixes: [] })).toThrow()
   })

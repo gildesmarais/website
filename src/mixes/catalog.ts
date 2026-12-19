@@ -6,6 +6,8 @@
  *   title     display title
  *   date      YYYY-MM-DD
  *   tags      subset of "vinyl" | "digital" | "jam" (may be empty)
+ *   genres    optional array of short lowercase names, e.g. ["techno"], ["deep house"], ["drum & bass"];
+ *             anything else drops the field, not the entry
  *   moodbar   optional SVG file name (ember-coloured waveform, 1200x96 viewBox)
  *   duration  optional seconds
  * The host must send Access-Control-Allow-Origin for the site origin on index.json; audio and SVG need no CORS.
@@ -22,6 +24,7 @@ export interface Mix {
   title: string
   date: string
   tags: MixTag[]
+  genres?: string[]
   moodbar?: string
   /** Seconds, written by bin/mixes-moodbar. */
   duration?: number
@@ -30,6 +33,13 @@ export interface Mix {
 const KIND_WORDS: Record<MixTag, string> = { vinyl: "vinyl set", digital: "digital set", jam: "jam session" }
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0
+
+const GENRE = /^[a-z0-9][a-z0-9 &+'-]{0,31}$/
+
+const readGenres = (value: unknown): string[] | undefined =>
+  Array.isArray(value) && value.length > 0 && value.every((g) => typeof g === "string" && GENRE.test(g))
+    ? value
+    : undefined
 
 /**
  * The one reader of index.json (schema above). Entries without a slug, file, title or
@@ -57,6 +67,7 @@ export function parseIndex(data: unknown): Mix[] {
       title,
       date,
       tags: Array.isArray(entry.tags) ? TAGS.filter((tag) => (entry.tags as unknown[]).includes(tag)) : [],
+      genres: readGenres(entry.genres),
       moodbar: isText(moodbar) ? moodbar : undefined,
       duration: typeof duration === "number" && duration > 0 ? duration : undefined,
     })
