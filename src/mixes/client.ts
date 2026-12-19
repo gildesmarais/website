@@ -7,11 +7,13 @@ import {
   parseHash,
   parseIndex,
   spokenTime,
+  startHere,
   type Mix,
 } from "./catalog"
 
 const SEEK_STEP = 5
 const SEEK_PAGE = 60
+const VOLUME_KEY = "mixes-volume"
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id)
@@ -28,13 +30,18 @@ function part<T extends HTMLElement>(root: ParentNode, selector: string): T {
 /**
  * The /mixes page: reads index.json from the file host, renders the rows, and owns the one player.
  * The player is a single element moved into the selected row; audio is a native <audio> and the seek
- * bar is a range input over the moodbar image. Remote text only ever reaches the DOM as textContent.
+ * bar is a range input over the moodbar image. The genre filter lives in ?genre=, the selection in
+ * #slug@seconds. Rows are "Start here" (featured, shown once) then the rest; playback follows that order. Remote text only ever reaches the DOM as textContent.
  */
 export function initMixes(): void {
   if (!document.getElementById("mixes-status")) return
   const status = byId("mixes-status")
   const live = byId("mixes-live")
   const list = byId<HTMLUListElement>("mixes-list")
+  const startBlock = byId("mixes-start")
+  const startList = byId<HTMLUListElement>("mixes-start-list")
+  const moreHeading = byId("mixes-more-h")
+  const bar = byId("mixes-genres")
   const retry = byId<HTMLButtonElement>("mixes-retry")
   const hint = byId("mixes-hint")
   const count = byId("mixes-count")
@@ -49,11 +56,14 @@ export function initMixes(): void {
   const image = part<HTMLImageElement>(player, "img")
   const unplayed = part(player, "[data-unplayed]")
   const head = part(player, "[data-head]")
-  const seek = part<HTMLInputElement>(player, "input")
-  const audio = new Audio()
-  audio.preload = "metadata"
+  const seek = part<HTMLInputElement>(player, "[data-seek] input")
+  const volumeEl = part(player, "[data-volume]")
+  const volume = part<HTMLInputElement>(volumeEl, "input")
+  const audio = byId<HTMLAudioElement>("mixes-audio")
 
   let mixes: Mix[] = []
+  let genre: string | null = null
+  let advanced = false
   let current: Mix | null = null
   let pendingSeek: number | null = null
   let copiedTimer = 0
@@ -65,7 +75,59 @@ export function initMixes(): void {
   const duration = () =>
     Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : (current?.duration ?? 0)
 
-  const rowOf = (slug: string) => list.querySelector<HTMLLIElement>(`li[data-slug="${CSS.escape(slug)}"]`)
+  const rowOf = (slug: string) =>
+    document.querySelector<HTMLLIElement>(`#mixes li[data-slug="${CSS.escape(slug)}"]`)
+
+  const hasGenre = (mix: Mix, name: string) => mix.genres?.includes(name) ?? false
+
+  /** Visible rows in play order. The playing mix stays visible even when the filter excludes it. */
+  function visible(): { start: Mix[]; rest: Mix[] } {
+    const picks = startHere(mixes)
+    const match = (mix: Mix) => genre === null || hasGenre(mix, genre) || mix.slug === current?.slug
+    return {
+      start: picks.filter(match),
+      rest: mixes.filter((mix) => !picks.includes(mix) && match(mix)),
+    }
+  }
+
+  function nextMix(): Mix | undefined {
+    const { start, rest } = visible()
+    const order = [...start, ...rest]
+    return order[order.findIndex((mix) => mix.slug === current?.slug) + 1]
+  }
+
+  function writeGenre() {
+    const params = new URLSearchParams(location.search)
+    if (genre) params.set("genre", genre)
+    else params.delete("genre")
+    const query = params.toString()
+    history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`)
+  }
+
+  function setVolume(percent: number) {
+    audio.volume = percent / 100
+    volume.value = String(percent)
+    volume.setAttribute("aria-valuetext", `${percent} percent`)
+  }
+
+  function initVolume() {
+    // iOS keeps audio.volume read-only (hardware keys rule), so the slider would do nothing there.
+    audio.volume = 0.5
+    const readOnly = audio.volume !== 0.5
+    audio.volume = 1
+    if (readOnly) {
+      volumeEl.hidden = true
+      return
+    }
+    let stored: number | null = null
+    try {
+      const raw = localStorage.getItem(VOLUME_KEY)
+      stored = raw === null ? null : Number(raw)
+    } catch {
+      // Storage can be blocked; the slider then just starts at full.
+    }
+    setVolume(stored !== null && Number.isFinite(stored) ? Math.min(100, Math.max(0, stored)) : 100)
+  }
 
   function render(keepValueText = false) {
     const total = duration()
@@ -107,15 +169,11 @@ export function initMixes(): void {
   }
 
   function select(mix: Mix, options: { play: boolean; seconds?: number }) {
-    const row = rowOf(mix.slug)
-    if (!row) return
     const same = current?.slug === mix.slug
     if (!same) {
       audio.pause()
-      for (const link of list.querySelectorAll("a[aria-current]")) link.removeAttribute("aria-current")
-      row.querySelector("a")?.setAttribute("aria-current", "true")
       current = mix
-      row.append(player)
+      renderRows()
       player.hidden = false
       player.setAttribute("aria-label", `Player: ${mix.title}`)
       image.hidden = true
@@ -131,7 +189,7 @@ export function initMixes(): void {
     render()
     renderState()
     if (options.play) void audio.play().catch(() => renderState())
-    row.scrollIntoView({ block: "nearest" })
+    rowOf(mix.slug)?.scrollIntoView({ block: "nearest" })
   }
 
   function toggle() {
@@ -144,35 +202,89 @@ export function initMixes(): void {
     const link = parseHash(location.hash)
     const mix = link && mixes.find((m) => m.slug === link.slug)
     if (!mix) return
+    // A shared link never lands on nothing: a slug outside the active filter clears the filter.
+    if (genre !== null && !hasGenre(mix, genre)) setGenre(null, false)
     // Moving the player drops focus from a control inside it; give it back to the slider.
     const hadFocus = player.contains(document.activeElement)
     select(mix, { play, seconds: link.seconds })
     if (hadFocus) seek.focus()
   }
 
-  function renderList() {
-    list.replaceChildren(
-      ...mixes.map((mix) => {
-        const row = document.createElement("li")
-        row.className = "row"
-        row.dataset.slug = mix.slug
-        const link = document.createElement("a")
-        link.href = buildHash(mix.slug)
-        link.textContent = mix.title
-        const meta = document.createElement("small")
-        const time = document.createElement("time")
-        time.dateTime = mix.date
-        time.textContent = mix.date
-        meta.append(time)
-        const kind = kindLabel(mix.tags)
-        const bits = [kind, mix.genres?.join(", "), mix.duration ? formatClock(mix.duration) : ""].filter(
-          Boolean,
-        )
-        if (bits.length > 0) meta.append(` · ${bits.join(" · ")}`)
-        row.append(link, meta)
-        return row
-      }),
-    )
+  function rowFor(mix: Mix): HTMLLIElement {
+    const row = document.createElement("li")
+    row.className = "row"
+    row.dataset.slug = mix.slug
+    const link = document.createElement("a")
+    link.href = buildHash(mix.slug)
+    link.textContent = mix.title
+    if (mix.slug === current?.slug) link.setAttribute("aria-current", "true")
+    const meta = document.createElement("small")
+    const time = document.createElement("time")
+    time.dateTime = mix.date
+    time.textContent = mix.date
+    meta.append(time)
+    const kind = kindLabel(mix.tags)
+    const bits = [kind, mix.genres?.join(", "), mix.duration ? formatClock(mix.duration) : ""].filter(Boolean)
+    if (bits.length > 0) meta.append(` · ${bits.join(" · ")}`)
+    row.append(link, meta)
+    if (mix.note) {
+      const note = document.createElement("p")
+      note.textContent = mix.note
+      row.append(note)
+    }
+    if (mix.slug === current?.slug) row.append(player)
+    return row
+  }
+
+  function renderRows() {
+    const focused = document.activeElement
+    const focusSlug =
+      focused instanceof HTMLAnchorElement
+        ? (focused.closest<HTMLElement>("li[data-slug]")?.dataset.slug ?? null)
+        : null
+    const { start, rest } = visible()
+    startList.replaceChildren(...start.map(rowFor))
+    list.replaceChildren(...rest.map(rowFor))
+    startBlock.hidden = start.length === 0
+    moreHeading.textContent = start.length > 0 ? "More recordings" : "Recordings"
+    moreHeading.hidden = false
+    list.hidden = false
+    if (focusSlug) rowOf(focusSlug)?.querySelector("a")?.focus()
+    const shown = start.length + rest.length
+    count.textContent =
+      genre === null
+        ? `${mixes.length} recordings, newest first`
+        : `${shown} of ${mixes.length} recordings, ${genre}`
+    for (const chip of bar.querySelectorAll("button"))
+      chip.setAttribute("aria-pressed", String((chip.dataset.genre ?? null) === genre))
+    return shown
+  }
+
+  function setGenre(next: string | null, announceResult = true) {
+    genre = next
+    writeGenre()
+    const shown = renderRows()
+    if (announceResult)
+      announce(genre === null ? `All ${mixes.length} recordings` : `${shown} recordings: ${genre}`)
+  }
+
+  /** Chips: genres present, by count then name. No bar when no mix has genres. */
+  function renderChips() {
+    const counts = new Map<string, number>()
+    for (const mix of mixes)
+      for (const name of mix.genres ?? []) counts.set(name, (counts.get(name) ?? 0) + 1)
+    const names = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name)
+    if (names.length === 0) return
+    for (const name of [null, ...names]) {
+      const chip = document.createElement("button")
+      chip.type = "button"
+      chip.textContent = name ?? "all"
+      if (name !== null) chip.dataset.genre = name
+      bar.append(chip)
+    }
+    bar.hidden = false
+    const asked = new URLSearchParams(location.search).get("genre")
+    genre = asked !== null && counts.has(asked) ? asked : null
   }
 
   async function loadIndex() {
@@ -199,12 +311,19 @@ export function initMixes(): void {
       return
     }
     status.hidden = true
-    renderList()
-    list.hidden = false
+    renderChips()
+    renderRows()
     applyHash(false)
   }
 
-  list.addEventListener("click", (event) => {
+  bar.addEventListener("click", (event) => {
+    const chip = (event.target as Element).closest("button")
+    if (!chip) return
+    const name = chip.dataset.genre ?? null
+    setGenre(name === genre ? null : name)
+  })
+
+  const onRowClick = (event: MouseEvent) => {
     const link = (event.target as Element).closest("a")
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     const slug = parseHash(new URL(link.href).hash)?.slug
@@ -214,7 +333,9 @@ export function initMixes(): void {
     if (current?.slug === mix.slug) toggle()
     else select(mix, { play: true, seconds: 0 })
     history.replaceState(null, "", buildHash(mix.slug))
-  })
+  }
+  startList.addEventListener("click", onRowClick)
+  list.addEventListener("click", onRowClick)
 
   window.addEventListener("hashchange", () => applyHash(false))
 
@@ -225,6 +346,15 @@ export function initMixes(): void {
     void audio.play().catch(() => renderState())
   })
   playBtn.addEventListener("click", toggle)
+  volume.addEventListener("input", () => {
+    const percent = Number(volume.value)
+    setVolume(percent)
+    try {
+      localStorage.setItem(VOLUME_KEY, String(percent))
+    } catch {
+      // Not remembered; the slider still works for this visit.
+    }
+  })
 
   copyBtn.addEventListener("click", async () => {
     if (!current) return
@@ -297,7 +427,8 @@ export function initMixes(): void {
   audio.addEventListener("durationchange", () => render(true))
   audio.addEventListener("play", () => {
     renderState()
-    if (current) announce(`Playing: ${current.title}`)
+    if (current) announce(`${advanced ? "Playing next" : "Playing"}: ${current.title}`)
+    advanced = false
     if ("mediaSession" in navigator && current) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: current.title, artist: "Gil Desmarais" })
     }
@@ -306,6 +437,15 @@ export function initMixes(): void {
     renderState()
     writeHash()
   })
+  // Continuous play, always on: the next visible mix starts from the top; after the last one it stops.
+  function playNext() {
+    const next = nextMix()
+    if (!next) return
+    advanced = true
+    select(next, { play: true, seconds: 0 })
+    history.replaceState(null, "", buildHash(next.slug))
+  }
+  audio.addEventListener("ended", playNext)
   audio.addEventListener("seeked", () => {
     renderState()
     writeHash()
@@ -319,10 +459,12 @@ export function initMixes(): void {
   if ("mediaSession" in navigator) {
     navigator.mediaSession.setActionHandler("play", () => void audio.play())
     navigator.mediaSession.setActionHandler("pause", () => audio.pause())
+    navigator.mediaSession.setActionHandler("nexttrack", playNext)
     navigator.mediaSession.setActionHandler("seekbackward", () => seekTo(audio.currentTime - SEEK_STEP))
     navigator.mediaSession.setActionHandler("seekforward", () => seekTo(audio.currentTime + SEEK_STEP))
     navigator.mediaSession.setActionHandler("seekto", (details) => seekTo(details.seekTime ?? 0))
   }
 
+  initVolume()
   void loadIndex()
 }

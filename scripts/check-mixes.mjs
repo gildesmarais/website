@@ -12,7 +12,7 @@ const HOST = "https://files.desmarais.de"
 const SECONDS = 120
 const CORS = { "access-control-allow-origin": "*" }
 
-// An invented catalog: one entry with everything, one without duration, one without a moodbar.
+// An invented catalog: one entry with everything, one without duration, one without a moodbar, three featured.
 const INDEX = [
   {
     slug: "alpha-night",
@@ -21,6 +21,7 @@ const INDEX = [
     date: "2024-03-01",
     tags: ["vinyl", "jam"],
     genres: ["techno"],
+    note: "Plain <b>text</b> only.",
     moodbar: "alpha night.moodbar.svg",
     duration: SECONDS,
   },
@@ -49,6 +50,38 @@ const INDEX = [
     tags: ["digital"],
     moodbar: "broken one.moodbar.svg",
     duration: 60,
+  },
+  {
+    slug: "delta-peak",
+    file: "delta peak.opus",
+    title: "Delta Peak",
+    date: "2020-05-05",
+    tags: ["vinyl"],
+    genres: ["techno"],
+    featured: 1,
+    note: "The one to start with.",
+    duration: SECONDS,
+  },
+  {
+    slug: "epsilon-warm",
+    file: "epsilon warm.opus",
+    title: "Epsilon Warm",
+    date: "2019-09-09",
+    tags: ["digital"],
+    genres: ["deep house"],
+    featured: 2,
+    note: "Warm and slow, a good first listen.",
+    duration: SECONDS,
+  },
+  {
+    slug: "zeta-late",
+    file: "zeta late.opus",
+    title: "Zeta Late",
+    date: "2018-01-01",
+    tags: ["jam"],
+    genres: ["techno"],
+    featured: true,
+    duration: SECONDS,
   },
 ]
 
@@ -153,10 +186,16 @@ const base = `http://127.0.0.1:${server.address().port}/mixes/`
 const failures = []
 const check = (ok, message) => ok || failures.push(message)
 const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] })
-const time = (page) => page.evaluate(() => document.querySelector("#mixes-player input").value).then(Number)
+const time = (page) =>
+  page.evaluate(() => document.querySelector("#mixes-player [data-seek] input").value).then(Number)
 
-async function open(width, hash = "", options) {
+async function open(width, hash = "", options = {}) {
   const context = await browser.newContext({ viewport: { width, height: 900 } })
+  // iOS keeps audio.volume read-only: the setter does nothing and the getter stays put.
+  if (options.fixedVolume)
+    await context.addInitScript(() =>
+      Object.defineProperty(HTMLMediaElement.prototype, "volume", { get: () => 1, set: () => {} }),
+    )
   await mockHost(context, options)
   const page = await context.newPage()
   await page.goto(base + hash, { waitUntil: "load" })
@@ -171,12 +210,263 @@ async function axe(page, label) {
     check(v.impact !== "serious" && v.impact !== "critical", `${label}: axe ${v.id}`)
 }
 
+const texts = (page, selector) => page.locator(selector).evaluateAll((els) => els.map((el) => el.textContent))
+const title = (page, selector) =>
+  page.locator(`${selector} > li > a`).evaluateAll((els) => els.map((el) => el.textContent))
+const chipState = (page) =>
+  page
+    .locator("#mixes-genres button")
+    .evaluateAll((els) =>
+      els.map((el) => `${el.textContent}${el.getAttribute("aria-pressed") === "true" ? "*" : ""}`),
+    )
+const search = (page) => page.evaluate(() => location.search)
+const current = (page) =>
+  page.evaluate(
+    () => document.querySelector('#mixes a[aria-current="true"]')?.closest("li")?.dataset.slug ?? null,
+  )
+const ended = (page) =>
+  page.evaluate(() => document.getElementById("mixes-audio").dispatchEvent(new Event("ended")))
+
+async function checkStartHere() {
+  const { context, page } = await open(1280)
+  await page.locator("#mixes-list li").first().waitFor()
+  check(
+    JSON.stringify(await title(page, "#mixes-start-list")) ===
+      JSON.stringify(["Delta Peak", "Epsilon Warm", "Zeta Late"]),
+    "Start here lists featured mixes by rank, true last",
+  )
+  check(
+    JSON.stringify(await title(page, "#mixes-list")) ===
+      JSON.stringify(["Alpha Night", "Beta Hour", "Gamma Bare", "Broken One"]),
+    "More recordings lists the rest, newest first",
+  )
+  for (const slug of ["delta-peak", "epsilon-warm", "zeta-late"])
+    check((await page.locator(`li[data-slug="${slug}"]`).count()) === 1, `${slug} appears once`)
+  check(
+    (await page.locator("#mixes-more-h").textContent()) === "More recordings",
+    "list label follows Start here",
+  )
+  check(
+    (await page.locator("#mixes-count").textContent()) === "7 recordings, newest first",
+    "header count without a filter",
+  )
+  // Notes render as plain text under the title, and are optional.
+  check(
+    JSON.stringify(await texts(page, "#mixes-start-list li p")) ===
+      JSON.stringify(["The one to start with.", "Warm and slow, a good first listen."]),
+    "featured notes render",
+  )
+  check(
+    (await page.locator('li[data-slug="alpha-night"] p').textContent()) === "Plain <b>text</b> only." &&
+      (await page.locator("#mixes li b").count()) === 0,
+    "a note is text, never markup",
+  )
+  check((await page.locator('li[data-slug="gamma-bare"] p').count()) === 0, "no note, no line")
+  await context.close()
+}
+
+async function checkFilter() {
+  const { context, page } = await open(1280)
+  await page.locator("#mixes-list li").first().waitFor()
+  check(
+    JSON.stringify(await chipState(page)) === JSON.stringify(["all*", "techno", "deep house", "drum & bass"]),
+    "chips: all plus genres by count, all pressed",
+  )
+  check(
+    (await page.locator("#mixes-genres").getAttribute("role")) === "group",
+    "chips sit in a labelled group",
+  )
+
+  const chip = (name) => page.locator("#mixes-genres button", { hasText: new RegExp(`^${name}$`) })
+  await chip("techno").click()
+  check((await chip("techno").getAttribute("aria-pressed")) === "true", "chip is pressed")
+  check((await search(page)) === "?genre=techno", "filter writes ?genre=")
+  check(
+    JSON.stringify(await title(page, "#mixes-start-list")) === JSON.stringify(["Delta Peak", "Zeta Late"]) &&
+      JSON.stringify(await title(page, "#mixes-list")) === JSON.stringify(["Alpha Night"]),
+    "filter applies to Start here and More recordings",
+  )
+  check(
+    (await page.locator("#mixes-count").textContent()) === "3 of 7 recordings, techno",
+    "header count reflects the filter",
+  )
+  check((await page.locator("#mixes-live").textContent()) === "3 recordings: techno", "result is announced")
+  check(await chip("techno").evaluate((el) => document.activeElement === el), "focus stays on the chip")
+  await axe(page, "filtered")
+  await chip("techno").click()
+  check(
+    (await search(page)) === "" && (await chipState(page))[0] === "all*",
+    "the active chip resets the filter",
+  )
+  check((await page.locator("#mixes-list li").count()) === 4, "reset restores the list")
+
+  await chip("deep house").click()
+  check(
+    JSON.stringify(await title(page, "#mixes-start-list")) === JSON.stringify(["Epsilon Warm"]) &&
+      JSON.stringify(await title(page, "#mixes-list")) === JSON.stringify(["Beta Hour"]),
+    "another genre swaps the filter",
+  )
+  await chip("drum & bass").click()
+  check(await page.locator("#mixes-start").isHidden(), "Start here hides when no pick matches")
+  check(
+    (await page.locator("#mixes-more-h").textContent()) === "Recordings",
+    "label drops More without Start here",
+  )
+  await chip("all").click()
+  check((await search(page)) === "" && (await page.locator("#mixes-start").isVisible()), "all resets")
+
+  // A playing row stays visible when the filter excludes it.
+  await page.locator("#mixes-list a", { hasText: "Beta Hour" }).click()
+  await chip("techno").click()
+  check(
+    (await page.locator('li[data-slug="beta-hour"] #mixes-player').count()) === 1 &&
+      (await page.locator("#mixes-count").textContent()) === "4 of 7 recordings, techno",
+    "the playing row stays when filtered out",
+  )
+  await context.close()
+
+  // URL state: a filter coexists with a deep link; a link outside the filter clears it.
+  {
+    const { context, page } = await open(1280, "?genre=techno#delta-peak@10")
+    await page.waitForFunction(() =>
+      document.querySelector("#mixes-player [data-time]")?.textContent?.startsWith("0:10"),
+    )
+    check(
+      (await chipState(page))[1] === "techno*" && (await search(page)) === "?genre=techno",
+      "deep link inside the filter keeps it",
+    )
+    check(
+      (await page.locator('li[data-slug="delta-peak"] #mixes-player').count()) === 1 &&
+        (await page.locator('li[data-slug="beta-hour"]').count()) === 0,
+      "deep link opens its row within the filtered list",
+    )
+    await context.close()
+  }
+  {
+    const { context, page } = await open(1280, "?genre=techno#beta-hour@10")
+    await page.waitForFunction(() =>
+      document.querySelector("#mixes-player [data-time]")?.textContent?.startsWith("0:10"),
+    )
+    check(
+      (await chipState(page))[0] === "all*" && (await search(page)) === "",
+      "deep link outside the filter clears it",
+    )
+    check((await page.evaluate(() => location.hash)).startsWith("#beta-hour"), "the hash survives the clear")
+    check((await page.locator("#mixes-list li").count()) === 4, "the full list shows after the clear")
+    await context.close()
+  }
+  {
+    const { context, page } = await open(1280, "?genre=bogus")
+    await page.locator("#mixes-list li").first().waitFor()
+    check((await chipState(page))[0] === "all*", "an unknown genre is ignored")
+    await context.close()
+  }
+  if (SHOTS) {
+    const { context, page } = await open(1280, "?genre=techno")
+    await page.locator("#mixes-list a", { hasText: "Alpha Night" }).click()
+    await page.waitForFunction(
+      () => document.querySelector("#mixes-player [data-play]")?.textContent === "Pause",
+    )
+    await page.evaluate(() => document.querySelector("#mixes-player [data-seek] input")?.blur())
+    await page.screenshot({ path: path.join(SHOTS, "built-filter-player-dark-1280.png"), fullPage: true })
+    await context.close()
+  }
+  {
+    const { context, page } = await open(390, "?genre=techno")
+    await page.locator("#mixes-list li").first().waitFor()
+    check((await chipState(page))[1] === "techno*", "?genre= filters on load")
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+    check(!wide, "chips wrap, no sideways scroll at 390")
+    if (SHOTS) {
+      await page.locator("#mixes-list a", { hasText: "Alpha Night" }).click()
+      await page.waitForFunction(
+        () => document.querySelector("#mixes-player [data-play]")?.textContent === "Pause",
+      )
+      await page.evaluate(() => document.querySelector("#mixes-player [data-seek] input")?.blur())
+      await page.screenshot({ path: path.join(SHOTS, "built-filter-player-dark-390.png"), fullPage: true })
+    }
+    await context.close()
+  }
+}
+
+async function checkVolume() {
+  const { context, page } = await open(1280, "#alpha-night")
+  const slider = page.locator("#mixes-player [data-volume] input")
+  await slider.waitFor()
+  await slider.fill("50")
+  check(
+    (await page.evaluate(() => document.getElementById("mixes-audio").volume)) === 0.5 &&
+      (await slider.getAttribute("aria-valuetext")) === "50 percent",
+    "volume slider sets the audio and its value text",
+  )
+  await page.reload()
+  await slider.waitFor()
+  check(
+    (await slider.inputValue()) === "50" &&
+      (await page.evaluate(() => document.getElementById("mixes-audio").volume)) === 0.5,
+    "volume persists across a reload",
+  )
+  check(!(await page.locator("#mixes-player [data-volume]").isHidden()), "volume shows where it can be set")
+  await context.close()
+  {
+    const { context, page } = await open(1280, "#alpha-night", { fixedVolume: true })
+    await page.locator("#mixes-player [data-seek]").waitFor()
+    check(
+      await page.locator("#mixes-player [data-volume]").isHidden(),
+      "volume hides where audio.volume is read-only",
+    )
+    await context.close()
+  }
+}
+
+async function checkContinuousPlay() {
+  const { context, page } = await open(1280)
+  await page.locator("#mixes-list li").first().waitFor()
+  await page.locator("#mixes-start-list a", { hasText: "Delta Peak" }).click()
+  await page.waitForFunction(
+    () => document.querySelector("#mixes-player [data-play]")?.textContent === "Pause",
+  )
+  for (const slug of ["epsilon-warm", "zeta-late", "alpha-night", "beta-hour"]) {
+    await ended(page)
+    await page.waitForFunction(
+      (s) => document.querySelector('#mixes a[aria-current="true"]')?.closest("li")?.dataset.slug === s,
+      slug,
+    )
+    await page.waitForFunction(
+      () => document.querySelector("#mixes-player [data-play]")?.textContent === "Pause",
+    )
+  }
+  check((await page.evaluate(() => location.hash)) === "#beta-hour", "the next mix takes the hash")
+  check(
+    (await page.locator("#mixes-live").textContent()) === "Playing next: Beta Hour",
+    "playing next is announced",
+  )
+  await context.close()
+
+  // The order is the visible one: filtered, and the last mix has no successor.
+  {
+    const { context, page } = await open(1280, "?genre=techno")
+    await page.locator("#mixes-list li").first().waitFor()
+    await page.locator("#mixes-start-list a", { hasText: "Delta Peak" }).click()
+    for (const slug of ["zeta-late", "alpha-night"]) {
+      await ended(page)
+      await page.waitForFunction(
+        (s) => document.querySelector('#mixes a[aria-current="true"]')?.closest("li")?.dataset.slug === s,
+        slug,
+      )
+    }
+    await ended(page)
+    check((await current(page)) === "alpha-night", "the last visible mix has no successor")
+    await context.close()
+  }
+}
+
 try {
   for (const width of [1280, 390]) {
     const { context, page } = await open(width)
     const rows = page.locator("#mixes-list li")
     await rows.first().waitFor()
-    check((await rows.count()) === 4, "four rows render")
+    check((await rows.count()) === 4, "four rows render in More recordings")
     check((await rows.first().innerText()).startsWith("Alpha Night"), "newest first")
     check(
       /2024-03-01 · vinyl set, jam session · techno · 2:00/.test(await rows.nth(0).innerText()),
@@ -215,7 +505,7 @@ try {
     )
 
     // Keyboard seeking on the slider.
-    const seek = page.locator("#mixes-player input")
+    const seek = page.locator("#mixes-player [data-seek] input")
     await seek.focus()
     const t0 = await time(page)
     await page.keyboard.press("ArrowRight")
@@ -276,7 +566,7 @@ try {
       await page.waitForFunction(() => document.querySelector("#mixes-player img:not([hidden])"))
       const shot = await page.locator("#mixes-player [data-seek]").boundingBox()
       await page.mouse.click(shot.x + shot.width * 0.4, shot.y + shot.height / 2)
-      await page.evaluate(() => document.querySelector("#mixes-player input")?.blur())
+      await page.evaluate(() => document.querySelector("#mixes-player [data-seek] input")?.blur())
       await page.screenshot({ path: path.join(SHOTS, `built-dark-${width}.png`), fullPage: true })
     }
     await context.close()
@@ -305,6 +595,11 @@ try {
     check(!(await page.locator("#mixes-player").isVisible()), "unknown slug is ignored")
     await context.close()
   }
+
+  await checkStartHere()
+  await checkFilter()
+  await checkVolume()
+  await checkContinuousPlay()
 
   // File host unreachable: alert and Retry, then recover.
   {
@@ -343,4 +638,6 @@ if (real.length > 0) {
   for (const message of real) console.error(`- ${message}`)
   process.exit(1)
 }
-console.log("Mixes check passed: states, keyboard and click seek, deep link, error and no-JS fallbacks, axe.")
+console.log(
+  "Mixes check passed: states, keyboard and click seek, deep link, genre filter and URL state, Start here and notes, volume, continuous play, error and no-JS fallbacks, axe.",
+)
