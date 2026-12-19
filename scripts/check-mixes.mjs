@@ -439,6 +439,47 @@ async function checkSeeking() {
   await context.close()
 }
 
+// The hint promises: arrows seek 5 s, Page Up and Down 1 min, Home and End the ends. From mid-mix, clamped,
+// paused and playing, with the native range step never applying on top.
+async function checkSeekKeys() {
+  const { context, page } = await open(1280, "#alpha-night@30")
+  const seek = page.locator("#mixes-player [data-seek] input")
+  await seek.waitFor()
+  await page.waitForFunction(() => document.getElementById("mixes-audio").readyState >= 1)
+  const at = () => page.evaluate(() => document.getElementById("mixes-audio").currentTime)
+  const press = async (key, expected, label) => {
+    await page.keyboard.press(key)
+    const got = await at()
+    check(Math.abs(got - expected) <= 0.5, `${label}: expected ${expected}, got ${got}`)
+  }
+  await seek.focus()
+  check(Math.abs((await at()) - 30) <= 0.5, "deep link starts mid-mix at 30")
+  await press("PageUp", 90, "PageUp seeks +60 s")
+  await press("PageDown", 30, "PageDown seeks -60 s")
+  await press("PageDown", 0, "PageDown clamps at the start")
+  await press("PageUp", 60, "PageUp from the start")
+  await press("PageUp", SECONDS, "PageUp clamps at the end")
+  await press("ArrowLeft", SECONDS - 5, "ArrowLeft seeks -5 s")
+  await press("ArrowRight", SECONDS, "ArrowRight seeks +5 s")
+  await press("ArrowDown", SECONDS - 5, "ArrowDown seeks -5 s")
+  await press("ArrowUp", SECONDS, "ArrowUp seeks +5 s")
+  await press("Home", 0, "Home seeks to the start")
+  await press("End", SECONDS, "End seeks to the end")
+  // While playing, from mid-mix.
+  await press("Home", 0, "Home before playing")
+  await press("ArrowRight", 5, "ArrowRight from the start")
+  await page.keyboard.press("Space")
+  await page.waitForFunction(() => !document.getElementById("mixes-audio").paused)
+  const before = await at()
+  await page.keyboard.press("PageUp")
+  const after = await at()
+  check(
+    after - before >= 59 && after - before <= 62,
+    `PageUp while playing seeks +60 s (${before} -> ${after})`,
+  )
+  await context.close()
+}
+
 async function checkVolume() {
   const { context, page } = await open(1280, "#alpha-night")
   const slider = page.locator("#mixes-player [data-volume] input")
@@ -663,6 +704,7 @@ try {
   }
 
   await checkSeeking()
+  await checkSeekKeys()
   await checkStartHere()
   await checkFilter()
   await checkVolume()
