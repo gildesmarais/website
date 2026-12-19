@@ -17,7 +17,9 @@ const cspFor = (path: string) =>
   (transformed.routes ?? [])
     .filter((route) => route.src && new RegExp(route.src).test(path))
     .flatMap((route) =>
-      Object.entries(route.headers ?? {}).filter(([key]) => key === "Content-Security-Policy"),
+      Object.entries((route as { headers?: Record<string, string> }).headers ?? {}).filter(
+        ([key]) => key === "Content-Security-Policy",
+      ),
     )
     .map(([, value]) => value)
 
