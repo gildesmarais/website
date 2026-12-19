@@ -8,7 +8,8 @@ Targets: Lighthouse SEO 100 on every indexable page; a share preview on LinkedIn
 
 **Indexing**
 
-- `src/seo.ts` is the only noindex list. Noindex pages (404, `/contact`, `/imprint`, movie detail pages) are out of the sitemap and exempt from the description and title rules below. **gate**: no sitemap URL carries noindex; 404 is noindex.
+- `src/seo.ts` is the only noindex list. Noindex pages (404, `/contact`, `/imprint`, `/mixes`, movie detail pages) are out of the sitemap and exempt from the description and title rules below. **gate**: no sitemap URL carries noindex; 404 is noindex.
+- `/mixes` is unlisted: noindex, no link from any page, nav, sitemap, feed or llms. Its `vercel.json` CSP source is the only one that allows the file host (`connect-src`, `img-src`, `media-src`); the site-wide CSP excludes `/mixes`, and `src/vercelHeaders.test.ts` asserts one CSP per path. The `index.json` contract is documented in `src/mixes/catalog.ts`.
 - Every indexable page has an absolute https canonical in the sitemap's trailing-slash form, and `og:url` equals it. **gate**
 - `robots.txt` references the sitemap; `/llms.txt` links resolve; `/.well-known/llms.txt` 301s to `/llms.txt`. **gate**
 

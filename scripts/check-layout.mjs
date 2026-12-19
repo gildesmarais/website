@@ -23,6 +23,7 @@ const ROUTES = [
   "/movies/",
   "/movies/recommendations/",
   "/movies/tt0022100/",
+  "/mixes/",
   "/imprint/",
   "/this-page-does-not-exist/", // 404
 ]
