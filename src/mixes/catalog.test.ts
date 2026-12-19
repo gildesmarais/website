@@ -74,5 +74,6 @@ describe("deep links", () => {
     expect(parseHash("#a@b")).toBeNull()
     expect(buildHash("alpha-night", 754.9)).toBe("#alpha-night@754")
     expect(buildHash("alpha-night", 0)).toBe("#alpha-night")
+    expect(parseHash(buildHash("ä b/c", 5))).toEqual({ slug: "ä b/c", seconds: 5 })
   })
 })

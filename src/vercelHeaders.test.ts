@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs"
+import { getTransformedRoutes } from "@vercel/routing-utils"
 import { describe, expect, it } from "vitest"
 
 type HeaderRule = { source: string; headers: { key: string; value: string }[] }
@@ -10,15 +11,21 @@ const catchAll = rules.find((rule) => rule.source === "/(.*)")
 const header = (key: string) => catchAll?.headers.find((h) => h.key === key)?.value ?? ""
 
 const FILE_HOST = "https://files.desmarais.de"
-// Vercel sources are path-to-regexp; the two CSP sources used here are plain regex fragments.
-const matches = (rule: HeaderRule, path: string) => new RegExp(`^${rule.source}$`).test(path)
+// Vercel's own transform compiles each source (path-to-regexp) and rejects invalid ones.
+const transformed = getTransformedRoutes({ headers: rules })
 const cspFor = (path: string) =>
-  rules
-    .filter((rule) => matches(rule, path))
-    .flatMap((rule) => rule.headers.filter((h) => h.key === "Content-Security-Policy"))
-    .map((h) => h.value)
+  (transformed.routes ?? [])
+    .filter((route) => route.src && new RegExp(route.src).test(path))
+    .flatMap((route) =>
+      Object.entries(route.headers ?? {}).filter(([key]) => key === "Content-Security-Policy"),
+    )
+    .map(([, value]) => value)
 
 describe("vercel.json security headers", () => {
+  it("has sources Vercel accepts", () => {
+    expect(transformed.error).toBeNull()
+  })
+
   it("sends a CSP that forbids framing and does not allow the poster origin", () => {
     const csp = cspFor("/")[0]
     expect(csp).toContain("frame-ancestors 'none'")

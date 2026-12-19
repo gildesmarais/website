@@ -40,7 +40,7 @@
       ]
     },
     {
-      "source": "/mixes/?",
+      "source": "/mixes{/}?",
       "headers": [
         {
           "key": "Content-Security-Policy",

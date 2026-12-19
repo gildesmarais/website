@@ -143,7 +143,11 @@ export function initMixes(): void {
   function applyHash(play: boolean) {
     const link = parseHash(location.hash)
     const mix = link && mixes.find((m) => m.slug === link.slug)
-    if (mix) select(mix, { play, seconds: link.seconds })
+    if (!mix) return
+    // Moving the player drops focus from a control inside it; give it back to the slider.
+    const hadFocus = player.contains(document.activeElement)
+    select(mix, { play, seconds: link.seconds })
+    if (hadFocus) seek.focus()
   }
 
   function renderList() {

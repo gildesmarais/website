@@ -119,5 +119,5 @@ export function parseHash(hash: string): MixLink | null {
 
 export function buildHash(slug: string, seconds = 0): string {
   const whole = Math.floor(seconds)
-  return `#${slug}${whole > 0 ? `@${whole}` : ""}`
+  return `#${encodeURIComponent(slug)}${whole > 0 ? `@${whole}` : ""}`
 }
