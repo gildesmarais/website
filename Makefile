@@ -52,6 +52,7 @@ check: build
 # Browser gate against the built site (needs `npx playwright install chromium` once).
 check-layout:
 	npm run check:layout
+	npm run check:mixes
 
 # Pre-PR gate: matches CI lint/test/build/check surfaces, plus the browser layout gate.
 ready: lint test check check-layout

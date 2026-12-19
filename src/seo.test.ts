@@ -9,6 +9,8 @@ describe("isIndexable", () => {
     expect(isIndexable("/imprint/")).toBe(false)
     expect(isIndexable("/404")).toBe(false)
     expect(isIndexable("/404/")).toBe(false)
+    expect(isIndexable("/mixes")).toBe(false)
+    expect(isIndexable("/mixes/")).toBe(false)
     expect(isIndexable("/movies/tt1375666")).toBe(false)
     expect(isIndexable("/movies/tt1375666/")).toBe(false)
   })
@@ -28,6 +30,7 @@ describe("defaultRobots", () => {
     expect(defaultRobots("/contact")).toBe(noindex)
     expect(defaultRobots("/imprint/")).toBe(noindex)
     expect(defaultRobots("/404")).toBe(noindex)
+    expect(defaultRobots("/mixes/")).toBe(noindex)
     expect(defaultRobots("/movies/tt0111161")).toBe(noindex)
   })
 

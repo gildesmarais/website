@@ -94,6 +94,7 @@
   --size-icon-sm: 16px;
   --size-scrollbar: 8px;
   --size-line-min: 1.25em; /* reserve one line of parent type (feedback slots) */
+  --size-seek: 6rem; /* moodbar seek bar height on /mixes (96px) */
   --size-poster: 7.5rem; /* poster beside the detail facts on phones (120px) */
   --size-poster-lg: 10rem; /* detail poster at 576 and up (160px) */
   --size-col-label: 11rem; /* label column: résumé role dates, project index status and link */

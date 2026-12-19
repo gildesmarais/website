@@ -1,0 +1,172 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro"
+
+const title = "Mixes"
+const description = "Recordings of DJ sets."
+---
+
+<BaseLayout title={title} description={description} preloadMono={false}>
+  <header class="page-head">
+    <h1>{title}</h1>
+    <p>
+      Recordings of sets I played: vinyl, digital, and the odd jam session. Not listed anywhere, so share the
+      link with care.
+    </p>
+    <small id="mixes-count"></small>
+  </header>
+
+  <section aria-labelledby="mixes-h" id="mixes">
+    <h2 id="mixes-h" class="label">
+      Recordings
+    </h2>
+    <p id="mixes-status" role="status" hidden></p>
+    <p id="mixes-hint" hidden>
+      <small>Nothing is wrong on this page. Check your connection, then retry.</small>
+    </p>
+    <p>
+      <button type="button" class="btn" id="mixes-retry" hidden>
+        Retry
+      </button>
+    </p>
+    <ul class="list-rows" id="mixes-list" hidden></ul>
+    <p id="mixes-live" class="sr-only" role="status"></p>
+    <template id="mixes-player-template">
+      <div id="mixes-player" role="region" aria-label="Player" hidden>
+        <p data-error role="alert" hidden>
+          This recording didn't load.{" "}
+          <button type="button" class="btn">
+            Try again
+          </button>
+          <a href="#mixes" rel="noopener">
+            Open the file
+          </a>
+        </p>
+        <div data-controls>
+          <button type="button" class="btn btn--primary" data-play>
+            Play
+          </button>
+          <small data-time>0:00 / 0:00</small>
+          <button type="button" class="btn" data-copy>
+            Copy link at 0:00
+          </button>
+        </div>
+        <div data-seek>
+          <img alt="" width="1200" height="96" hidden />
+          <span data-unplayed></span>
+          <span data-head></span>
+          <input type="range" min="0" max="0" step="1" value="0" aria-label="Seek" />
+        </div>
+        <small data-keys>Space plays or pauses. Arrow keys seek 5 s, Page Up and Down 1 min.</small>
+      </div>
+    </template>
+    <noscript>
+      <p>
+        <small>The player needs JavaScript.</small>
+      </p>
+    </noscript>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initMixes } from "../mixes/client"
+  initMixes()
+</script>
+
+<style is:global>
+  #mixes-player {
+    margin-block: var(--space-12) var(--space-4);
+  }
+
+  #mixes-player [data-error] {
+    margin: 0 0 var(--space-12);
+  }
+
+  #mixes-player [data-controls] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-12) var(--space-16);
+    margin-bottom: var(--space-12);
+  }
+
+  #mixes-player [data-time] {
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The seek bar: an image of the moodbar, a dimmed unplayed part, a 2px playhead and a transparent range on top. */
+  #mixes-player [data-seek] {
+    position: relative;
+    height: var(--size-seek);
+    border: var(--stroke) solid var(--line);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  #mixes-player [data-seek] img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+
+  #mixes-player [data-unplayed] {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    left: 0;
+    background: var(--bg);
+    opacity: 0.7;
+  }
+
+  #mixes-player [data-head] {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: var(--stroke-strong);
+    margin-left: calc(var(--stroke-strong) / -2);
+    background: var(--accent);
+  }
+
+  #mixes-player [data-seek] input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  #mixes-player [data-seek]:has(input:focus-visible) {
+    outline: var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  #mixes-player [data-keys] {
+    display: none;
+    margin-top: var(--space-8);
+  }
+
+  @media (width >= 768px) {
+    #mixes-player [data-keys] {
+      display: block;
+    }
+  }
+
+  #mixes-list > li > #mixes-player {
+    grid-column: 1 / -1;
+  }
+
+  #mixes-list a[aria-current="true"] {
+    color: var(--accent);
+  }
+
+  #mixes-list a[aria-current="true"]::before {
+    content: "> " / "";
+    font-family: var(--font-mono);
+  }
+
+  #mixes-status {
+    margin: 0 0 var(--space-8);
+  }
+</style>

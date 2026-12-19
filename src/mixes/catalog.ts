@@ -1,0 +1,123 @@
+/**
+ * The recordings live on a separate file host, owned outside this repo; the page reads its index.json at
+ * runtime. This module is the one reader of that contract. index.json is an array of:
+ *   slug      stable kebab-case id, the deep-link key (#slug@seconds); never contains "@"
+ *   file      audio file name on the host (percent-encoded by fileUrl)
+ *   title     display title
+ *   date      YYYY-MM-DD
+ *   tags      subset of "vinyl" | "digital" | "jam" (may be empty)
+ *   moodbar   optional SVG file name (ember-coloured waveform, 1200x96 viewBox)
+ *   duration  optional seconds
+ * The host must send Access-Control-Allow-Origin for the site origin on index.json; audio and SVG need no CORS.
+ */
+export const FILE_HOST = "https://files.desmarais.de"
+export const INDEX_URL = `${FILE_HOST}/index.json`
+
+const TAGS = ["vinyl", "digital", "jam"] as const
+export type MixTag = (typeof TAGS)[number]
+
+export interface Mix {
+  slug: string
+  file: string
+  title: string
+  date: string
+  tags: MixTag[]
+  moodbar?: string
+  /** Seconds, written by bin/mixes-moodbar. */
+  duration?: number
+}
+
+const KIND_WORDS: Record<MixTag, string> = { vinyl: "vinyl set", digital: "digital set", jam: "jam session" }
+
+const isText = (value: unknown): value is string => typeof value === "string" && value.length > 0
+
+/**
+ * The one reader of index.json (schema above). Entries without a slug, file, title or
+ * ISO date are dropped; a non-array document is an error. Newest first.
+ */
+export function parseIndex(data: unknown): Mix[] {
+  if (!Array.isArray(data)) throw new Error("index.json is not an array")
+  const mixes: Mix[] = []
+  for (const raw of data) {
+    if (typeof raw !== "object" || raw === null) continue
+    const entry = raw as Record<string, unknown>
+    const { slug, file, title, date, moodbar, duration } = entry
+    if (
+      !isText(slug) ||
+      !isText(file) ||
+      !isText(title) ||
+      !isText(date) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date)
+    )
+      continue
+    if (slug.includes("@") || mixes.some((mix) => mix.slug === slug)) continue
+    mixes.push({
+      slug,
+      file,
+      title,
+      date,
+      tags: Array.isArray(entry.tags) ? TAGS.filter((tag) => (entry.tags as unknown[]).includes(tag)) : [],
+      moodbar: isText(moodbar) ? moodbar : undefined,
+      duration: typeof duration === "number" && duration > 0 ? duration : undefined,
+    })
+  }
+  return mixes.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+}
+
+/** Names carry brackets and spaces, so every segment is percent-encoded. */
+export function fileUrl(name: string): string {
+  return `${FILE_HOST}/${encodeURIComponent(name)}`
+}
+
+export function kindLabel(tags: MixTag[]): string {
+  return tags.map((tag) => KIND_WORDS[tag]).join(", ")
+}
+
+/** 83 -> "1:23", 3730 -> "1:02:10". */
+export function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  const pad = (n: number) => String(n).padStart(2, "0")
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
+}
+
+/** "1 hour 2 minutes 10 seconds"; coarse drops the seconds from anything over a minute. */
+function spoken(seconds: number, coarse = false): string {
+  const total = Math.max(0, Math.floor(seconds))
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
+  const parts: string[] = []
+  if (total >= 3600) parts.push(unit(Math.floor(total / 3600), "hour"))
+  if (total % 3600 >= 60) parts.push(unit(Math.floor((total % 3600) / 60), "minute"))
+  if (total % 60 > 0 && !(coarse && total >= 60)) parts.push(unit(total % 60, "second"))
+  return parts.length > 0 ? parts.join(" ") : unit(0, "second")
+}
+
+/** Slider value text: "23 minutes 40 seconds of 1 hour 2 minutes". */
+export function spokenTime(position: number, total: number): string {
+  return total > 0 ? `${spoken(position)} of ${spoken(total, true)}` : spoken(position)
+}
+
+export interface MixLink {
+  slug: string
+  seconds?: number
+}
+
+/** "#slug" or "#slug@754". Anything else is not ours. */
+export function parseHash(hash: string): MixLink | null {
+  const match = /^#([^@]+)(?:@(\d+))?$/.exec(hash)
+  if (!match) return null
+  let slug: string
+  try {
+    slug = decodeURIComponent(match[1])
+  } catch {
+    return null
+  }
+  return { slug, seconds: match[2] === undefined ? undefined : Number(match[2]) }
+}
+
+export function buildHash(slug: string, seconds = 0): string {
+  const whole = Math.floor(seconds)
+  return `#${slug}${whole > 0 ? `@${whole}` : ""}`
+}

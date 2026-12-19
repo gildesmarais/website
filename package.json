@@ -15,6 +15,7 @@
     "check:visual": "node scripts/visual-guardrails.mjs",
     "check:dist": "node scripts/check-dist.mjs",
     "check:layout": "node scripts/check-layout.mjs",
+    "check:mixes": "node scripts/check-mixes.mjs",
     "test": "vitest run"
   },
   "dependencies": {
