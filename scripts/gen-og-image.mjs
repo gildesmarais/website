@@ -44,6 +44,12 @@ const logo = readFileSync(join(root, "src/assets/images/mark-borderless.svg"), "
   .match(/<svg[^>]*>([\s\S]*)<\/svg>/)[1]
   .replace("currentColor", c.text)
 
+// The profile-header wave (me workspace, bin/brand): a transparent accent strip along the bottom edge,
+// below the last baseline, so a shared link matches the X, LinkedIn and SoundCloud headers.
+const wave = readFileSync(join(root, "src/assets/images/wave.svg"), "utf8").match(
+  /<svg[^>]*>([\s\S]*)<\/svg>/,
+)[1]
+
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 const NBSP = " " // plain text runs keep it
 // Accent "#" marker plus label; one Mono advance is 0.6em, so dx supplies the space (a trailing space in a
@@ -52,7 +58,7 @@ const marker = (size, label) =>
   `<tspan fill="${c.accent}">#</tspan><tspan dx="${size * 0.6}">${esc(label)}</tspan>`
 const style = `.sans{font-family:"IBM Plex Sans"}.mono{font-family:"IBM Plex Mono";font-weight:400}.b{font-weight:700}.r{font-weight:400}text,tspan{white-space:pre}`
 const frame = (body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><style>${style}</style><rect width="1200" height="630" fill="${c.bg}"/>${body}</svg>`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><style>${style}</style><rect width="1200" height="630" fill="${c.bg}"/><g transform="translate(0 582)">${wave}</g>${body}</svg>`
 
 // Width of a text run, measured by rendering it and trimming (librsvg has no text-metrics API).
 const widths = new Map()
