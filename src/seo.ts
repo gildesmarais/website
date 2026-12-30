@@ -16,3 +16,16 @@ export function isIndexable(pathname: string): boolean {
 export function defaultRobots(pathname: string): string {
   return isIndexable(pathname) ? "index, follow" : "noindex, noarchive, follow"
 }
+
+/** Markdown twin of a page, served to `Accept: text/markdown`: `/` → `/index.md`, `/blog/x/` → `/blog/x.md`. */
+export function markdownPathFor(pathname: string): string {
+  const path = barePath(pathname)
+  return path === "/" ? "/index.md" : `${path}.md`
+}
+
+/** Page a markdown twin stands for (inverse of markdownPathFor); null for anything else, including `/404.md`. */
+export function negotiatedPathFor(markdownPath: string): string | null {
+  if (!markdownPath.endsWith(".md") || markdownPath === "/404.md") return null
+  const path = markdownPath.slice(0, -".md".length)
+  return path === "/index" ? "/" : path
+}

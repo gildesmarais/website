@@ -200,8 +200,28 @@ if (fs.existsSync(vercelConfigPath)) {
   if (!wellKnown) {
     fail(".vercel/output/config.json missing 301 for /.well-known/llms.txt with Location /llms.txt")
   }
+  // Accept: text/markdown negotiation (scripts/markdown-negotiation.mjs).
+  if (!routes.some((route) => route.dest === "/index.md" && route.src === "^/$" && route.has)) {
+    fail(".vercel/output/config.json does not route Accept: text/markdown on / to /index.md")
+  }
+  if (!routes.some((route) => route.dest === "/404.md" && Number(route.status) === 404 && route.has)) {
+    fail(".vercel/output/config.json does not answer unknown paths with /404.md for Accept: text/markdown")
+  }
+  if (!routes.some((route) => route.headers?.["X-Robots-Tag"] === "noindex" && route.src === "^/.+\\.md$")) {
+    fail(".vercel/output/config.json does not mark directly requested .md twins X-Robots-Tag: noindex")
+  }
+  if (config.overrides?.["index.md"]?.contentType !== "text/markdown; charset=utf-8") {
+    fail(".vercel/output/config.json does not serve index.md as text/markdown")
+  }
 } else {
   fail("Missing .vercel/output/config.json (adapter redirect output)")
+}
+
+const notFoundMarkdown = read("404.md")
+if (notFoundMarkdown) {
+  for (const target of [`${siteOrigin}/llms.txt`, `${siteOrigin}/sitemap-index.xml`]) {
+    if (!extractMarkdownHrefs(notFoundMarkdown).includes(target)) fail(`404.md does not link ${target}`)
+  }
 }
 
 const notFoundHtml = read("404.html")
@@ -248,6 +268,11 @@ const narrativeTargets = [
   { label: "/projects/", file: "projects/index.html", kind: "html" },
   { label: "llms.txt", file: "llms.txt", kind: "text" },
   { label: "llms-full.txt", file: "llms-full.txt", kind: "text" },
+  // Markdown twins served to Accept: text/markdown.
+  ...fs
+    .readdirSync(distClient, { recursive: true })
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => ({ label: file, file, kind: "text" })),
 ]
 
 for (const target of narrativeTargets) {

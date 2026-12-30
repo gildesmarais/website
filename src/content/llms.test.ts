@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest"
 import { projects } from "../data/projects"
 import { corePage } from "../data/site"
-import { generateLlmsTxt, generateLlmsFullTxt, rewriteMarkdownLinks } from "./llms"
+import {
+  generateLlmsTxt,
+  generateLlmsFullTxt,
+  generateNotFoundMarkdown,
+  generatePageMarkdowns,
+  rewriteMarkdownLinks,
+} from "./llms"
 
 function supplyChainLine(id: string): string {
   const project = projects.find((entry) => entry.id === id)
@@ -102,6 +108,7 @@ describe("llms content generation", () => {
     )
     const home = corePage("/")
     expect(text).toContain(`> ${home.description}`)
+    expect(text).toContain("## When to use")
     expect(text).toContain("## Core Pages")
     expect(text).toContain(`- [${home.title}](https://gil.desmarais.de/): ${home.description}`)
     expect(text).toContain("- [Blog](https://gil.desmarais.de/blog/)")
@@ -169,5 +176,50 @@ describe("llms content generation", () => {
     expect(text).toContain("[contact](https://gil.desmarais.de/contact/)")
     expect(text).not.toMatch(/\]\(\//)
     expect(text).not.toMatch(/\]\(\.\.\//)
+  })
+
+  it("renders a markdown twin for each core page but Movies and for every visible post", async () => {
+    const pages = await generatePageMarkdowns({ siteUrl: "https://gil.desmarais.de" })
+    const byPath = new Map(pages.map((page) => [page.path, page.markdown]))
+
+    expect([...byPath.keys()]).toEqual([
+      "/",
+      "/about",
+      "/projects",
+      "/resume",
+      "/blog",
+      "/contact",
+      "/blog/second-post",
+      "/blog/first-post",
+      "/blog/archive-only",
+    ])
+
+    const home = byPath.get("/")!
+    expect(home).toMatch(/^# Home\n/)
+    expect(home).toContain(`> ${corePage("/").description}`)
+    expect(home).toContain("URL: https://gil.desmarais.de/")
+    expect(home).toContain(corePage("/").excerpt)
+    expect(home).toContain("- [About](https://gil.desmarais.de/about/)")
+    expect(home).not.toContain("/movies/")
+    expect(home).toContain("Site map for agents: https://gil.desmarais.de/llms.txt")
+
+    expect(byPath.get("/projects")).toContain("### html2rss")
+    expect(byPath.get("/blog")).toContain(
+      "- [Archive Only](https://gil.desmarais.de/blog/archive-only/) (2024-06-01): Not in showcase.",
+    )
+
+    const post = byPath.get("/blog/first-post")!
+    expect(post).toMatch(/^# First Post Title\n\n> First post summary description\.\n/)
+    expect(post).toContain("URL: https://gil.desmarais.de/blog/first-post/")
+    expect(post).toContain("Date: 2025-01-01")
+    expect(post).toContain("First post content body text.")
+    expect(post).toContain("[follow-up](https://gil.desmarais.de/blog/second-post/)")
+    expect(post).not.toMatch(/\]\(\.?\.?\//)
+  })
+
+  it("renders a 404 body that links llms.txt and the sitemap as absolute URLs", () => {
+    const text = generateNotFoundMarkdown({ siteUrl: "https://gil.desmarais.de" })
+    expect(text).toContain("](https://gil.desmarais.de/llms.txt)")
+    expect(text).toContain("](https://gil.desmarais.de/sitemap-index.xml)")
   })
 })

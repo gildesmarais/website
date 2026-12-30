@@ -2,6 +2,7 @@ import { defineConfig, envField } from "astro/config"
 import sitemap from "@astrojs/sitemap"
 import vercel from "@astrojs/vercel"
 import { isIndexable } from "./src/seo.ts"
+import markdownNegotiation from "./scripts/markdown-negotiation.mjs"
 import { POSTER_ORIGIN_HOST, POSTER_WIDTHS } from "./src/movies/poster.ts"
 
 export default defineConfig({
@@ -19,6 +20,8 @@ export default defineConfig({
     sitemap({
       filter: (page) => isIndexable(new URL(page).pathname),
     }),
+    // Patches .vercel/output/config.json, which the adapter (always run first) writes in build:done.
+    markdownNegotiation(),
   ],
   // One dark theme as --shiki-dark variables; 05-content.css applies the colour and owns the block fill.
   markdown: { shikiConfig: { themes: { dark: "github-dark-high-contrast" }, defaultColor: false } },
