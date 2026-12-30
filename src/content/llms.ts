@@ -1,5 +1,5 @@
 import { getCollection } from "astro:content"
-import { isVisibleBlogPost, byDateDesc, getShowcasePosts } from "./blog"
+import { isVisibleBlogPost, byDateDesc, getArchivePosts, getShowcasePosts } from "./blog"
 import { site, corePages, corePage } from "../data/site"
 import { projects } from "../data/projects"
 import { getMovieCache, listRecommendedMovies } from "../movies"
@@ -127,7 +127,7 @@ export async function generateLlmsTxt(options: LlmsOptions = {}): Promise<string
     "",
     "- Read `/llms.txt` for a map of the site: core pages, projects, and showcase posts.",
     "- Read `/llms-full.txt` for the full text of posts and core pages.",
-    "- Request any page URL with `Accept: text/markdown` to get that page as markdown.",
+    "- Request a page from Core Pages below (except Movies) or any blog post with `Accept: text/markdown` to get it as markdown.",
     "",
     "## Core Pages",
     "",
@@ -244,4 +244,81 @@ export async function generateLlmsFullTxt(options: LlmsOptions = {}): Promise<st
   }
 
   return lines.join("\n")
+}
+
+export interface PageMarkdown {
+  /** Page path as linked from llms.txt, without trailing slash: `/`, `/about`, `/blog/<id>`. */
+  path: string
+  markdown: string
+}
+
+/** Core pages answered as markdown; /movies is an interactive catalog with no markdown form. */
+const negotiatedCorePages = corePages.filter((page) => page.path !== "/movies")
+
+/**
+ * Markdown twins of the core pages and every visible post, for `Accept: text/markdown`.
+ * The single list of negotiated pages: endpoints emit one file each, the build routes to them.
+ */
+export async function generatePageMarkdowns(options: LlmsOptions = {}): Promise<PageMarkdown[]> {
+  const baseUrl = resolveBaseUrl(options.siteUrl)
+  const posts = await getArchivePosts()
+  const footer = ["", "---", "", `Site map for agents: ${baseUrl}/llms.txt`, ""]
+
+  const pages: PageMarkdown[] = negotiatedCorePages.map((page) => {
+    const lines = [
+      `# ${page.title}`,
+      "",
+      `> ${page.description}`,
+      "",
+      `URL: ${absoluteUrl(baseUrl, page.path)}`,
+      "",
+      page.excerpt.trim(),
+    ]
+    if (page.path === "/") {
+      lines.push("", "## Pages", "")
+      for (const other of negotiatedCorePages.filter((entry) => entry.path !== "/")) {
+        lines.push(`- [${other.title}](${absoluteUrl(baseUrl, other.path)}): ${other.description}`)
+      }
+    }
+    if (page.path === "/projects") appendProjectsFull(lines, baseUrl)
+    if (page.path === "/blog") {
+      lines.push("", "## Posts", "")
+      for (const post of posts) {
+        const dateStr = post.data.date.toISOString().split("T")[0]
+        const desc = post.data.description ? `: ${post.data.description}` : ""
+        lines.push(`- [${post.data.title}](${absoluteUrl(baseUrl, `/blog/${post.id}`)}) (${dateStr})${desc}`)
+      }
+    }
+    return { path: page.path, markdown: [...lines, ...footer].join("\n") }
+  })
+
+  for (const post of posts) {
+    const lines = [
+      `# ${post.data.title}`,
+      "",
+      ...(post.data.description ? [`> ${post.data.description}`, ""] : []),
+      `URL: ${absoluteUrl(baseUrl, `/blog/${post.id}`)}`,
+      `Date: ${post.data.date.toISOString().split("T")[0]}`,
+      `License: ${site.licenseShort} (${site.licenseUrl})`,
+      "",
+      rewriteMarkdownLinks((post.body ?? "").trim(), baseUrl),
+    ]
+    pages.push({ path: `/blog/${post.id}`, markdown: [...lines, ...footer].join("\n") })
+  }
+
+  return pages
+}
+
+/** Body of /404.md: points agents at the recovery surfaces on this origin. */
+export function generateNotFoundMarkdown(options: LlmsOptions = {}): string {
+  const baseUrl = resolveBaseUrl(options.siteUrl)
+  return [
+    "# Not found",
+    "",
+    "No page lives at this address. Start from one of these:",
+    "",
+    `- [llms.txt](${baseUrl}/llms.txt): site map for agents`,
+    `- [Sitemap](${baseUrl}/sitemap-index.xml): every indexed page`,
+    "",
+  ].join("\n")
 }

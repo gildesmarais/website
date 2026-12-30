@@ -38,6 +38,14 @@ Targets: Lighthouse SEO 100 on every indexable page; a share preview on LinkedIn
 - Cards render only with the private IBM Plex TTFs from `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-mono`, never host fonts. A startup width check in `scripts/gen-og-image.mjs` fails the build with "OG fonts not loaded" if they do not load, and `check-dist` enforces a minimum card size. **gate**
 - Cards carry a call to action (`Read on gil.desmarais.de →`, `Read the résumé →`, a `$ open …` path) and keep all text 80px inside the edges, since LinkedIn crops; the bottom wave strip may be cropped. Design rules: `docs/design-system.md`, "OG cards".
 
+**Agents**
+
+- `src/content/llms.ts` owns every agent-facing text: `/llms.txt`, `/llms-full.txt`, and the markdown twins. Hiring-narrative bans apply to all of them. **gate**
+- Markdown twins: the core pages except `/movies`, plus every visible post, answer `Accept: text/markdown` with markdown at the same URL; everyone else gets HTML. `generatePageMarkdowns` is the one list; `src/pages/[...page].md.ts` emits `/index.md`, `/about.md`, `/blog/<id>.md` (`markdownPathFor` in `src/seo.ts` owns the URL shape), and the twins stay out of the sitemap.
+- Routing stays static (no function per request): `scripts/markdown-negotiation.mjs` patches `.vercel/output/config.json` after the adapter writes it. It adds a `has: accept` route per twin before the first handle, `Vary: Accept` on every negotiated page, and after the filesystem handle `/404.md` with status 404 for unknown paths that ask for markdown. Overrides serve `.md`, `llms.txt` and `llms-full.txt` as `text/markdown; charset=utf-8`. `vercel.json` rewrites cannot do this, because a static file wins over them. **gate**: the `/` and 404 routes and the override exist.
+- `/404.md` links `/llms.txt` and `/sitemap-index.xml` as absolute URLs. **gate**
+- Check after deploy: `curl -sI -H 'Accept: text/markdown' https://gil.desmarais.de/` shows `content-type: text/markdown` and `vary: Accept`; the same on `/no-such-page` shows status 404.
+
 ## Workflows
 
 **New post**
