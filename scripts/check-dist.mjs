@@ -207,6 +207,9 @@ if (fs.existsSync(vercelConfigPath)) {
   if (!routes.some((route) => route.dest === "/404.md" && Number(route.status) === 404 && route.has)) {
     fail(".vercel/output/config.json does not answer unknown paths with /404.md for Accept: text/markdown")
   }
+  if (!routes.some((route) => route.headers?.["X-Robots-Tag"] === "noindex" && route.src === "^/.+\\.md$")) {
+    fail(".vercel/output/config.json does not mark directly requested .md twins X-Robots-Tag: noindex")
+  }
   if (config.overrides?.["index.md"]?.contentType !== "text/markdown; charset=utf-8") {
     fail(".vercel/output/config.json does not serve index.md as text/markdown")
   }

@@ -1,4 +1,5 @@
 import { readdir, readFile, writeFile } from "node:fs/promises"
+import { relative, sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { negotiatedPathFor } from "../src/seo.ts"
 
@@ -6,11 +7,17 @@ const MARKDOWN_TYPE = "text/markdown; charset=utf-8"
 const NOT_FOUND_FILE = "/404.md"
 // Their endpoints declare text/markdown; static output would serve them as text/plain.
 const MARKDOWN_TEXT_FILES = ["/llms.txt", "/llms-full.txt"]
-// Static routing has no q-value logic: any listed text/markdown wins, as agents send it.
-const acceptsMarkdown = [
-  { type: "header", key: "accept", value: { re: "(?:^|[\\s,])text/markdown(?:[\\s;,]|$)" } },
-]
+// The endpoints that own every .md file in the build output, keyed as astro:build:done `assets` keys them.
+const MARKDOWN_ROUTES = ["/[...page].md", "/404.md"]
+// Media types are case-insensitive; spell it as classes so the pattern needs no regex flags.
+const caseless = (text) => text.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`)
+// Static routing has no q-value ranking: a listed text/markdown wins unless its range says q=0.
+const refusesRange = "(?![^,]*;\\s*[qQ]\\s*=\\s*0(?:\\.0{0,3})?\\s*(?:[;,]|$))"
+export const ACCEPT_MARKDOWN_RE = `(?:^|[\\s,])${caseless("text/markdown")}${refusesRange}(?:[\\s;,]|$)`
+const acceptsMarkdown = [{ type: "header", key: "accept", value: { re: ACCEPT_MARKDOWN_RE } }]
 const vary = { Vary: "Accept" }
+// A directly requested twin is a duplicate of its page; negotiated responses keep the page's own robots.
+const noindexTwins = { src: "^/.+\\.md$", headers: { "X-Robots-Tag": "noindex" }, continue: true }
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const pathPattern = (path) => (path === "/" ? "/" : `${escapeRegex(path)}/?`)
@@ -49,7 +56,7 @@ export function patchConfig(config, markdownFiles) {
     { src: "^/(?!api/|_image|_server-islands/).*$", has: acceptsMarkdown, dest: NOT_FOUND_FILE, status: 404 },
   ]
 
-  const patched = [negotiated, ...twins, ...routes]
+  const patched = [negotiated, noindexTwins, ...twins, ...routes]
   patched.splice(patched.indexOf(routes[filesystem]) + 1, 0, ...missed)
 
   const overrides = { ...config.overrides }
@@ -57,6 +64,25 @@ export function patchConfig(config, markdownFiles) {
     overrides[file.slice(1)] = { contentType: MARKDOWN_TYPE }
   }
   return { ...config, routes: patched, overrides }
+}
+
+/**
+ * Fail unless every scanned `.md` file came from a markdown endpoint, so no other source can
+ * add a twin. `assets` is astro:build:done's route-to-output-URLs map.
+ */
+export function assertOwnedMarkdown(markdownFiles, assets, dir) {
+  const emitted = new Set()
+  for (const route of MARKDOWN_ROUTES) {
+    const urls = assets.get(route)
+    if (!urls) throw new Error(`markdown negotiation: no build output for the ${route} route`)
+    for (const url of urls)
+      emitted.add(`/${relative(fileURLToPath(dir), fileURLToPath(url)).split(sep).join("/")}`)
+  }
+  const strays = markdownFiles.filter((file) => !emitted.has(file))
+  if (strays.length > 0)
+    throw new Error(
+      `markdown negotiation: ${strays.join(", ")} not emitted by ${MARKDOWN_ROUTES.join(" or ")}`,
+    )
 }
 
 async function listMarkdownFiles(dir) {
@@ -76,9 +102,10 @@ export default function markdownNegotiation() {
       "astro:config:done": ({ config }) => {
         root = config.root
       },
-      "astro:build:done": async ({ dir, logger }) => {
+      "astro:build:done": async ({ dir, assets, logger }) => {
         const file = new URL("./.vercel/output/config.json", root)
         const markdownFiles = await listMarkdownFiles(fileURLToPath(dir))
+        assertOwnedMarkdown(markdownFiles, assets, dir)
         const config = patchConfig(JSON.parse(await readFile(file, "utf8")), markdownFiles)
         await writeFile(file, `${JSON.stringify(config, null, 2)}\n`)
         logger.info(

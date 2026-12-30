@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { patchConfig } from "./markdown-negotiation.mjs"
+import { ACCEPT_MARKDOWN_RE, assertOwnedMarkdown, patchConfig } from "./markdown-negotiation.mjs"
 
 // Shaped like the @astrojs/vercel output: headers and redirects, then the error and filesystem phases.
 const adapterConfig = () => ({
@@ -17,6 +17,54 @@ const adapterConfig = () => ({
 const files = ["/404.md", "/about.md", "/blog/a.b.md", "/index.md"]
 const firstHandle = (routes) => routes.findIndex((route) => route.handle)
 const matches = (route, path) => new RegExp(route.src).test(path)
+
+describe("ACCEPT_MARKDOWN_RE", () => {
+  // Vercel tests has.value.re as an unanchored search, as RegExp#test does.
+  const accept = new RegExp(ACCEPT_MARKDOWN_RE)
+  it.each([
+    "text/markdown",
+    "TEXT/Markdown",
+    "text/markdown;q=0.5",
+    "text/markdown; charset=utf-8",
+    "text/html, text/markdown;q=0.9",
+    "text/markdown;q=0.01",
+    "text/markdown;q=1",
+  ])("accepts %s", (header) => expect(accept.test(header)).toBe(true))
+  it.each([
+    "text/html",
+    "text/markdown;q=0, text/html",
+    "text/markdown;q=0.0",
+    "text/markdown ; Q = 0.000",
+    "text/html, text/markdown;charset=utf-8;q=0",
+    "text/markdownx",
+    "application/text/markdown",
+  ])("refuses %s", (header) => expect(accept.test(header)).toBe(false))
+})
+
+describe("assertOwnedMarkdown", () => {
+  const dir = new URL("file:///build/dist/client/")
+  const at = (...files) => files.map((file) => new URL(`.${file}`, dir))
+  const assets = new Map([
+    ["/[...page].md", at("/index.md", "/blog/a.b.md")],
+    ["/404.md", at("/404.md")],
+  ])
+
+  it("passes when every scanned file came from a markdown endpoint", () => {
+    expect(() => assertOwnedMarkdown(["/404.md", "/blog/a.b.md", "/index.md"], assets, dir)).not.toThrow()
+  })
+
+  it("fails on a .md file no markdown endpoint emitted", () => {
+    expect(() => assertOwnedMarkdown(["/index.md", "/stray.md"], assets, dir)).toThrow(
+      /\/stray\.md not emitted/,
+    )
+  })
+
+  it("fails when a markdown route has no build output", () => {
+    expect(() => assertOwnedMarkdown(["/index.md"], new Map([["/404.md", at("/404.md")]]), dir)).toThrow(
+      /\[\.\.\.page\]\.md/,
+    )
+  })
+})
 
 describe("patchConfig", () => {
   const { routes, overrides } = patchConfig(adapterConfig(), files)
@@ -39,6 +87,15 @@ describe("patchConfig", () => {
     expect(accept.test("text/markdown")).toBe(true)
     expect(accept.test("text/html, text/markdown;q=0.9")).toBe(true)
     expect(accept.test("text/html")).toBe(false)
+  })
+
+  it("marks directly requested twins noindex, ahead of the twin routes", () => {
+    const noindex = routes.find((route) => route.headers?.["X-Robots-Tag"] === "noindex")
+    expect(noindex).toMatchObject({ continue: true })
+    expect(routes.indexOf(noindex)).toBeLessThan(routes.findIndex((route) => route.dest === "/about.md"))
+    for (const path of ["/about.md", "/blog/a.b.md", "/404.md", "/index.md"])
+      expect(matches(noindex, path), path).toBe(true)
+    for (const path of ["/", "/about", "/blog/a.b", "/.md"]) expect(matches(noindex, path), path).toBe(false)
   })
 
   it("answers unknown paths with /404.md right after the filesystem handle, behind a Vary route", () => {
