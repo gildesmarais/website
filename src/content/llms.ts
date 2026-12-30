@@ -123,6 +123,12 @@ export async function generateLlmsTxt(options: LlmsOptions = {}): Promise<string
     "",
     `All written content (blog posts, articles) on this site is licensed under the **${site.licenseName} (${site.licenseShort})**.`,
     "",
+    "## When to use",
+    "",
+    "- Read `/llms.txt` for a map of the site: core pages, projects, and showcase posts.",
+    "- Read `/llms-full.txt` for the full text of posts and core pages.",
+    "- Request any page URL with `Accept: text/markdown` to get that page as markdown.",
+    "",
     "## Core Pages",
     "",
   ]

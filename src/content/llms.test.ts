@@ -102,6 +102,7 @@ describe("llms content generation", () => {
     )
     const home = corePage("/")
     expect(text).toContain(`> ${home.description}`)
+    expect(text).toContain("## When to use")
     expect(text).toContain("## Core Pages")
     expect(text).toContain(`- [${home.title}](https://gil.desmarais.de/): ${home.description}`)
     expect(text).toContain("- [Blog](https://gil.desmarais.de/blog/)")

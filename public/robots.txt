@@ -1,5 +1,6 @@
 # LLM / agent summary: https://gil.desmarais.de/llms.txt
 User-agent: *
 Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://gil.desmarais.de/sitemap-index.xml
